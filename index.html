@@ -1445,6 +1445,95 @@
       min-height: 1.1em
     }
 
+    /* ===== Vườn lúa mở rộng (mùa, thời tiết, bộ sưu tập), Chuỗi ngày học & Nguồn AI ===== */
+    .gscene {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 228px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      border: 1.5px solid var(--line);
+      background: linear-gradient(180deg, var(--gs-sky1, #cfe8f7), var(--gs-sky2, #f5f2e4));
+    }
+    .gscene.s-spring { --gs-sky1: #cbe9f6; --gs-sky2: #f7f4e6; --gs-hill: #9ec98d; --gs-field: #7cb66c; --gs-row: #5e9b52; }
+    .gscene.s-summer { --gs-sky1: #7fc4ee; --gs-sky2: #e7f6ff; --gs-hill: #6eae61; --gs-field: #54994a; --gs-row: #3f7e38; }
+    .gscene.s-autumn { --gs-sky1: #ebd2a4; --gs-sky2: #fbf2de; --gs-hill: #c4a464; --gs-field: #b89443; --gs-row: #94712d; }
+    .gscene.s-winter { --gs-sky1: #bcc8d6; --gs-sky2: #e7ecf0; --gs-hill: #8b9a94; --gs-field: #76857d; --gs-row: #5c6a63; }
+    .gscene.w-cloudy { --gs-sky1: #c5ced6; --gs-sky2: #e8ecef; }
+    .gscene.w-light { --gs-sky1: #a4b2bf; --gs-sky2: #d6dfe6; }
+    .gscene.w-heavy { --gs-sky1: #798795; --gs-sky2: #b4bfc9; }
+    .gscene.w-mist { --gs-sky1: #d4dbe0; --gs-sky2: #f1f3f2; }
+    :root[data-theme="dark"] .gscene.s-spring { --gs-sky1: #2b4554; --gs-sky2: #41544b; --gs-hill: #3f663c; --gs-field: #325232; --gs-row: #243d24; }
+    :root[data-theme="dark"] .gscene.s-summer { --gs-sky1: #1f4059; --gs-sky2: #355d75; --gs-hill: #335c36; --gs-field: #294c2c; --gs-row: #1d3820; }
+    :root[data-theme="dark"] .gscene.s-autumn { --gs-sky1: #4b3a24; --gs-sky2: #665031; --gs-hill: #66522d; --gs-field: #594420; --gs-row: #433114; }
+    :root[data-theme="dark"] .gscene.s-winter { --gs-sky1: #2c3540; --gs-sky2: #454f59; --gs-hill: #3c4743; --gs-field: #303a35; --gs-row: #222b26; }
+    .gscene.ready { box-shadow: 0 0 0 2.5px var(--gold), 0 0 18px rgba(255, 210, 63, .38); }
+    .gs-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .gs-plant { position: relative; z-index: 2; width: 148px; margin-bottom: 4px; transition: transform .35s ease; }
+    .gs-plant.grow { animation: gsgrow .7s ease; }
+    @keyframes gsgrow { 0% { transform: scale(.86); opacity: .75; } 60% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+    .gs-deco { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)); }
+    .gs-deco svg { display: block; width: 100%; height: auto; }
+    .gs-tags { position: absolute; top: 8px; left: 8px; z-index: 4; display: flex; gap: 6px; flex-wrap: wrap; }
+    .gs-tags .tag { background: rgba(255, 253, 250, .86); color: #3a3128; border-color: rgba(58, 49, 40, .18); }
+    .gs-rain { position: absolute; inset: 0; z-index: 4; pointer-events: none; background-image: repeating-linear-gradient(106deg, rgba(210, 232, 248, .55) 0 1px, transparent 1px 16px); background-size: 32px 64px; animation: gsrain .6s linear infinite; opacity: .55; }
+    .gs-rain.heavy { background-image: repeating-linear-gradient(108deg, rgba(205, 228, 248, .72) 0 1.6px, transparent 1.6px 10px); animation-duration: .34s; opacity: .82; }
+    @keyframes gsrain { from { background-position: 0 0; } to { background-position: -18px 64px; } }
+    .gs-mist { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(242, 246, 248, .48) 65%, rgba(242, 246, 248, .22)); }
+    .gs-leaf { animation: gsleaf 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes gsleaf { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(-10px, 14px) rotate(18deg); } }
+    .gs-cloud { animation: gscloud 18s ease-in-out infinite alternate; }
+    .gs-cloud2 { animation-duration: 24s; animation-direction: alternate-reverse; }
+    @keyframes gscloud { from { transform: translateX(-8px); } to { transform: translateX(12px); } }
+    .cgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+    .ccard { font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 10px; display: grid; justify-items: center; gap: 4px; text-align: center; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+    .ccard:hover { transform: translateY(-2px); border-color: var(--blue); }
+    .ccard.locked { opacity: .78; border-style: dashed; }
+    .ccard .rar { font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+    .rar-common { color: #7a6650; }
+    .rar-uncommon { color: #1f8a4c; }
+    .rar-rare { color: #a87500; }
+    .rar-epic { color: #2b7ea1; }
+    .rar-legendary { color: #c95214; }
+    .rar-mythic { color: #8c2f59; }
+    :root[data-theme="dark"] .rar-common { color: #d8b783; }
+    :root[data-theme="dark"] .rar-uncommon { color: #5fd592; }
+    :root[data-theme="dark"] .rar-rare { color: #ffd23f; }
+    :root[data-theme="dark"] .rar-epic { color: #7fd4f5; }
+    :root[data-theme="dark"] .rar-legendary { color: #ffa05c; }
+    :root[data-theme="dark"] .rar-mythic { color: #e59ab8; }
+    .cdetail { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 18px; align-items: center; }
+    .harvest-anim { position: relative; width: 132px; margin: 0 auto 8px; animation: gsgrow .8s ease; }
+    .spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); opacity: 0; animation: hspark 1.2s ease-out infinite; }
+    .spark.s1 { top: 12px; left: 8px; }
+    .spark.s2 { top: 24px; right: 6px; animation-delay: .35s; }
+    .spark.s3 { top: 4px; right: 32px; animation-delay: .7s; }
+    @keyframes hspark { 0% { transform: scale(.2); opacity: 0; } 40% { transform: scale(1.2); opacity: .95; } 100% { transform: translateY(-16px) scale(.1); opacity: 0; } }
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; max-width: 390px; }
+    .cal-h { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
+    .cal-d { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font-size: .82rem; background: var(--blue-soft); color: var(--muted); border: 1px solid transparent; }
+    .cal-d.empty { background: transparent; }
+    .cal-d.future { opacity: .45; }
+    .cal-d.on { background: var(--green); color: #fff; font-weight: 700; }
+    .cal-d.today { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--paper); }
+    .mslist { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ms { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; opacity: .68; }
+    .ms.got { opacity: 1; background: var(--note); border-color: var(--blue); }
+    .ms-ic { width: 32px; height: 32px; flex-shrink: 0; }
+    .ms-ic svg { display: block; width: 100%; height: 100%; }
+    .ms b { display: block; font-size: .86rem; line-height: 1.25; }
+    .aisrc { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: .78rem; color: var(--muted); }
+    .aibadge { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-bottom: 4px; background: var(--blue-soft); color: var(--ink); }
+    .aibadge.ok { background: rgba(31, 138, 76, .16); color: var(--green); }
+    @media (max-width:640px) {
+      .gardenhero { grid-template-columns: 1fr; }
+      .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mslist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cdetail { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
+
     @media (prefers-reduced-motion:reduce) {
       * {
         transition: none !important;
@@ -1473,9 +1562,16 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script src="src/streak.js"></script>
+  <script src="src/garden.js"></script>
+  <script src="src/knowledge-base.js"></script>
+  <script src="src/learning-ai.js"></script>
   <script>
     (() => {
       "use strict";
+      const ST = window.BloomiStreak;
+      const GD = window.BloomiGarden;
+      const BAI = window.BloomiAI;
 
       /* ===== Cấu hình Firebase (Authentication + Cloud Firestore + Analytics) ===== */
       const FIREBASE_CONFIG = {
@@ -1576,19 +1672,22 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         if (steps.length < 2) return null;
         return { steps, tips: aiClip(j.tips, 260), ask: aiClip(j.ask, 400) };
       }
-      function buildGeminiChatContents(ctx, history, message) {
+      function buildGeminiChatContents(ctx, history, message, refBlock) {
         const past = (Array.isArray(history) ? history : [])
           .slice(-6)
           .filter(h => h && (h.role === "user" || h.role === "assistant") && typeof h.content === "string")
           .map(h => ({ role: h.role === "assistant" ? "model" : "user", text: aiClip(h.content, 600) }));
-        const first = { role: "user", text: `${aiContext(ctx)}\n\nHãy trả lời bằng văn bản thường (không JSON), tối đa 120 từ, theo đúng quy tắc.` };
+        const ctxIntro = ctx
+          ? `${aiContext(ctx)}\n\nHãy trả lời bằng văn bản thường (không JSON), tối đa 120 từ, theo đúng quy tắc.`
+          : "Bạn đang trò chuyện trực tiếp với học sinh trong BLOOMI AI. Chỉ hỗ trợ nội dung học tập, trả lời ngắn gọn bằng văn bản thường (không JSON), tối đa 160 từ.";
+        const first = { role: "user", text: ctxIntro };
         const msgs = [first, { role: "model", text: "Mình đã nắm tình huống. Bạn muốn hỏi gì tiếp?" }, ...past];
         const out = [];
         for (const m of msgs) {
           if (out.length && out[out.length - 1].role === m.role) out[out.length - 1].text += "\n" + m.text;
           else out.push({ role: m.role, text: m.text });
         }
-        const userPart = `<du_lieu>${aiClip(message, 400)}</du_lieu>`;
+        const userPart = `${refBlock ? refBlock + "\n\n" : ""}<du_lieu>${aiClip(message, 400)}</du_lieu>`;
         if (out[out.length - 1].role === "user" && out.length > 1) out[out.length - 1].text += "\n" + userPart;
         else out.push({ role: "user", text: userPart });
         return out.map(m => ({ role: m.role, parts: [{ text: m.text }] }));
@@ -1610,7 +1709,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: AI_SYSTEM }] },
+              systemInstruction: { parts: [{ text: AI_SYSTEM + (BAI ? BAI.SYSTEM_RULES : "") }] },
               contents,
               generationConfig: expectJson ? { maxOutputTokens: 1500, responseMimeType: "application/json" } : { maxOutputTokens: 1000 }
             }),
@@ -1689,10 +1788,12 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         classic: { name: "Classic", focus: 25, brk: 5 },
         deep: { name: "Deep Focus", focus: 40, brk: 10 }
       };
-      const TH = [0, 5, 12, 22, 34, 48];                 // GP cần để lên giai đoạn 1..6
-      const STAGES = ["Hạt thóc", "Nảy mầm", "Mạ non", "Đẻ nhánh", "Trổ bông", "Lúa chín"];
+      const TH = [0, 5, 12, 22, 34, 42, 48];             // GP cần để lên giai đoạn 1..7 (giữ nguyên chu kỳ 48 GP)
+      const CYCLE_GP = TH[6];
+      const STAGES = ["Hạt thóc", "Nảy mầm", "Mạ non", "Đẻ nhánh", "Trổ bông", "Lúa chín", "Thu hoạch"];
       const CAP = 15;                                    // GP tối đa mỗi ngày
       const RANGE = { cur: [0, 10], goal: [0, 10], est: [5, 240], minutes: [10, 600], min: [5, 240] };
+      const vnToday = () => ST ? ST.vnDate() : today();
 
       /* ================= Dữ liệu ================= */
       let KEY = CLOUD ? null : "gieo:v1";
@@ -1701,7 +1802,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         subjects: [], tests: [], assignments: [], tasks: [], sessions: [], postLog: [],
         skip: {}, remind: { on: true, time: "19:00" }, snooze: 0,
         mode: "classic", ptask: "", timer: null, autoDay: "", allDay: "", demo: false,
-        garden: { gp: 0, cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0 }
+        learn: { v: 0, days: {}, seen: {}, best: 0, awards: {} },
+        garden: { gp: 0, cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0, season: "", coll: {} }
       });
       function load() {
         let raw = null;
@@ -1717,8 +1819,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         const d = blank();
         s.profile = obj(raw.profile, d.profile);
         s.remind = obj(raw.remind, d.remind);
+        s.learn = obj(raw.learn, d.learn);
+        s.learn.days = obj(s.learn.days, {});
+        s.learn.seen = obj(s.learn.seen, {});
+        s.learn.awards = obj(s.learn.awards, {});
         s.garden = obj(raw.garden, d.garden);
         s.garden.awarded = obj(s.garden.awarded, {});
+        s.garden.coll = obj(s.garden.coll, {});
         s.garden.day = obj(s.garden.day, d.garden.day);
         if (!Array.isArray(s.garden.harvests)) s.garden.harvests = [];
         s.skip = obj(s.skip, {});
@@ -1743,7 +1850,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       }
       function celebrate(title, msg) {
         const e = $("#cel");
-        e.innerHTML = `<div class="celbox">${plantSVG(6, "Chúc mừng")}<div><b>${esc(title)}</b><div class="mut small">${esc(msg)}</div></div></div>`;
+        e.innerHTML = `<div class="celbox">${plantSVG(7, "Chúc mừng")}<div><b>${esc(title)}</b><div class="mut small">${esc(msg)}</div></div></div>`;
         e.classList.add("show"); clearTimeout(celT); celT = setTimeout(() => e.classList.remove("show"), 4200);
       }
       function notify(a, b) {
@@ -1846,8 +1953,33 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       }
 
       /* ================= Ruộng lúa ================= */
-      const stageOf = gp => { for (let k = 6; k > 1; k--) if (gp >= TH[k - 1]) return k; return 1; };
+      const stageOf = gp => { for (let k = STAGES.length; k > 1; k--) if (gp >= TH[k - 1]) return k; return 1; };
       const gpOf = t => Math.min(8, Math.max(1, Math.round((t.min || 10) / 10)));
+      function gardenCtx(kst) {
+        const st = kst || (ST ? ST.stats(S, vnToday()) : { total: 0, longest: 0 });
+        return { harvests: (S.garden.harvests || []).length, days: st.total || 0, longest: st.longest || 0 };
+      }
+      function syncProgress(silent) {
+        if (!ST || !GD) return false;
+        const td = vnToday(), nowIso = new Date().toISOString();
+        let changed = ST.capture(S, td);
+        const kst = ST.stats(S, td);
+        const prevAwards = Object.keys((S.learn && S.learn.awards) || {}).length;
+        const prevBest = (S.learn && S.learn.best) || 0;
+        const newMs = ST.award(S, kst, nowIso);
+        if (newMs.length || prevAwards !== Object.keys(S.learn.awards).length || prevBest !== S.learn.best) changed = true;
+        const season = GD.seasonOf(td);
+        if (S.garden.season !== season) { S.garden.season = season; changed = true; }
+        const prevColl = Object.keys(S.garden.coll || {}).length;
+        const newColl = GD.syncCollection(S, gardenCtx(kst), nowIso);
+        if (newColl.length || prevColl !== Object.keys(S.garden.coll || {}).length) changed = true;
+        if (!silent) {
+          if (newMs.length) celebrate(`Chuỗi ${newMs[newMs.length - 1].d} ngày!`, `Đã mở đồ trang trí vườn: ${newMs[newMs.length - 1].name}`);
+          else if (newColl.length) celebrate("Giống lúa mới!", `${newColl[0].name} đã vào bộ sưu tập`);
+        }
+        return changed;
+      }
+      let lastGardenStage = 0;
       function syncGarden(silent) {
         const g = S.garden;
         if (g.day.d !== today()) g.day = { d: today(), gp: 0 };
@@ -1858,9 +1990,10 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const p = Math.max(0, Math.min(gpOf(t), CAP - g.day.gp));
           g.awarded[t.id] = 1; g.day.gp += p; g.gp += p; g.n = (g.n || 0) + 1; fresh = true;
         });
-        if (!fresh) return;
+        const progChanged = syncProgress(silent);
+        if (!fresh && !progChanged) return;
         save();
-        if (silent) return;
+        if (silent || !fresh) return;
         const after = stageOf(g.gp), T = todays();
         if (after > before) celebrate("Lúa lên giai đoạn mới", STAGES[after - 1]);
         else if (T.length > 1 && T.every(x => x.done) && S.allDay !== today()) { S.allDay = today(); save(); celebrate("Xong hết việc hôm nay", "Nghỉ ngơi một chút nhé"); }
@@ -1881,11 +2014,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       const TIL = [[50, 30, 66], [53, 40, 52], [56, 48, 42], [59, 56, 34], [62, 68, 34], [65, 78, 42], [68, 88, 54], [71, 96, 68]];
       function plantSVG(st, label) {
         let o = `<ellipse class="f-shadow" cx="60" cy="133" rx="44" ry="5"/>`;
+        if (st === 7) o += `<circle cx="60" cy="64" r="46" fill="var(--gold)" opacity=".16"/>`;
         if (st === 2) o += blade(55, 50, 84, "f-l1") + blade(63, 72, 82, "f-l2");
         if (st === 3) o += [[54, 50, 72], [58, 56, 62], [62, 66, 64], [66, 72, 74]].map(([a, b, c], i) => blade(a, b, c, i % 2 ? "f-l2" : "f-l1")).join("");
-        if (st >= 4) o += TIL.map(([a, b, c], i) => blade(a, b, st === 4 ? c : c - 4, st === 6 ? "f-l3" : i % 2 ? "f-l2" : "f-l1")).join("");
+        if (st >= 4) o += TIL.map(([a, b, c], i) => blade(a, b, st === 4 ? c : c - 4, st >= 6 ? "f-l3" : i % 2 ? "f-l2" : "f-l1")).join("");
         if (st === 5) o += panicle([60, 104], [60, 46], [66, 30], 6, "f-gr", 3) + panicle([55, 104], [48, 58], [44, 44], 5, "f-gr", 2.6);
-        if (st === 6) o += panicle([60, 104], [60, 22], [92, 52], 8, "f-gy", 3.2) + panicle([54, 104], [44, 28], [20, 58], 8, "f-gy", 3.2) + panicle([66, 104], [74, 46], [100, 70], 6, "f-gy", 2.8);
+        if (st === 6) o += panicle([60, 104], [60, 26], [88, 54], 7, "f-gy", 3) + panicle([54, 104], [45, 34], [25, 62], 7, "f-gy", 3) + panicle([65, 104], [73, 52], [94, 72], 5, "f-gr", 2.6);
+        if (st === 7) o += panicle([60, 104], [60, 22], [92, 52], 8, "f-gy", 3.2) + panicle([54, 104], [44, 28], [20, 58], 8, "f-gy", 3.2) + panicle([66, 104], [74, 46], [100, 70], 6, "f-gy", 2.8);
         o += `<path class="f-soil" d="M14 108Q60 99 106 108V128Q60 136 14 128Z"/><path class="f-water" d="M20 113Q60 105 100 113" fill="none" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M26 121q8-3 16 0M70 123q9-3 18 0" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none" stroke-linecap="round"/>`;
         if (st === 1) o += `<ellipse class="f-gy" cx="60" cy="101" rx="9" ry="5.2" transform="rotate(-14 60 101)"/><path d="M53 100q7-3 14-1" stroke="#9a6b00" stroke-opacity=".6" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
         if (st === 2) o += `<ellipse class="f-gy" cx="60" cy="106" rx="8" ry="4" opacity=".95"/>`;
@@ -2037,8 +2172,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       }
       function logSession(t, mins, ok) {
         if (mins < 1) return;
-        S.sessions.push({ id: uid(), date: today(), taskId: t.taskId, mode: t.mode, planned: t.planned, actual: mins, completed: ok });
+        S.sessions.push({ id: uid(), date: vnToday(), taskId: t.taskId, mode: t.mode, planned: t.planned, actual: mins, completed: ok });
         const k = S.tasks.find(x => x.id === t.taskId); if (k) k.actual = (k.actual || 0) + mins;
+        syncProgress(true);
       }
       function phaseEnd() {
         const t = S.timer; if (!t) return;
@@ -2145,21 +2281,101 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         return { steps, subjectId: sid, title: ttl, isA, tips, ask, why };
       }
       function renderAiChatLog(list) {
-        return (list || []).map(m => `<div class="aimsg ${m.role === "user" ? "u" : "a"}">${esc(m.content)}</div>`).join("");
+        return (list || []).map(m => {
+          const srcs = (m.role === "assistant" && Array.isArray(m.sources) && m.sources.length)
+            ? `<div class="aisrc"><span class="aibadge ok">Đã đối chiếu tài liệu</span><br>${m.sources.map(s => "• " + esc(s)).join("<br>")}</div>`
+            : (m.role === "assistant" && m.confidence === "unverified")
+              ? `<div class="aisrc"><span class="aibadge">Chưa có tài liệu đối chiếu trong kho</span> — Hãy kiểm tra thêm với SGK hoặc thầy cô.</div>`
+              : "";
+          return `<div class="aimsg ${m.role === "user" ? "u" : "a"}">${esc(m.content)}${srcs}</div>`;
+        }).join("");
+      }
+      let tutorChat = [];
+      function openAiTutor() {
+        const hasKey = !!getGeminiKey();
+        dlg(`<h2>Trợ lý học tập BLOOMI AI</h2>
+    <p class="small mut">Chỉ hỗ trợ kiến thức học thuật, bài tập ở trường và phương pháp học. ${hasKey ? "Đang bật <b>Gemini AI</b> kèm kho tài liệu kiểm duyệt." : "Chưa có Gemini API Key — vẫn tra cứu được kho kiến thức chuẩn và bộ lọc an toàn."}</p>
+    <div id="aitutor-log" class="aichat" style="max-height:300px">${renderAiChatLog(tutorChat)}</div>
+    <form class="aiform" data-aitutor="1" novalidate>
+      <input id="aitutor-in" maxlength="400" placeholder="Ví dụ: Giải thích định luật Ohm, hoặc công thức nghiệm bậc hai…">
+      <button class="btn" type="submit">Hỏi AI</button>
+    </form>
+    <div id="aitutor-st" class="small mut aistatus"></div>
+    <div class="btns"><button class="btn ghost" type="button" data-act="ai-cfg">Cài đặt Gemini API Key</button><button class="btn ghost" type="button" data-act="mlater">Đóng</button></div>`, true);
+      }
+      function appendAiBubble(box, msg) {
+        if (!box) return;
+        const div = document.createElement("div");
+        div.innerHTML = renderAiChatLog([msg]);
+        while (div.firstChild) box.appendChild(div.firstChild);
+        box.scrollTop = box.scrollHeight;
+      }
+      async function handleLearningChat(message, ctxObj, history, box, stEl, btn) {
+        if (!message) return;
+        if (btn) btn.disabled = true;
+        const userMsg = { role: "user", content: message };
+        history.push(userMsg);
+        appendAiBubble(box, userMsg);
+        const prep = BAI ? BAI.prepare(message) : { action: "ask", refs: [], block: "", meta: { lang: "vi" } };
+        if (prep.action === "reply") {
+          const rMsg = { role: "assistant", content: prep.text };
+          history.push(rMsg);
+          appendAiBubble(box, rMsg);
+          if (stEl) stEl.textContent = "";
+          if (btn) btn.disabled = false;
+          return;
+        }
+        if (!getGeminiKey()) {
+          if (prep.refs && prep.refs.length) {
+            const text = prep.refs.map(e => `• ${e.topic} (${e.subject}, ${e.level}): ${e.text}`).join("\n\n");
+            const rMsg = { role: "assistant", content: text, confidence: "verified", sources: prep.refs.map(BAI.cite) };
+            history.push(rMsg);
+            appendAiBubble(box, rMsg);
+            if (stEl) stEl.textContent = "Đang hiển thị từ kho kiến thức đã kiểm duyệt (chưa cấu hình Gemini API Key).";
+          } else {
+            const rMsg = { role: "assistant", content: BAI.TEXT[prep.meta.lang || "vi"].evidence, confidence: "unverified" };
+            history.push(rMsg);
+            appendAiBubble(box, rMsg);
+            if (stEl) stEl.textContent = "Chưa có Gemini API Key và không tìm thấy tài liệu khớp trong kho.";
+          }
+          if (btn) btn.disabled = false;
+          return;
+        }
+        if (stEl) stEl.textContent = "BLOOMI AI đang suy nghĩ…";
+        try {
+          const res = await callGemini(buildGeminiChatContents(ctxObj, history.slice(0, -1), message, prep.block), false);
+          if (res.ok && res.text) {
+            const fin = BAI ? BAI.finish(res.text.trim().slice(0, 1400), prep) : { text: res.text.trim().slice(0, 1200), confidence: "unverified", sources: [] };
+            const rMsg = { role: "assistant", content: fin.text, confidence: fin.confidence, sources: fin.sources };
+            history.push(rMsg);
+            appendAiBubble(box, rMsg);
+            if (stEl) stEl.textContent = fin.removed && fin.removed.length ? "Một số liên kết hoặc trích dẫn chưa kiểm duyệt đã được ẩn." : "";
+          } else {
+            if (prep.refs && prep.refs.length) {
+              const text = prep.refs.map(e => `• ${e.topic} (${e.subject}, ${e.level}): ${e.text}`).join("\n\n");
+              const rMsg = { role: "assistant", content: text, confidence: "verified", sources: prep.refs.map(BAI.cite) };
+              history.push(rMsg);
+              appendAiBubble(box, rMsg);
+              if (stEl) stEl.textContent = aiErrText(res.reason, res.detail) + " (Hiển thị tài liệu đã kiểm duyệt.)";
+            } else if (stEl) stEl.textContent = aiErrText(res.reason, res.detail);
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       }
       function showHelp(h) {
         lastHelp = h;
         const total = sum(h.steps, s => s.m);
         const aiTag = h.ai ? ` <span class="tag mid">Trợ lý Gemini AI</span>` : "";
         const aiNoteHTML = h.aiNote ? `<p class="small mut">${esc(h.aiNote)}</p>` : "";
-        const chatHTML = (h.isA && getGeminiKey() && h.aiCtx) ? `<div class="aibox">
-      <p class="small mut" style="margin:0 0 6px"><b>Hỏi thêm trợ lý Gemini AI</b> (chỉ gợi ý hướng làm, không giải hộ):</p>
+        const chatHTML = (h.isA && h.aiCtx) ? `<div class="aibox">
+      <p class="small mut" style="margin:0 0 6px"><b>Hỏi thêm trợ lý BLOOMI AI</b> (chỉ hỗ trợ học tập, không giải hộ):</p>
       <div id="aichat" class="aichat">${renderAiChatLog(h.chat)}</div>
       <form class="aiform" data-aichat="1" novalidate>
         <input id="aichat-in" maxlength="380" placeholder="Hỏi tiếp chỗ bạn còn vướng…">
         <button class="btn" type="submit">Hỏi AI</button>
       </form>
-      <div id="aichat-st" class="small mut aistatus"></div>
+      <div id="aichat-st" class="small mut aistatus">${getGeminiKey() ? "" : "Chưa có Gemini API Key — đang dùng kho kiến thức kiểm duyệt ngoại tuyến."}</div>
     </div>` : "";
         dlg(`<h2>${h.isA ? "Cách gỡ kẹt" : "Kế hoạch mục tiêu"}: ${esc(h.title)}${aiTag}</h2>
     <p class="small mut">${h.isA ? `Lý do: ${esc(WHY[h.why][0])}. ` : ""}Đây là cách làm, không phải đáp án. Bỏ tích bước nào bạn không cần.</p>
@@ -2173,13 +2389,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       }
       async function runHelpGo() {
         if (!helpCtx) return;
-        const why = helpWhy || "start", note = (($("#hq") || {}).value || "").trim();
+        const why = helpWhy || "start", rawNote = (($("#hq") || {}).value || "").trim();
+        const noteBlocked = !!(BAI && rawNote && BAI.classify(rawNote).type === "injection");
+        const note = noteBlocked ? "" : rawNote;
         const fb = helpSteps(helpCtx.kind, helpCtx.id, why, note);
         if (!fb) return;
-        if (!fb.isA || !getGeminiKey()) { showHelp(fb); return; }
         const a = S.assignments.find(x => x.id === helpCtx.id);
-        if (!a) { showHelp(fb); return; }
-        const payload = {
+        const payload = a ? {
           title: a.title,
           subject: sname(a.subjectId),
           est: a.est || 30,
@@ -2187,12 +2403,16 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           days: a.deadline ? daysTo(a.deadline) : null,
           why,
           note
-        };
+        } : null;
+        if (!fb.isA || !getGeminiKey() || !a) {
+          showHelp({ ...fb, aiCtx: payload, chat: [], aiNote: noteBlocked ? "Đã bỏ qua ghi chú có dấu hiệu chèn lệnh." : "" });
+          return;
+        }
         dlg(`<h2>Đang nhờ Gemini AI gợi ý cách gỡ kẹt…</h2><p class="small mut">Đang phân tích bài “${esc(a.title)}” để chia nhỏ thành các bước dễ bắt đầu. Vui lòng đợi một chút.</p>`);
         const res = await callGemini([{ role: "user", parts: [{ text: `${aiContext(payload)}\n\n${AI_PLAN_FORMAT}` }] }], true);
         const plan = res.ok ? parseAiPlan(res.text) : null;
         if (plan) {
-          showHelp({ ...fb, steps: plan.steps, tips: plan.tips || fb.tips, ask: plan.ask || fb.ask, ai: true, aiCtx: payload, chat: [] });
+          showHelp({ ...fb, steps: plan.steps, tips: plan.tips || fb.tips, ask: plan.ask || fb.ask, ai: true, aiCtx: payload, chat: [], aiNote: noteBlocked ? "Đã bỏ qua ghi chú có dấu hiệu chèn lệnh." : "" });
         } else {
           showHelp({ ...fb, ai: false, aiNote: aiErrText(res.ok ? "failed" : res.reason, res.detail), aiCtx: payload, chat: [] });
         }
@@ -2232,7 +2452,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
     <section class="sec"><dl class="facts">${f("Học hôm nay", w.mins[6] + " phút")}${f("Học trong tuần", sum(w.mins, x => x) + " phút")}${f("Việc đã xong", `${w.wd.length}/${w.wt.length}`)}${f("Tỷ lệ hoàn thành", w.pct + "%")}${f("Phiên Pomodoro", w.np)}${f("Thực tế / dự kiến", `${w.ac} / ${w.pl} phút`)}${f("Số lần dời việc", w.post)}</dl></section>
     <section class="sec"><h2>Thời gian học 7 ngày (phút)</h2><div class="chart" role="img" aria-label="Biểu đồ thời gian học 7 ngày: ${w.mins.join(", ")} phút">${w.mins.map(m => `<div><span>${m}</span><i style="height:${Math.round(m / mx * 140)}px"></i></div>`).join("")}</div>
       <div class="daylbl">${w.days.map(d => `<span>${["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(d + "T00:00:00").getDay()]}</span>`).join("")}</div></section>
-    <section class="sec"><h2>Nhận xét từ số liệu</h2>${tips.map(x => `<div class="note"><p>${esc(x)}</p></div>`).join("")}</section></div>`;
+    <section class="sec"><h2>Nhận xét từ số liệu</h2>${tips.map(x => `<div class="note"><p>${esc(x)}</p></div>`).join("")}</section>
+    ${ST ? ST.sectionHTML(ST.stats(S, vnToday()), vnToday(), S, GD ? GD.decoSVG : null) : ""}</div>`;
       }
 
       /* ================= Mức độ trì hoãn ================= */
@@ -2264,18 +2485,27 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
 
       /* ================= Vườn của tôi ================= */
       function gardenHTML() {
-        const g = S.garden, st = stageOf(g.gp), lo = TH[st - 1], nx = st < 6 ? TH[st] : TH[5];
-        const pct = st >= 6 ? 100 : Math.round((g.gp - lo) / (nx - lo) * 100), total = g.gp + g.harvests.length * TH[5];
-        const coll = g.harvests.slice(-12).map(h => `<div>${fruitSVG()}${esc(h.date.slice(8))}/${esc(h.date.slice(5, 7))}</div>`).join("");
-        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi việc bạn xác nhận xong giúp cây lúa lớn thêm. Lúa không bao giờ héo khi bạn nghỉ.</p></header>
-    <section class="sec gardenhero"><div>${plantSVG(st)}</div><div><h2>${STAGES[st - 1]}</h2>
+        const g = S.garden, st = stageOf(g.gp), lo = TH[st - 1], nx = st < STAGES.length ? TH[st] : CYCLE_GP;
+        const pct = st >= STAGES.length ? 100 : Math.round((g.gp - lo) / (nx - lo) * 100), total = g.gp + g.harvests.length * CYCLE_GP;
+        const td = vnToday(), season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
+        const kst = ST ? ST.stats(S, td) : { current: 0, longest: 0, total: 0 };
+        const decos = ST ? ST.MILESTONES.filter(m => S.learn && S.learn.awards && S.learn.awards[m.d]).map(m => m.deco) : [];
+        const grow = lastGardenStage > 0 && st > lastGardenStage; lastGardenStage = st;
+        const scene = GD ? GD.sceneHTML({ season, weather, plant: plantSVG(st), stageName: STAGES[st - 1], decos, ready: st === STAGES.length, grow }) : plantSVG(st);
+        const hist = g.harvests.slice(-12).reverse().map(h => {
+          const sn = GD && GD.SEASONS[h.season] ? ` · ${GD.SEASONS[h.season].name}` : "";
+          return `<div>${fruitSVG()}${esc(h.date.slice(8))}/${esc(h.date.slice(5, 7))}${sn ? `<br><span class="small">${esc(GD.SEASONS[h.season].name.replace("Mùa ", ""))}</span>` : ""}</div>`;
+        }).join("");
+        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi việc bạn xác nhận xong giúp cây lúa lớn thêm. Lúa không bao giờ héo khi bạn nghỉ, thời tiết chỉ để ngắm.</p></header>
+    <section class="sec gardenhero"><div>${scene}</div><div><h2>${STAGES[st - 1]}</h2>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ lên giai đoạn tiếp"><i style="width:${pct}%"></i></div>
-      <p>${st < 6 ? `${g.gp - lo}/${nx - lo} điểm để lên “${STAGES[st]}”. Hoàn thành thêm việc để lúa lớn lên.` : "Lúa đã chín vàng, sẵn sàng thu hoạch."}</p>
-      ${st === 6 ? `<div class="btns"><button class="btn" data-act="harvest">Thu hoạch lúa và gieo vụ mới</button></div>` : ""}
-      <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Việc đã hoàn thành</dt><dd>${g.n || 0}</dd></div><div><dt>Bông lúa đã thu hoạch</dt><dd>${g.harvests.length}</dd></div></dl></div></section>
+      <p>${st < STAGES.length ? `${g.gp - lo}/${nx - lo} điểm để lên “${STAGES[st]}”. Hoàn thành thêm việc để lúa lớn lên.` : "Lúa đã sẵn sàng thu hoạch! Thu hoạch để nhận thưởng và gieo vụ mới."}</p>
+      ${st === STAGES.length ? `<div class="btns"><button class="btn" data-act="harvest">Thu hoạch lúa và gieo vụ mới</button></div>` : ""}
+      <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Việc đã hoàn thành</dt><dd>${g.n || 0}</dd></div><div><dt>Vụ đã thu hoạch</dt><dd>${g.harvests.length}</dd></div><div><dt>Chuỗi hiện tại</dt><dd>${kst.current} ngày</dd></div></dl></div></section>
     <section class="sec"><h2>Hành trình của cây lúa</h2><ol class="journey">${STAGES.map((n, k) => `<li class="${k + 1 === st ? "cur" : k + 1 > st ? "off" : ""}">${plantSVG(k + 1)}${k + 1}. ${n}</li>`).join("")}</ol>
-      <p class="small mut">Mỗi việc cộng khoảng 1 GP cho 10 phút học, tối đa ${CAP} GP mỗi ngày.</p></section>
-    ${coll ? `<section class="sec"><h2>Bộ sưu tập bông lúa</h2><div class="coll">${coll}</div></section>` : ""}</div>`;
+      <p class="small mut">Mỗi việc cộng khoảng 1 GP cho 10 phút học, tối đa ${CAP} GP mỗi ngày (${CYCLE_GP} GP / vụ).</p></section>
+    ${GD ? GD.collectionHTML(S, gardenCtx(kst)) : ""}
+    ${hist ? `<section class="sec"><h2>Lịch sử thu hoạch</h2><div class="coll">${hist}</div></section>` : ""}</div>`;
       }
 
       /* ================= Các trang ================= */
@@ -2283,19 +2513,20 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       const PAGES = {
         dashboard() {
           const T = todays(), done = T.filter(t => t.done).length, plan = sum(T, t => t.min), pct = T.length ? Math.round(done / T.length * 100) : 0;
-          const pend = T.filter(t => !t.done).slice(0, 3), g = S.garden, st = stageOf(g.gp), total = g.gp + g.harvests.length * TH[5];
+          const pend = T.filter(t => !t.done).slice(0, 3), g = S.garden, st = stageOf(g.gp), total = g.gp + g.harvests.length * CYCLE_GP;
+          const kst = ST ? ST.stats(S, vnToday()) : { current: 0, longest: 0 };
           const ups = [...S.assignments.filter(a => !a.done && a.deadline).map(a => ({ d: a.deadline, s: `Bài tập: ${a.title} (${sname(a.subjectId)})` })),
           ...S.tests.filter(x => daysTo(x.date) >= 0).map(x => ({ d: x.date, s: `Kiểm tra ${sname(x.subjectId)}${x.topic ? ": " + x.topic : ""}` }))].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
           const now = new Date(), has = S.subjects.length || S.assignments.length || S.tests.length || S.tasks.length;
           return `<div class="page"><header class="hero"><p class="date">${DOW[now.getDay()]}, ${fmtDate(today())}</p><h1>Chào ${esc(S.profile.nick || "bạn")}${S.demo ? `<span class="stamp">Dữ liệu mẫu</span>` : ""}</h1>
       <p class="lead">Mỗi ngày một vài việc nhỏ là đủ.</p>
-      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
       <div class="cols"><div>
         <section class="sec"><dl class="facts"><div><dt>Thời gian tự học hôm nay</dt><dd>${S.profile.minutes || 0} phút</dd></div><div><dt>Đã lên kế hoạch</dt><dd>${plan} phút</dd></div><div><dt>Việc đã xong</dt><dd>${done}/${T.length}</dd></div></dl>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ trong ngày"><i style="width:${pct}%"></i></div></section>
         <section class="sec"><h2>Việc ưu tiên</h2>${pend.length ? pend.map(t => taskRow(t, false)).join("") : `<div class="empty">${plantSVG(T.length ? 5 : 1, "Chưa có việc")}<p>${T.length ? "Bạn đã xong các việc được chọn. Nghỉ một chút nhé!" : "Nhập bài tập và lịch kiểm tra ở Hồ sơ học tập, Bloomi sẽ chọn việc ưu tiên cho hôm nay."}</p></div>`}${planNote()}</section>
         <section class="sec"><h2>Deadline sắp tới</h2>${ups.length ? ups.slice(0, 5).map(x => `<div class="row"><div class="grow">${esc(x.s)}</div><span class="mut small">${fmtDate(x.d)} (${when(x.d)})</span></div>`).join("") : `<p class="mut">Chưa có deadline nào.</p>`}</section>
-      </div><aside class="side"><section class="sec"><div class="sticker">${plantSVG(st)}<h3>${STAGES[st - 1]}</h3><p class="small" style="margin:4px auto 8px">${total} GP</p><a class="lnk" href="#garden">Xem vườn</a></div></section>${remindCard()}</aside></div></div>`;
+      </div><aside class="side"><section class="sec"><div class="sticker">${plantSVG(st)}<h3>${STAGES[st - 1]}</h3><p class="small" style="margin:4px auto 4px">${total} GP</p><p class="small mut" style="margin:0 auto 8px">Chuỗi học: <b>${kst.current} ngày</b> · Kỷ lục ${kst.longest} ngày</p><a class="lnk" href="#garden">Xem vườn</a></div></section>${remindCard()}</aside></div></div>`;
         },
         profile() {
           const sub = user ? "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu đang được lưu và đồng bộ qua tài khoản Firebase của bạn."
@@ -2308,7 +2539,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         tasks() {
           const T = todays();
           return `<div class="page">${head("Việc ưu tiên hôm nay", "Bloomi chọn danh sách này từ bài tập và lịch kiểm tra bạn đã nhập. Bạn có thể đổi thứ tự, dời hoặc xóa.")}
-      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
       <section class="sec">${T.length ? T.map(t => taskRow(t, true)).join("") : `<div class="empty">${plantSVG(1, "Chưa có việc")}<p>Chưa có việc nào cho hôm nay. Nhập bài tập ở Hồ sơ học tập hoặc bấm “Chọn việc cho hôm nay”.</p></div>`}</section>
       <section class="sec"><h2>Thêm việc riêng</h2><form class="frm" data-kind="mine" novalidate><label>Tên việc *<input name="title" maxlength="80"></label><label>Môn<input name="subject" maxlength="30"></label><label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label><div class="frm-act"><button class="btn" type="submit">Thêm việc</button></div></form></section></div>`;
         },
@@ -2339,7 +2570,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       function demo() {
         const mk = (name, cur, goal, weak) => ({ id: uid(), name, cur, goal, weak });
         const toan = mk("Toán", 6.5, 8.5, "Hàm số"), anh = mk("Tiếng Anh", 7, 8.5, "Từ vựng Unit 4-5"), van = mk("Ngữ văn", 7.5, 8, ""), ly = mk("Vật lí", 7, 8, "");
-        const keep = { garden: S.garden, sessions: S.sessions, remind: S.remind, mode: S.mode };
+        const keep = { garden: S.garden, learn: S.learn, sessions: S.sessions, remind: S.remind, mode: S.mode };
         S = Object.assign(blank(), keep, {
           profile: { nick: S.profile.nick || "Minh", minutes: S.profile.minutes || 90 }, subjects: [toan, anh, van, ly], demo: true,
           tests: [{ id: uid(), subjectId: anh.id, date: addDays(3), topic: "Unit 4-5" }, { id: uid(), subjectId: van.id, date: addDays(12), topic: "Văn nghị luận" }],
@@ -2427,9 +2658,26 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             return;
           case "harvest": {
             const g = S.garden;
-            if (stageOf(g.gp) === 6) { g.harvests.push({ id: uid(), date: today(), cycle: g.cycle }); g.gp -= TH[5]; g.cycle++; save(); celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một bông lúa"); }
-            break;
+            if (stageOf(g.gp) === STAGES.length) {
+              const td = vnToday(), nowIso = new Date().toISOString();
+              const season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
+              const entry = { id: uid(), date: td, at: nowIso, cycle: g.cycle || 1, season, weather };
+              g.harvests.push(entry); g.gp -= CYCLE_GP; g.cycle = (g.cycle || 1) + 1;
+              const kst = ST ? ST.stats(S, td) : { total: 0, longest: 0 };
+              const fresh = GD ? GD.syncCollection(S, gardenCtx(kst), nowIso) : [];
+              save(); route();
+              if (GD) dlg(GD.harvestDialogHTML(entry, fresh, g.harvests.length));
+              else celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một bông lúa");
+            }
+            return;
           }
+          case "coll-view":
+            if (GD) {
+              const kst = ST ? ST.stats(S, vnToday()) : { total: 0, longest: 0 };
+              dlg(GD.itemDetailHTML(id, S, gardenCtx(kst), fmtFullTime) + `<div class="btns" style="margin-top:14px"><button class="btn" type="button" data-act="mlater">Đóng</button></div>`);
+            }
+            return;
+          case "ai-tutor": openAiTutor(); return;
           case "help": helpWhy = ""; openHelp("assignments", id); return;
           case "helpt": { const x = S.tasks.find(i => i.id === id); if (x && x.key) { helpWhy = ""; openHelp("assignments", x.key.slice(2)); } return; }
           case "goal": { const h = helpSteps("subjects", id, "", ""); if (h) showHelp(h); return; }
@@ -2606,6 +2854,7 @@ service cloud.firestore {
         const tToday = st.tasks.filter(t => t.date === td);
         const g = st.garden || { gp: 0, harvests: [] }, stg = stageOf(g.gp || 0);
         const hLen = Array.isArray(g.harvests) ? g.harvests.length : 0;
+        const kst = ST ? ST.stats(st, vnToday()) : { current: 0, longest: 0, total: 0 };
         return {
           nick: (st.profile && st.profile.nick) || "",
           planMins: (st.profile && st.profile.minutes) || 90,
@@ -2625,8 +2874,12 @@ service cloud.firestore {
           procScore: procScoreOf(st),
           stage: stg,
           stageName: STAGES[stg - 1],
-          totalGP: (g.gp || 0) + hLen * TH[5],
-          harvests: hLen
+          totalGP: (g.gp || 0) + hLen * CYCLE_GP,
+          harvests: hLen,
+          streakCurrent: kst.current,
+          streakLongest: kst.longest,
+          learningDays: kst.total,
+          collectionCount: Object.keys((g && g.coll) || {}).length
         };
       }
       async function logVisit(tag) {
@@ -3691,23 +3944,20 @@ service cloud.firestore {
           if (!message) return;
           lastHelp.chat = Array.isArray(lastHelp.chat) ? lastHelp.chat : [];
           if (inp) inp.value = "";
-          if (btn) btn.disabled = true;
-          if (box) { box.insertAdjacentHTML("beforeend", `<div class="aimsg u">${esc(message)}</div>`); box.scrollTop = box.scrollHeight; }
-          if (st) st.textContent = "Gemini AI đang suy nghĩ…";
-          try {
-            const res = await callGemini(buildGeminiChatContents(lastHelp.aiCtx, lastHelp.chat, message), false);
-            if (res.ok && res.text) {
-              const reply = res.text.trim().slice(0, 1200);
-              lastHelp.chat.push({ role: "user", content: message }, { role: "assistant", content: reply });
-              if (box) { box.insertAdjacentHTML("beforeend", `<div class="aimsg a">${esc(reply)}</div>`); box.scrollTop = box.scrollHeight; }
-              if (st) st.textContent = "";
-            } else {
-              if (st) st.textContent = aiErrText(res.reason, res.detail);
-            }
-          } finally {
-            if (btn) btn.disabled = false;
-            if (inp) inp.focus();
-          }
+          await handleLearningChat(message, lastHelp.aiCtx, lastHelp.chat, box, st, btn);
+          if (inp) inp.focus();
+          return;
+        }
+
+        const aiTutorForm = e.target.closest ? e.target.closest("form[data-aitutor]") : null;
+        if (aiTutorForm) {
+          e.preventDefault();
+          const inp = $("#aitutor-in"), st = $("#aitutor-st"), box = $("#aitutor-log"), btn = aiTutorForm.querySelector("button[type=submit]");
+          const message = (inp ? inp.value : "").trim();
+          if (!message) return;
+          if (inp) inp.value = "";
+          await handleLearningChat(message, null, tutorChat, box, st, btn);
+          if (inp) inp.focus();
           return;
         }
 

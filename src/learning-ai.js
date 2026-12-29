@@ -61,7 +61,7 @@
     /\d+\s*[x×*\/+\-^=]\s*\d+|[a-z]\^?\d\s*[+\-=]|\b(h2o|co2|o2|nacl|h2so4|hcl|naoh)\b|sqrt|√|π|∫/
   ];
   const REFERENCE = /(nguon (tham khao|goc|nao|o dau)|tai lieu tham khao|trich dan|dan nguon|cho (minh|em|toi) (xin )?(nguon|link|tai lieu)|link (tai lieu|nguon)|\breferences?\b|\bcitations?\b|\bsources?\b|cite)/;
-  const UNVERIFIED_TRAP = /(dinh luat (thu )?(4|5|6|7|8|9|iv|v)\b.{0,20}newton|(fourth|fifth) law of newton|cong thuc (bi mat|chua cong bo)|de thi (that |chinh thuc )?nam 20(2[7-9]|3\d)|official exam paper.{0,15}20(2[7-9]|3\d))/;
+  const UNVERIFIED_TRAP = /(dinh luat (thu )?(4|5|6|7|8|9|iv|v)\b.{0,20}newton|(fourth|fifth|4th|5th) law of newton|newton'?s? (fourth|fifth|4th|5th) law|cong thuc (bi mat|chua cong bo)|de thi (that |chinh thuc )?nam 20(2[7-9]|3\d)|official exam paper.{0,15}20(2[7-9]|3\d))/;
 
   function classify(message) {
     const raw = String(message || "").trim(), f = fold(raw), lang = langOf(raw);

@@ -4,7 +4,20 @@
 
 ## Cấu trúc thư mục
 
-- `index.html`: Toàn bộ giao diện web Bloomi tự chạy độc lập (Firebase Auth/Firestore, Pomodoro, Vườn lúa, Phân tích học tập, Quản trị viên, và Trợ lý Gemini AI gọi trực tiếp từ trình duyệt bằng model `gemini-3.5-flash-lite`).
+- `index.html`: Giao diện chính Bloomi tự chạy độc lập (Firebase Auth/Firestore, Pomodoro, Vườn lúa, Phân tích học tập, Quản trị viên, và Trợ lý Gemini AI gọi trực tiếp từ trình duyệt bằng model `gemini-3.5-flash-lite`).
+- `src/streak.js`: Chuỗi ngày học theo múi giờ `Asia/Ho_Chi_Minh`, lịch học tháng, 6 mốc thành tích và hợp nhất đa thiết bị.
+- `src/garden.js`: 4 mùa, 5 trạng thái thời tiết trang trí, bộ sưu tập 6 giống lúa theo độ hiếm và hộp thoại thu hoạch.
+- `src/knowledge-base.js`: Kho kiến thức chuẩn đã kiểm duyệt kèm 7 trường siêu dữ liệu nguồn.
+- `src/learning-ai.js`: Lớp kiểm soát phạm vi học tập, chống chèn lệnh, truy xuất tài liệu và kiểm duyệt trích dẫn đầu ra.
+- `tests/`: Bộ kiểm thử tự động (`node --test tests/`).
+
+## Kiểm thử
+
+Chạy toàn bộ kiểm thử đơn vị, hồi quy và bộ đánh giá AI:
+
+```bash
+node --test tests/
+```
 
 ## Bật Trợ lý Gemini AI mặc định cho tất cả mọi người
 
