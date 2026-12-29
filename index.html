@@ -2376,7 +2376,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             if (S.subjects.length) { ask("Dữ liệu mẫu sẽ thay thế môn học, bài tập và lịch kiểm tra hiện có. Tiếp tục?", () => { demo(); toast("Đã nạp dữ liệu mẫu"); route(); }); return; }
             demo(); toast("Đã nạp dữ liệu mẫu"); break;
           case "reset":
-            ask(user ? "Xóa toàn bộ dữ liệu học tập (cả trên máy và trên tài khoản Firebase)? Việc này không thể hoàn tác." : "Xóa toàn bộ dữ liệu trên thiết bị này? Việc này không thể hoàn tác.", () => { S = blank(); save(); toast("Đã xóa dữ liệu"); route(); }); return;
+            ask(user ? "Xóa toàn bộ dữ liệu học tập (cả trên máy và trên tài khoản Firebase)? Việc này không thể hoàn tác." : "Xóa toàn bộ dữ liệu trên thiết bị này? Việc này không thể hoàn tác.", () => { S = blank(); S.resetAt = Date.now(); save(); toast("Đã xóa dữ liệu"); route(); }); return;
           case "done": { const x = S.tasks.find(i => i.id === id); if (x) { setTaskDone(id, !x.done); save(); } break; }
           case "del": { const i = S.tasks.findIndex(x => x.id === id); if (i >= 0) { S.tasks.splice(i, 1); save(); toast("Đã xóa việc"); } break; }
           case "post": {
@@ -2570,6 +2570,7 @@ service cloud.firestore {
 
       let fbApp = null, fbAuth = null, fbDb = null, unsubSnap = null;
       let user = null, guestMode = false, pendingNick = "", oobResetCode = "", lastAuthEmail = "";
+      let sessionTask = null, sessionUid = "", resetGate = null;
       let saveT = 0, warnedSync = false, syncState = "", cloudReady = false, dbPermErr = false, lastPushRev = 0;
       let memVid = "v_" + uid() + uid();
       let adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
@@ -2745,6 +2746,54 @@ service cloud.firestore {
       function detachRealtime() {
         if (unsubSnap) { try { unsubSnap(); } catch (e) { } unsubSnap = null; }
       }
+      function mergeState(target, prev) {
+        if (!target || !prev || typeof prev !== "object") return false;
+        if ((target.resetAt || 0) > (prev.resetAt || 0)) return false;
+        let changed = false;
+        if (window.BloomiStreak && typeof window.BloomiStreak.merge === "function") {
+          if (window.BloomiStreak.merge(target, prev)) changed = true;
+        }
+        const pg = prev.garden, tg = target.garden;
+        if (pg && typeof pg === "object" && tg && typeof tg === "object") {
+          if (pg.coll && typeof pg.coll === "object" && !Array.isArray(pg.coll)) {
+            if (!tg.coll || typeof tg.coll !== "object" || Array.isArray(tg.coll)) tg.coll = {};
+            Object.keys(pg.coll).forEach(k => {
+              if (!tg.coll[k] || (typeof pg.coll[k] === "string" && pg.coll[k] < tg.coll[k])) {
+                tg.coll[k] = pg.coll[k]; changed = true;
+              }
+            });
+          }
+          if (Array.isArray(pg.harvests) && pg.harvests.length) {
+            if (!Array.isArray(tg.harvests)) tg.harvests = [];
+            const seenH = new Set(tg.harvests.map(h => h && h.id).filter(Boolean));
+            let addedH = false;
+            pg.harvests.forEach(h => {
+              if (h && h.id && !seenH.has(h.id)) { tg.harvests.push(h); seenH.add(h.id); addedH = true; changed = true; }
+            });
+            if (addedH) {
+              tg.harvests.sort((a, b) => String((a && (a.at || a.date)) || "").localeCompare(String((b && (b.at || b.date)) || "")));
+              tg.cycle = Math.max(tg.cycle || 1, tg.harvests.length + 1);
+            }
+          }
+          if (pg.awarded && typeof pg.awarded === "object" && !Array.isArray(pg.awarded)) {
+            if (!tg.awarded || typeof tg.awarded !== "object" || Array.isArray(tg.awarded)) tg.awarded = {};
+            const taskIds = new Set((Array.isArray(target.tasks) ? target.tasks : []).map(t => t && t.id).filter(Boolean));
+            Object.keys(pg.awarded).forEach(tid => {
+              if (taskIds.has(tid) && !tg.awarded[tid]) { tg.awarded[tid] = pg.awarded[tid]; changed = true; }
+            });
+          }
+        }
+        return changed;
+      }
+      function adoptRemoteState(remote, fillNick) {
+        const prev = S, t = S.timer;
+        S = normalize(remote); S.timer = t || null;
+        if (fillNick && !S.profile.nick && user && user.displayName) S.profile.nick = user.displayName.slice(0, 30);
+        const merged = mergeState(S, prev);
+        if (merged) { S.rev = Math.max(Date.now(), (S.rev || 0) + 1); }
+        try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+        return merged;
+      }
       function attachRealtime(uid) {
         detachRealtime();
         if (!fbDb || !uid) return;
@@ -2756,9 +2805,9 @@ service cloud.firestore {
           if (!remote) return;
           if (remote.rev && remote.rev === lastPushRev) return;
           if ((remote.rev || 0) > (S.rev || 0)) {
-            const t = S.timer; S = normalize(remote); S.timer = t || null;
-            try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-            setSync("Đã đồng bộ · " + fmtTimeNow());
+            const merged = adoptRemoteState(remote, false);
+            if (merged) queueRemote(false);
+            else setSync("Đã đồng bộ · " + fmtTimeNow());
             renderNav(); route();
           }
         }, err => {
@@ -2786,11 +2835,13 @@ service cloud.firestore {
             cloudReady = true;
             const remote = parseRemoteVal(snap && snap.exists ? snap.data() : null);
             if (remote && (remote.rev || 0) > (S.rev || 0)) {
-              const t = S.timer; S = normalize(remote); S.timer = t || null;
-              try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-              setSync("Đã đồng bộ · " + fmtTimeNow());
+              const merged = adoptRemoteState(remote, false);
+              if (!merged) {
+                setSync("Đã đồng bộ · " + fmtTimeNow());
+                renderNav(); route();
+                return;
+              }
               renderNav(); route();
-              return;
             }
           } catch (e) {
             handleSyncError(e);
@@ -2859,12 +2910,12 @@ service cloud.firestore {
         const remote = parseRemoteVal(rawDoc);
         if (remote) {
           if (!hadCache || (remote.rev || 0) > (S.rev || 0)) {
-            const t = S.timer; S = normalize(remote); S.timer = t || null;
-            if (!S.profile.nick && user.displayName) S.profile.nick = user.displayName.slice(0, 30);
-            try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-            setSync("Đã đồng bộ · " + fmtTimeNow());
+            const merged = adoptRemoteState(remote, true);
+            if (merged) queueRemote(false);
+            else setSync("Đã đồng bộ · " + fmtTimeNow());
             if (quiet) { renderNav(); route(); }
           } else if ((remote.rev || 0) < (S.rev || 0)) {
+            if (mergeState(S, normalize(remote))) { try { if (KEY) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
             queueRemote(true);
           } else {
             setSync("Đã đồng bộ · " + fmtTimeNow());
@@ -2894,32 +2945,40 @@ service cloud.firestore {
         }
       }
 
-      async function startSession(u) {
-        if (user && user.uid === u.uid) return;
-        guestMode = false;
-        try { sessionStorage.removeItem("gieo:guest"); } catch (e) { }
-        detachRealtime();
-        user = u;
-        KEY = "gieo:v1:" + u.uid;
-        let hadCache = false;
-        try { hadCache = !!localStorage.getItem(KEY); } catch (e) { }
-        S = load();
-        if (!S.profile.nick && (pendingNick || u.displayName)) {
-          S.profile.nick = String(pendingNick || u.displayName).slice(0, 30);
-        }
-        cloudReady = false; dbPermErr = false;
-        showGate("loading");
-        await pull(false, hadCache);
-        if (!user || user.uid !== u.uid) return;
-        attachRealtime(u.uid);
-        logVisit();
-        await Promise.all([checkAdminStatus(), loadSharedAiConfig()]);
-        if (!user || user.uid !== u.uid) return;
-        hideGate();
-        if (isAdminUser() && (!location.hash || location.hash === "#dashboard")) {
-          try { history.replaceState(null, "", location.pathname + location.search + "#admin"); } catch (e) { location.hash = "admin"; }
-        }
-        renderNav(); route(); syncGarden(false);
+      function startSession(u) {
+        if (!u) return Promise.resolve();
+        if (sessionTask && sessionUid === u.uid) return sessionTask;
+        if (user && user.uid === u.uid && !sessionTask) return Promise.resolve();
+        sessionUid = u.uid;
+        sessionTask = (async () => {
+          guestMode = false;
+          try { sessionStorage.removeItem("gieo:guest"); } catch (e) { }
+          detachRealtime();
+          user = u;
+          KEY = "gieo:v1:" + u.uid;
+          let hadCache = false;
+          try { hadCache = !!localStorage.getItem(KEY); } catch (e) { }
+          S = load();
+          if (!S.profile.nick && (pendingNick || u.displayName)) {
+            S.profile.nick = String(pendingNick || u.displayName).slice(0, 30);
+          }
+          cloudReady = false; dbPermErr = false;
+          showGate("loading");
+          await pull(false, hadCache);
+          if (!user || user.uid !== u.uid) return;
+          attachRealtime(u.uid);
+          logVisit();
+          await Promise.all([checkAdminStatus(), loadSharedAiConfig()]);
+          if (!user || user.uid !== u.uid) return;
+          hideGate();
+          if (isAdminUser() && (!location.hash || location.hash === "#dashboard")) {
+            try { history.replaceState(null, "", location.pathname + location.search + "#admin"); } catch (e) { location.hash = "admin"; }
+          }
+          renderNav(); route(); syncGarden(false);
+        })().finally(() => {
+          if (sessionUid === u.uid) sessionTask = null;
+        });
+        return sessionTask;
       }
 
       function enterGuest() {
@@ -3345,7 +3404,10 @@ service cloud.firestore {
           if (r.status === 200) {
             const j = await r.json();
             authOk = true;
-            L.push(`✓ Firebase Auth: kết nối tốt (miền cho phép: ${(j.authorizedDomains || []).slice(0, 4).join(", ")})`);
+            const doms = Array.isArray(j.authorizedDomains) ? j.authorizedDomains : [];
+            const host = location.hostname || "";
+            const hostOk = !host || doms.includes(host);
+            L.push(`✓ Firebase Auth: kết nối tốt (${host ? (hostOk ? "miền " + host + " đã được cấp phép; " : "! miền " + host + " CHƯA có trong Authorized domains; ") : ""}miền cho phép: ${doms.join(", ")})`);
           } else {
             L.push(`✗ Firebase Auth trả mã ${r.status}. Kiểm tra lại apiKey hoặc bật Authentication trên Firebase Console.`);
           }
@@ -3448,22 +3510,61 @@ service cloud.firestore {
         try { el.scrollIntoView({ block: "nearest" }); } catch (e) { }
       }
 
-      async function signInGoogle(btn) {
+      function gateShowRedirOption(msg) {
+        const el = $("#gmsg"); if (!el) return;
+        el.className = "gmsg small err";
+        el.textContent = msg + " ";
+        const rb = document.createElement("button");
+        rb.type = "button";
+        rb.className = "lnk";
+        rb.dataset.act = "g-google-redir";
+        rb.textContent = "Chuyển sang đăng nhập Google trên tab này";
+        el.appendChild(rb);
+      }
+      async function signInGoogle(btn, useRedirect) {
         if (!fbAuth) return gateSay("Chưa khởi tạo được Firebase Auth.");
         if (location.protocol === "file:") {
           return gateSay("Đăng nhập Google cần mở trang qua http://localhost hoặc web host (trình duyệt không cho mở popup Google trên file:///). Bạn có thể Đăng ký / Đăng nhập bằng Email & Mật khẩu ngay bên trên!");
         }
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
         if (btn) btn.disabled = true;
+        if (useRedirect) {
+          gateSay("Đang chuyển hướng sang đăng nhập Google…", true);
+          try { await fbAuth.signInWithRedirect(provider); }
+          catch (err) {
+            console.error("Bloomi Google redirect error:", err);
+            gateSay(authMsg(err), false);
+            if (btn) btn.disabled = false;
+          }
+          return;
+        }
         gateSay("Đang mở cửa sổ đăng nhập Google…", true);
+        let settled = false;
+        const guard = setTimeout(() => {
+          if (settled || user) return;
+          if (btn) btn.disabled = false;
+          gateShowRedirOption("Cửa sổ đăng nhập Google mất nhiều thời gian hoặc đã bị đóng.");
+        }, 25000);
         try {
-          const provider = new window.firebase.auth.GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: "select_account" });
           const res = await fbAuth.signInWithPopup(provider);
+          settled = true;
+          clearTimeout(guard);
           if (res && res.user) await startSession(res.user);
         } catch (err) {
+          settled = true;
+          clearTimeout(guard);
+          const code = String((err && err.code) || "");
+          if (/popup-blocked/i.test(code) || ((location.protocol === "http:" || location.protocol === "https:") && /operation-not-supported-in-this-environment/i.test(code))) {
+            gateSay("Trình duyệt chặn popup — đang chuyển sang đăng nhập Google trực tiếp trên tab này…", true);
+            try { await fbAuth.signInWithRedirect(provider); return; }
+            catch (err2) { console.error("Bloomi Google fallback redirect error:", err2); err = err2; }
+          }
           console.error("Bloomi Google login error:", err);
           gateSay(authMsg(err), false);
         } finally {
+          settled = true;
+          clearTimeout(guard);
           if (btn) btn.disabled = false;
         }
       }
@@ -3472,7 +3573,8 @@ service cloud.firestore {
         const b = e.target.closest("[data-act]"); if (!b) return;
         const a = b.dataset.act;
         if (a === "g-in" || a === "g-up" || a === "g-reset") showGate(a.slice(2));
-        else if (a === "g-google") signInGoogle(b);
+        else if (a === "g-google") signInGoogle(b, false);
+        else if (a === "g-google-redir") signInGoogle(b, true);
         else if (a === "g-guest") enterGuest();
         else if (a === "g-close") hideGate();
         else if (a === "open-auth") showGate("in");
@@ -3697,6 +3799,7 @@ service cloud.firestore {
         if (document.hidden) { if (saveT) push(); } else pull(true, true);
       });
       window.addEventListener("pagehide", () => { if (user && saveT) push(); });
+      window.addEventListener("online", () => { if (user && (saveT || syncState === "Chưa đồng bộ" || !cloudReady)) push(); });
       setInterval(() => { if (user && syncState === "Chưa đồng bộ" && !saveT) push(); }, 45000);
 
       async function boot() {
@@ -3722,18 +3825,21 @@ service cloud.firestore {
         } catch (e) {
           try { await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.SESSION); } catch (e2) { }
         }
+        try {
+          await fbAuth.getRedirectResult();
+        } catch (e) {
+          resetGate = { mode: "in", msg: authMsg(e) };
+        }
 
         const params = new URLSearchParams(location.search);
         if (params.get("mode") === "resetPassword" && params.get("oobCode")) {
           oobResetCode = params.get("oobCode");
           try {
             await fbAuth.verifyPasswordResetCode(oobResetCode);
-            showGate("recover");
-            return;
+            resetGate = { mode: "recover" };
           } catch (e) {
             oobResetCode = "";
-            showGate("in", authMsg(e));
-            return;
+            resetGate = { mode: "in", msg: authMsg(e) };
           }
         }
 
@@ -3744,12 +3850,16 @@ service cloud.firestore {
         fbAuth.onAuthStateChanged(u => {
           if (u) {
             firstState = false;
+            resetGate = null;
             startSession(u);
           } else if (!firstState) {
             if (user) onSignedOut();
           } else {
             firstState = false;
-            if (wasGuest) enterGuest();
+            if (resetGate) {
+              const rg = resetGate; resetGate = null;
+              showGate(rg.mode, rg.msg, false);
+            } else if (wasGuest) enterGuest();
             else { logVisit(); showGate("in"); }
           }
         });
