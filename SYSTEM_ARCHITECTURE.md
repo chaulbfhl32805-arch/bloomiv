@@ -34,13 +34,12 @@ bloomi-ai/
 
 ## 4. Cross-Device Synchronization (`mergeState`)
 
-Firestore collections remain unchanged:
-- `bloomi_users/{uid}`: JSON snapshot + `rev`, `updatedAt`, metadata, `stats` (existing 19 fields preserved + 4 additive fields: `streakCurrent`, `streakLongest`, `learningDays`, `collectionCount`).
-- `bloomi_meta/admin`: admin email list.
-- `bloomi_meta/ai`: shared Gemini API key and default model (`gemini-3.5-flash-lite`).
-- `bloomi_visits/{vid}`: visitor telemetry.
+Backend cloud uses **Supabase Auth + PostgreSQL** (`yqmdkpqrgzchsiigcpal`):
+- `public.bloomi_data` (existing): `user_id` (PK, `auth.users`), `data` (`jsonb` containing state + internal `_meta` login/stats metadata stripped on `normalize()`), `updated_at`.
+- `public.bloomi_meta` (optional, created via SQL snippet in `#admin`): `id = 'admin'` (admin email list) and `id = 'ai'` (shared Gemini API key + default model `gemini-3.5-flash-lite`).
+- `public.bloomi_visits` (optional, created via SQL snippet in `#admin`): visitor telemetry.
 
-When pulling remote state or reconciling on reconnect/realtime snapshot:
+When pulling remote state or reconciling on reconnect/realtime `postgres_changes`:
 1. If `target.resetAt > prev.resetAt`, respect the explicit reset and do not merge pre-reset records.
 2. Otherwise apply additive merge for append-only data:
    - `BloomiStreak.merge(target, prev)` (max counts per day, union of `seen`, union of `awards`, max `best`).

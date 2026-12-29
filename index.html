@@ -1109,74 +1109,261 @@
       }
     }
 
-    #gate {
+    #auth-view {
       position: fixed;
       inset: 0;
       z-index: 80;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 14% 18%, var(--note) 0, transparent 42%),
+        radial-gradient(circle at 86% 82%, var(--blue-soft) 0, transparent 45%),
+        var(--cover);
+      background-image:
+        radial-gradient(circle at 14% 18%, rgba(251, 229, 138, .22) 0, transparent 42%),
+        radial-gradient(circle at 86% 82%, rgba(122, 102, 80, .14) 0, transparent 44%),
+        repeating-linear-gradient(to right, transparent 0 39px, rgba(122, 102, 80, .06) 39px 40px),
+        repeating-linear-gradient(to bottom, transparent 0 39px, rgba(122, 102, 80, .06) 39px 40px);
+      overflow: auto;
+    }
+
+    #auth-view[hidden] {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: 336px minmax(0, 1fr);
       background: var(--paper);
-      background-image: repeating-linear-gradient(to bottom, transparent 0 35px, var(--rule) 35px 36px);
-      overflow: auto
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 56px rgba(42, 32, 22, .18), 8px 8px 0 var(--blue);
     }
 
-    #gate[hidden] {
-      display: none
+    .auth-aside {
+      padding: 32px 28px;
+      background: var(--blue-soft);
+      border-right: 1.5px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .ghead {
+    .auth-brand {
       display: flex;
       align-items: center;
+      gap: 12px;
+    }
+
+    .auth-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--blue);
+      color: var(--on-blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(42, 32, 22, .16);
+    }
+
+    .auth-logo svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .auth-brand b {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.45rem;
+      line-height: 1.15;
+    }
+
+    .auth-brand small {
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .auth-tagline {
+      margin: 0;
+      font-size: .96rem;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .auth-feats {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-feats li {
+      display: flex;
       gap: 10px;
-      margin-bottom: 10px
+      align-items: flex-start;
+      font-size: .88rem;
+      color: var(--ink);
+      line-height: 1.45;
     }
 
-    .ghead .plant {
-      width: 38px;
-      height: auto;
-      flex-shrink: 0
+    .auth-fi {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
-    .gtabs {
+    .auth-fi svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .auth-pill {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .auth-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .auth-main {
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .auth-main h2 {
+      font-size: 1.5rem;
+      margin: 0;
+    }
+
+    .auth-sub {
+      margin: 2px 0 0;
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 4px;
       padding: 4px;
       background: var(--blue-soft);
-      border-radius: 8px;
-      margin: 12px 0 8px
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
     }
 
-    .gtab {
+    .auth-tab {
       font: inherit;
       font-weight: 700;
       font-size: .92rem;
-      min-height: 38px;
+      min-height: 40px;
       border: 0;
-      border-radius: 6px;
+      border-radius: 7px;
       background: transparent;
       color: var(--muted);
-      cursor: pointer
+      cursor: pointer;
+      transition: background-color .16s ease, color .16s ease;
     }
 
-    .gtab.on {
+    .auth-tab:hover {
+      color: var(--ink);
+    }
+
+    .auth-tab.on {
       background: var(--paper);
       color: var(--ink);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .12)
+      box-shadow: 0 1px 4px rgba(42, 32, 22, .12);
     }
 
-    .gform {
+    .auth-form {
       display: grid;
       gap: 12px;
-      margin-top: 8px
     }
 
-    .gform label {
+    .auth-field {
+      display: grid;
+      gap: 5px;
       font-size: .85rem;
       font-weight: 600;
-      color: var(--muted)
+      color: var(--muted);
+    }
+
+    .auth-inp {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-inp > svg {
+      position: absolute;
+      left: 12px;
+      z-index: 2;
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: var(--muted);
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .auth-inp input {
+      width: 100%;
+      padding-left: 38px;
+      min-height: 44px;
+    }
+
+    .auth-inp .pwbox {
+      width: 100%;
+    }
+
+    .auth-inp .pwbox input {
+      width: 100%;
+      padding-left: 38px;
+      padding-right: 64px;
+      min-height: 44px;
     }
 
     .pwbox {
@@ -1207,24 +1394,72 @@
       background: var(--blue-soft)
     }
 
-    .gdiv {
+    .auth-row-end {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -6px;
+    }
+
+    .auth-msg {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: .86rem;
+      line-height: 1.45;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      border: 1.5px solid var(--line);
+      background: var(--blue-soft);
+      color: var(--ink);
+    }
+
+    .auth-msg:empty {
+      display: none;
+    }
+
+    .auth-msg.err {
+      border-color: var(--red);
+      background: rgba(200, 49, 47, .09);
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .auth-msg.ok {
+      border-color: var(--green);
+      background: rgba(31, 138, 76, .1);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .auth-msg.info {
+      border-color: var(--blue);
+      background: var(--note);
+      color: var(--ink);
+    }
+
+    .auth-submit {
+      width: 100%;
+      min-height: 46px;
+      font-size: .98rem;
+    }
+
+    .auth-or {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 12px 0;
       color: var(--muted);
-      font-size: .82rem
+      font-size: .8rem;
     }
 
-    .gdiv::before,
-    .gdiv::after {
+    .auth-or::before,
+    .auth-or::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: var(--line)
+      background: var(--line);
     }
 
-    .gbtn {
+    .auth-google {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1235,38 +1470,90 @@
       font: inherit;
       font-weight: 600;
       border-radius: 8px;
-      border: 2px solid var(--line);
+      border: 1.5px solid var(--line);
       background: var(--paper);
       color: var(--ink);
-      cursor: pointer
+      cursor: pointer;
+      transition: border-color .16s ease, background-color .16s ease;
     }
 
-    .gbtn:hover {
+    .auth-google:hover {
       border-color: var(--blue);
-      background: var(--blue-soft)
+      background: var(--blue-soft);
     }
 
-    .gbtn svg {
+    .auth-google svg {
       width: 18px;
       height: 18px;
-      flex-shrink: 0
+      flex-shrink: 0;
     }
 
-    .gmsg {
-      margin-top: 10px;
-      min-height: 1.4em;
-      white-space: pre-line;
-      overflow-wrap: anywhere
+    .auth-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
     }
 
-    .gmsg.err {
-      color: var(--red);
-      font-weight: 600
+    .auth-guest {
+      font: inherit;
+      font-weight: 600;
+      font-size: .86rem;
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
     }
 
-    .gmsg.ok {
-      color: var(--green);
-      font-weight: 600
+    .auth-guest:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .auth-verify-box {
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--note);
+      border: 1.5px solid var(--line);
+      display: grid;
+      gap: 10px;
+      font-size: .9rem;
+    }
+
+    @media (max-width:760px) {
+      #auth-view {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .auth-card {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 12px auto;
+        box-shadow: 0 12px 32px rgba(42, 32, 22, .16), 5px 5px 0 var(--blue);
+      }
+
+      .auth-aside {
+        padding: 20px 20px 16px;
+        border-right: 0;
+        border-bottom: 1.5px solid var(--line);
+        gap: 12px;
+      }
+
+      .auth-feats,
+      .auth-pill {
+        display: none;
+      }
+
+      .auth-main {
+        padding: 22px 20px;
+      }
     }
 
     .navfoot {
@@ -1556,12 +1843,9 @@
   <div id="cel" role="status"></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="modal"></div>
-  <div id="gate" hidden></div>
+  <div id="auth-view" hidden></div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="src/streak.js"></script>
   <script src="src/garden.js"></script>
   <script src="src/knowledge-base.js"></script>
@@ -1573,19 +1857,14 @@
       const GD = window.BloomiGarden;
       const BAI = window.BloomiAI;
 
-      /* ===== Cấu hình Firebase (Authentication + Cloud Firestore + Analytics) ===== */
-      const FIREBASE_CONFIG = {
-        apiKey: "AIzaSyBTg8aSKwO5IVYxf5MQRl2_ckqohLUfiws",
-        authDomain: "ftcchan-320ae.firebaseapp.com",
-        databaseURL: "https://ftcchan-320ae-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "ftcchan-320ae",
-        storageBucket: "ftcchan-320ae.firebasestorage.app",
-        messagingSenderId: "72438746393",
-        appId: "1:72438746393:web:5900dfe8862cbdccae8988",
-        measurementId: "G-S8SFKXWW65"
+      /* ===== Cấu hình Supabase (Authentication + PostgreSQL Realtime) ===== */
+      const SUPABASE_CONFIG = {
+        url: "https://yqmdkpqrgzchsiigcpal.supabase.co",
+        anonKey: "sb_publishable_V_YDXu2BPylc1bQgtzFyAw_EoMw2PsU",
+        projectRef: "yqmdkpqrgzchsiigcpal"
       };
-      const CFG = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-      const CLOUD = CFG && !!(window.firebase && window.firebase.auth && window.firebase.firestore);
+      const CFG = !!(SUPABASE_CONFIG && SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+      const CLOUD = CFG && !!(window.supabase && typeof window.supabase.createClient === "function");
       /* Email Quản trị viên mặc định (đăng nhập tài khoản này sẽ vào thẳng trang Quản trị viên #admin) */
       const ADMIN_EMAILS = ["chaulbfhl32805@gmail.com", "chaulbfhl3805@gmail.com"];
 
@@ -1638,13 +1917,12 @@ Yêu cầu: 4 đến 6 bước, mỗi bước là một hành động nhỏ làm
         return { key: k, model: m || GEMINI_DEFAULT_MODEL };
       }
       async function loadSharedAiConfig() {
-        if (!fbDb) return;
+        if (!sb) return;
         try {
-          const snap = await fbDb.collection("bloomi_meta").doc("ai").get();
-          if (snap.exists) {
-            const d = snap.data() || {};
-            sharedGeminiKey = String(d.key || "").trim();
-            sharedGeminiModel = String(d.model || "").trim();
+          const { data, error } = await sb.from("bloomi_meta").select("data").eq("id", "ai").maybeSingle();
+          if (!error && data && data.data) {
+            sharedGeminiKey = String(data.data.key || "").trim();
+            sharedGeminiModel = String(data.data.model || "").trim();
           }
         } catch (e) { }
       }
@@ -1754,7 +2032,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       }
       function openAiKeyModal() {
         dlg(`<h2>Cài đặt Gemini API Key</h2>
-    <p class="small mut">Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> rồi dán vào đây. Key chỉ lưu trên trình duyệt này (hoặc do Admin đồng bộ qua Firebase).</p>
+    <p class="small mut">Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> rồi dán vào đây. Key chỉ lưu trên trình duyệt này (hoặc do Admin đồng bộ qua Supabase).</p>
     <form class="gform" data-aikeymodal="1" novalidate>
       <label>Gemini API Key<div class="pwbox"><input name="key" type="password" autocomplete="off" placeholder="AQ... hoặc AIza..." value="${esc(getLocalGeminiKey() || getGeminiKey())}"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
       <label>Model Gemini<select name="model">${GEMINI_MODELS.map(m => `<option value="${m}"${getGeminiModel() === m ? " selected" : ""}>${m}</option>`).join("")}</select></label>
@@ -1814,6 +2092,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         const b = blank();
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) return b;
         const s = Object.assign(b, raw);
+        delete s._meta;
         ["subjects", "tests", "assignments", "tasks", "sessions", "postLog"].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
         const obj = (v, d) => Object.assign({}, d, v && typeof v === "object" && !Array.isArray(v) ? v : {});
         const d = blank();
@@ -2529,7 +2808,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       </div><aside class="side"><section class="sec"><div class="sticker">${plantSVG(st)}<h3>${STAGES[st - 1]}</h3><p class="small" style="margin:4px auto 4px">${total} GP</p><p class="small mut" style="margin:0 auto 8px">Chuỗi học: <b>${kst.current} ngày</b> · Kỷ lục ${kst.longest} ngày</p><a class="lnk" href="#garden">Xem vườn</a></div></section>${remindCard()}</aside></div></div>`;
         },
         profile() {
-          const sub = user ? "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu đang được lưu và đồng bộ qua tài khoản Firebase của bạn."
+          const sub = user ? "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu đang được lưu và đồng bộ qua tài khoản Supabase của bạn."
             : "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu hiện lưu trên thiết bị này — đăng nhập để đồng bộ nhiều thiết bị.";
           return `<div class="page">${head("Hồ sơ học tập", sub)}
       ${accountHTML()}<section class="sec"><h2>Thông tin chung</h2><form class="frm" data-kind="me" novalidate><label>Biệt danh<input name="nick" maxlength="30" value="${esc(S.profile.nick)}"></label><label>Thời gian tự học mỗi ngày (phút)<input name="minutes" type="number" min="10" max="600" inputmode="numeric" value="${esc(S.profile.minutes)}"></label><div class="frm-act"><button class="btn" type="submit">Lưu</button></div></form></section>
@@ -2607,7 +2886,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             if (S.subjects.length) { ask("Dữ liệu mẫu sẽ thay thế môn học, bài tập và lịch kiểm tra hiện có. Tiếp tục?", () => { demo(); toast("Đã nạp dữ liệu mẫu"); route(); }); return; }
             demo(); toast("Đã nạp dữ liệu mẫu"); break;
           case "reset":
-            ask(user ? "Xóa toàn bộ dữ liệu học tập (cả trên máy và trên tài khoản Firebase)? Việc này không thể hoàn tác." : "Xóa toàn bộ dữ liệu trên thiết bị này? Việc này không thể hoàn tác.", () => { S = blank(); S.resetAt = Date.now(); save(); toast("Đã xóa dữ liệu"); route(); }); return;
+            ask(user ? "Xóa toàn bộ dữ liệu học tập (cả trên máy và trên tài khoản Supabase)? Việc này không thể hoàn tác." : "Xóa toàn bộ dữ liệu trên thiết bị này? Việc này không thể hoàn tác.", () => { S = blank(); S.resetAt = Date.now(); save(); toast("Đã xóa dữ liệu"); route(); }); return;
           case "done": { const x = S.tasks.find(i => i.id === id); if (x) { setTaskDone(id, !x.done); save(); } break; }
           case "del": { const i = S.tasks.findIndex(x => x.id === id); if (i >= 0) { S.tasks.splice(i, 1); save(); toast("Đã xóa việc"); } break; }
           case "post": {
@@ -2716,7 +2995,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         if (k === "me") {
           const m = numField(v, "minutes"); if (m === false || m === null) { if (m === null) toast("Nhập thời gian tự học mỗi ngày"); return; }
           S.profile = { nick: v.nick, minutes: m }; save();
-          if (user && v.nick && user.updateProfile && user.displayName !== v.nick) { try { user.updateProfile({ displayName: v.nick }); } catch (x) { } }
+          if (user && v.nick && sb && user.displayName !== v.nick) { try { sb.auth.updateUser({ data: { nick: v.nick, full_name: v.nick } }); } catch (x) { } }
           renderNav(); toast("Đã lưu"); route(); return;
         }
         if (k === "mine") {
@@ -2777,53 +3056,92 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       setInterval(checkReminder, 30000);
       window.addEventListener("storage", e => { if (KEY && e.key === KEY && !S.timer) { S = load(); route(); } });
       window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
-      /* ================= Tài khoản, Đồng bộ & Quản trị viên (Firebase Auth + Cloud Firestore) ================= */
-      const FB_RULES_SNIPPET = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isOwnerEmail() {
-      return request.auth != null && (
-        request.auth.uid == "RBnkzNTq1iPHA99IHlKwhdYkxqN2" ||
-        (request.auth.token.email != null &&
-         request.auth.token.email in ["chaulbfhl32805@gmail.com", "chaulbfhl3805@gmail.com"])
-      );
-    }
-    function isAdmin() {
-      return isOwnerEmail() || (
-        request.auth != null &&
-        exists(/databases/$(database)/documents/bloomi_meta/admin) &&
-        request.auth.token.email != null &&
-        request.auth.token.email in get(/databases/$(database)/documents/bloomi_meta/admin).data.emails
-      );
-    }
-    match /bloomi_meta/admin {
-      allow read: if request.auth != null;
-      allow write: if isAdmin();
-    }
-    match /bloomi_meta/ai {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /bloomi_users/{userId} {
-      allow read: if (request.auth != null && request.auth.uid == userId) || isAdmin();
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /bloomi_visits/{vid} {
-      allow create, update: if vid.size() >= 6 && vid.size() <= 40;
-      allow read, delete: if isAdmin();
-    }
-  }
-}`;
+      /* ================= Tài khoản, Đồng bộ & Quản trị viên (Supabase Auth + PostgreSQL) ================= */
+      const SB_SQL_SNIPPET = `-- Chạy trong Supabase Dashboard -> SQL Editor (giữ nguyên bảng bloomi_data hiện có)
+create table if not exists public.bloomi_data (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.bloomi_meta (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.bloomi_visits (
+  vid text primary key,
+  uid text,
+  email text,
+  nick text,
+  role text,
+  device text,
+  screen text,
+  host text,
+  last_page text,
+  visits integer not null default 1,
+  last_seen_at timestamptz not null default now()
+);
+
+create or replace function public.bloomi_is_admin()
+returns boolean language sql stable as $$
+  select lower(coalesce(auth.jwt() ->> 'email', '')) in (
+    'chaulbfhl32805@gmail.com',
+    'chaulbfhl3805@gmail.com'
+  );
+$$;
+
+alter table public.bloomi_data enable row level security;
+alter table public.bloomi_meta enable row level security;
+alter table public.bloomi_visits enable row level security;
+
+drop policy if exists "bloomi_data_own_all" on public.bloomi_data;
+create policy "bloomi_data_own_all" on public.bloomi_data
+  for all using (auth.uid() = user_id or public.bloomi_is_admin())
+  with check (auth.uid() = user_id);
+
+drop policy if exists "bloomi_meta_read" on public.bloomi_meta;
+create policy "bloomi_meta_read" on public.bloomi_meta
+  for select using (id = 'ai' or auth.role() = 'authenticated');
+drop policy if exists "bloomi_meta_admin_write" on public.bloomi_meta;
+create policy "bloomi_meta_admin_write" on public.bloomi_meta
+  for all using (public.bloomi_is_admin()) with check (public.bloomi_is_admin());
+
+drop policy if exists "bloomi_visits_write" on public.bloomi_visits;
+create policy "bloomi_visits_write" on public.bloomi_visits
+  for insert with check (char_length(vid) between 6 and 40);
+drop policy if exists "bloomi_visits_update" on public.bloomi_visits;
+create policy "bloomi_visits_update" on public.bloomi_visits
+  for update using (char_length(vid) between 6 and 40);
+drop policy if exists "bloomi_visits_admin_read" on public.bloomi_visits;
+create policy "bloomi_visits_admin_read" on public.bloomi_visits
+  for select using (public.bloomi_is_admin());`;
+
       const GOOGLE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/><path fill="#34A853" d="M3.2 7.3l3.2 2.4C7.3 7.6 9.5 5.9 12 5.9c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 8.1 2 4.8 4.2 3.2 7.3z"/><path fill="#FBBC05" d="M12 22c2.6 0 4.9-.9 6.5-2.4l-3-2.5c-.8.6-1.9 1-3.5 1-3.8 0-5.2-2.5-5.5-3.8l-3.2 2.5C4.9 19.9 8.2 22 12 22z"/><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.2-.2-1.7H12v3.9h5.5c-.3 1.4-1.1 2.5-2 3.2l3 2.5c1.8-1.6 3.1-4.3 3.1-7.9z"/></svg>`;
 
-      let fbApp = null, fbAuth = null, fbDb = null, unsubSnap = null;
-      let user = null, guestMode = false, pendingNick = "", oobResetCode = "", lastAuthEmail = "";
-      let sessionTask = null, sessionUid = "", resetGate = null;
+      let sb = null, rtChannel = null;
+      let user = null, guestMode = false, pendingNick = "", lastAuthEmail = "", verifyEmail = "";
+      let sessionTask = null, sessionUid = "", userMeta = null;
       let saveT = 0, warnedSync = false, syncState = "", cloudReady = false, dbPermErr = false, lastPushRev = 0;
       let memVid = "v_" + uid() + uid();
-      let adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+      let adminMeta = { checked: false, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: false };
       let admState = { loading: false, loaded: false, users: [], visits: [], q: "", sort: "recent", permErr: false, lastAt: "" };
 
+      const cleanRedirectUrl = () => (location.protocol === "http:" || location.protocol === "https:") ? (location.origin + location.pathname) : undefined;
+      function normSbUser(u) {
+        if (!u) return null;
+        const md = u.user_metadata || {};
+        const am = u.app_metadata || {};
+        const ids = Array.isArray(u.identities) ? u.identities.map(i => i && i.provider).filter(Boolean) : [];
+        const provs = Array.from(new Set([am.provider, ...ids].filter(Boolean)));
+        return {
+          uid: u.id,
+          email: u.email || "",
+          displayName: md.nick || md.full_name || md.name || "",
+          photoURL: md.avatar_url || md.picture || "",
+          providers: provs.length ? provs : ["email"],
+          createdAt: u.created_at || new Date().toISOString()
+        };
+      }
       function detectDevice() {
         const ua = navigator.userAgent || "";
         const os = /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Android/i.test(ua) ? "Android" : /Windows/i.test(ua) ? "Windows" : /Mac OS X|Macintosh/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Thiết bị khác";
@@ -2839,7 +3157,19 @@ service cloud.firestore {
       }
       function providerLabel(u) {
         if (!u) return "Khách";
-        return (u.providerData || []).map(p => p.providerId === "google.com" ? "Google" : p.providerId === "password" ? "Email & Mật khẩu" : p.providerId).filter(Boolean).join(", ") || "Email";
+        const list = Array.isArray(u.providers) ? u.providers : [];
+        return list.map(p => p === "google" ? "Google" : p === "email" ? "Email & Mật khẩu" : p).filter(Boolean).join(", ") || "Email";
+      }
+      function hasPasswordProvider(u) {
+        return !!(u && Array.isArray(u.providers) && u.providers.includes("email"));
+      }
+      function isMissingTableErr(e) {
+        const s = String((e && ((e.code || "") + " " + (e.message || ""))) || e || "");
+        return /PGRST205|42P01|could not find the table|relation .* does not exist/i.test(s);
+      }
+      function isDbSetupOrPermErr(e) {
+        const s = String((e && ((e.code || "") + " " + (e.message || ""))) || e || "");
+        return isMissingTableErr(e) || /42501|permission denied|row-level security|JWT expired/i.test(s);
       }
       function procScoreOf(st) {
         const days = lastDays(7);
@@ -2883,7 +3213,7 @@ service cloud.firestore {
         };
       }
       async function logVisit(tag) {
-        if (!fbDb) return;
+        if (!sb) return;
         const vid = getVisitorId();
         let firstInTab = false;
         try {
@@ -2891,49 +3221,54 @@ service cloud.firestore {
           if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); firstInTab = true; }
         } catch (e) { }
         if (!firstInTab && tag !== "force") return;
-        const payload = {
-          vid,
-          uid: user ? user.uid : "",
-          email: user ? (user.email || "") : "",
-          nick: (S && S.profile && S.profile.nick) || (user && user.displayName) || "",
-          role: user ? "Thành viên" : "Khách",
-          device: detectDevice(),
-          screen: `${window.innerWidth}x${window.innerHeight}`,
-          host: location.protocol === "file:" ? "File trên máy" : (location.host || "Web"),
-          lastPage: location.hash.slice(1) || "dashboard",
-          lastSeenAt: new Date().toISOString()
-        };
-        if (firstInTab && window.firebase.firestore && window.firebase.firestore.FieldValue) {
-          payload.visits = window.firebase.firestore.FieldValue.increment(1);
-        }
-        try { await fbDb.collection("bloomi_visits").doc(vid).set(payload, { merge: true }); } catch (e) { }
+        try {
+          await sb.from("bloomi_visits").upsert({
+            vid,
+            uid: user ? user.uid : "",
+            email: user ? (user.email || "") : "",
+            nick: (S && S.profile && S.profile.nick) || (user && user.displayName) || "",
+            role: user ? "Thành viên" : "Khách",
+            device: detectDevice(),
+            screen: `${window.innerWidth}x${window.innerHeight}`,
+            host: location.protocol === "file:" ? "File trên máy" : (location.host || "Web"),
+            last_page: location.hash.slice(1) || "dashboard",
+            last_seen_at: new Date().toISOString()
+          }, { onConflict: "vid" });
+        } catch (e) { }
       }
-      async function recordUserLogin(u, rawDoc) {
-        if (!fbDb || !u) return;
+      function trackSessionLogin(u, prevMeta) {
+        const nowIso = new Date().toISOString(), dev = detectDevice();
+        const base = prevMeta && typeof prevMeta === "object" ? Object.assign({}, prevMeta) : {};
+        base.createdAt = base.createdAt || (u && u.createdAt) || nowIso;
+        base.email = (u && u.email) || base.email || "";
+        base.provider = providerLabel(u);
+        base.lastDevice = dev;
         let logged = false;
         try { logged = sessionStorage.getItem("gieo:lg:" + u.uid) === "1"; } catch (e) { }
-        if (logged) return;
-        try { sessionStorage.setItem("gieo:lg:" + u.uid, "1"); } catch (e) { }
-        const nowIso = new Date().toISOString(), dev = detectDevice();
-        const prevLogins = (rawDoc && Array.isArray(rawDoc.recentLogins)) ? rawDoc.recentLogins : [];
-        const created = (rawDoc && rawDoc.createdAt) || ((u.metadata && u.metadata.creationTime) ? new Date(u.metadata.creationTime).toISOString() : nowIso);
-        const patch = {
-          createdAt: created,
-          lastLoginAt: nowIso,
-          updatedAt: nowIso,
-          email: u.email || "",
-          nick: (S.profile && S.profile.nick) || u.displayName || "",
-          photoURL: u.photoURL || "",
-          provider: providerLabel(u),
-          lastDevice: dev,
-          recentLogins: [...prevLogins, { at: nowIso, device: dev }].slice(-15)
-        };
-        if (window.firebase.firestore && window.firebase.firestore.FieldValue) {
-          patch.loginCount = window.firebase.firestore.FieldValue.increment(1);
-        } else {
-          patch.loginCount = ((rawDoc && rawDoc.loginCount) || 0) + 1;
+        if (!logged) {
+          try { sessionStorage.setItem("gieo:lg:" + u.uid, "1"); } catch (e) { }
+          base.lastLoginAt = nowIso;
+          base.loginCount = (Number(base.loginCount) || 0) + 1;
+          base.recentLogins = [...(Array.isArray(base.recentLogins) ? base.recentLogins : []), { at: nowIso, device: dev }].slice(-15);
         }
-        try { await userDoc(u.uid).set(patch, { merge: true }); } catch (e) { }
+        return base;
+      }
+      function buildUserMeta(copy) {
+        const m = userMeta && typeof userMeta === "object" ? Object.assign({}, userMeta) : {};
+        const nowIso = new Date().toISOString();
+        return Object.assign(m, {
+          email: (user && user.email) || m.email || "",
+          nick: (copy.profile && copy.profile.nick) || (user && user.displayName) || "",
+          photoURL: (user && user.photoURL) || "",
+          provider: providerLabel(user),
+          lastDevice: detectDevice(),
+          updatedAt: nowIso,
+          createdAt: m.createdAt || (user && user.createdAt) || nowIso,
+          lastLoginAt: m.lastLoginAt || nowIso,
+          loginCount: Number(m.loginCount) || 1,
+          recentLogins: Array.isArray(m.recentLogins) ? m.recentLogins.slice(-15) : [],
+          stats: buildStats(copy)
+        });
       }
 
       function isAdminUser() {
@@ -2943,23 +3278,25 @@ service cloud.firestore {
         return !!adminMeta.isAdmin;
       }
       async function checkAdminStatus() {
-        if (!user || !fbDb) {
-          adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+        if (!user || !sb) {
+          adminMeta = { checked: false, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: false };
           return;
         }
         try {
-          const snap = await fbDb.collection("bloomi_meta").doc("admin").get();
-          if (!snap.exists) {
-            adminMeta = { checked: true, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+          const { data, error } = await sb.from("bloomi_meta").select("data").eq("id", "admin").maybeSingle();
+          if (error) {
+            adminMeta = { checked: true, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: isDbSetupOrPermErr(error) && !isMissingTableErr(error) };
+          } else if (!data || !data.data) {
+            adminMeta = { checked: true, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: false };
           } else {
-            const d = snap.data() || {};
+            const d = data.data || {};
             const emails = Array.isArray(d.emails) ? d.emails : [];
             const em = (user.email || "").toLowerCase();
-            const ok = d.ownerUid === user.uid || (em && emails.some(x => String(x).toLowerCase() === em));
-            adminMeta = { checked: true, exists: true, isAdmin: ok, ownerUid: d.ownerUid || "", ownerEmail: d.ownerEmail || "", emails, ruleOutdated: false };
+            const ok = em && emails.some(x => String(x).toLowerCase() === em);
+            adminMeta = { checked: true, exists: true, isAdmin: ok, ownerEmail: d.ownerEmail || "", emails, ruleOutdated: false };
           }
         } catch (e) {
-          adminMeta = { checked: true, exists: true, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: isFirestoreSetupOrPermErr(e) };
+          adminMeta = { checked: true, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: false };
         }
         renderNav();
         if (current === "profile" || current === "admin") route();
@@ -2985,19 +3322,15 @@ service cloud.firestore {
         const d = new Date(iso);
         return !isNaN(d) && (Date.now() - d.getTime()) < 10 * 60000;
       }
-      function parseRemoteVal(val) {
-        if (!val || typeof val !== "object") return null;
-        if (typeof val.json === "string") { try { return JSON.parse(val.json); } catch (e) { return null; } }
-        if (val.data && typeof val.data === "object") return val.data;
+      function parseRemoteVal(row) {
+        if (!row || typeof row !== "object") return null;
+        if (row.data && typeof row.data === "object") return row.data;
+        if (typeof row.data === "string") { try { return JSON.parse(row.data); } catch (e) { return null; } }
         return null;
       }
-      function isFirestoreSetupOrPermErr(e) {
-        const s = String((e && (e.code || "") + " " + (e.message || "")) || e || "");
-        return /permission[_-]denied|missing or insufficient permissions|database \(default\) does not exist|cloud firestore api has not been used|not-found/i.test(s);
-      }
-      function userDoc(uid) { return fbDb.collection("bloomi_users").doc(uid); }
       function detachRealtime() {
-        if (unsubSnap) { try { unsubSnap(); } catch (e) { } unsubSnap = null; }
+        if (rtChannel && sb) { try { sb.removeChannel(rtChannel); } catch (e) { } }
+        rtChannel = null;
       }
       function mergeState(target, prev) {
         if (!target || !prev || typeof prev !== "object") return false;
@@ -3049,45 +3382,46 @@ service cloud.firestore {
       }
       function attachRealtime(uid) {
         detachRealtime();
-        if (!fbDb || !uid) return;
-        unsubSnap = userDoc(uid).onSnapshot(snap => {
-          if (!user || user.uid !== uid) return;
-          cloudReady = true;
-          if (dbPermErr) { dbPermErr = false; if (current === "profile") route(); }
-          const remote = parseRemoteVal(snap && snap.exists ? snap.data() : null);
-          if (!remote) return;
-          if (remote.rev && remote.rev === lastPushRev) return;
-          if ((remote.rev || 0) > (S.rev || 0)) {
-            const merged = adoptRemoteState(remote, false);
-            if (merged) queueRemote(false);
-            else setSync("Đã đồng bộ · " + fmtTimeNow());
-            renderNav(); route();
-          }
-        }, err => {
-          if (isFirestoreSetupOrPermErr(err)) {
-            dbPermErr = true; setSync("Cần bật Firestore / Rules");
-            if (current === "profile") route();
-          }
-        });
+        if (!sb || !uid) return;
+        try {
+          rtChannel = sb.channel("bloomi-user-" + uid)
+            .on("postgres_changes", { event: "*", schema: "public", table: "bloomi_data", filter: `user_id=eq.${uid}` }, payload => {
+              if (!user || user.uid !== uid) return;
+              const row = payload && payload.new;
+              const remote = parseRemoteVal(row);
+              if (!remote) return;
+              if (remote._meta) userMeta = remote._meta;
+              if (remote.rev && remote.rev === lastPushRev) return;
+              if ((remote.rev || 0) > (S.rev || 0)) {
+                const merged = adoptRemoteState(remote, false);
+                if (merged) queueRemote(false);
+                else setSync("Đã đồng bộ · " + fmtTimeNow());
+                renderNav(); route();
+              }
+            })
+            .subscribe();
+        } catch (e) { }
       }
 
       function queueRemote(now) {
-        if (!user || !fbDb) return;
+        if (!user || !sb) return;
         clearTimeout(saveT);
         setSync("Đang lưu…");
         saveT = setTimeout(push, now ? 0 : 900);
       }
       async function push() {
-        if (!user || !fbDb) return;
+        if (!user || !sb) return;
         clearTimeout(saveT); saveT = 0;
         const uid = user.uid;
         if (!cloudReady) {
-          try {
-            const snap = await userDoc(uid).get();
-            if (!user || user.uid !== uid) return;
-            cloudReady = true;
-            const remote = parseRemoteVal(snap && snap.exists ? snap.data() : null);
-            if (remote && (remote.rev || 0) > (S.rev || 0)) {
+          const { data: row, error } = await sb.from("bloomi_data").select("user_id, data, updated_at").eq("user_id", uid).maybeSingle();
+          if (!user || user.uid !== uid) return;
+          if (error) { handleSyncError(error); return; }
+          cloudReady = true;
+          const remote = parseRemoteVal(row);
+          if (remote) {
+            userMeta = trackSessionLogin(user, remote._meta);
+            if ((remote.rev || 0) > (S.rev || 0)) {
               const merged = adoptRemoteState(remote, false);
               if (!merged) {
                 setSync("Đã đồng bộ · " + fmtTimeNow());
@@ -3096,46 +3430,37 @@ service cloud.firestore {
               }
               renderNav(); route();
             }
-          } catch (e) {
-            handleSyncError(e);
-            return;
           }
         }
         const copy = Object.assign({}, S, { timer: null });
         if (!copy.rev) copy.rev = Date.now();
         lastPushRev = copy.rev;
-        try {
-          await userDoc(uid).set({
-            json: JSON.stringify(copy),
-            rev: copy.rev,
-            updatedAt: new Date().toISOString(),
-            email: user.email || "",
-            nick: (copy.profile && copy.profile.nick) || user.displayName || "",
-            photoURL: user.photoURL || "",
-            provider: providerLabel(user),
-            lastDevice: detectDevice(),
-            stats: buildStats(copy)
-          }, { merge: true });
-          warnedSync = false;
-          if (dbPermErr) { dbPermErr = false; if (current === "profile") route(); }
-          setSync("Đã đồng bộ · " + fmtTimeNow());
-        } catch (e) {
-          handleSyncError(e);
-        }
+        const meta = buildUserMeta(copy);
+        userMeta = meta;
+        const payload = Object.assign({}, copy, { _meta: meta });
+        const { error } = await sb.from("bloomi_data").upsert({
+          user_id: uid,
+          data: payload,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+        if (error) { handleSyncError(error); return; }
+        warnedSync = false;
+        if (dbPermErr) { dbPermErr = false; if (current === "profile") route(); }
+        setSync("Đã đồng bộ · " + fmtTimeNow());
       }
       function handleSyncError(e) {
-        console.warn("Bloomi Firestore sync error:", e);
-        if (isFirestoreSetupOrPermErr(e)) {
+        console.warn("Bloomi Supabase sync error:", e);
+        if (isDbSetupOrPermErr(e)) {
           const was = dbPermErr; dbPermErr = true;
-          setSync("Cần bật Firestore / Rules");
+          setSync("Cần cấu hình RLS / SQL");
           if (!was) {
-            toast("Chưa lưu được lên Firestore. Mở Hồ sơ học tập để xem 2 bước bật Firestore & Rules.");
+            toast("Chưa lưu được lên Supabase. Mở Hồ sơ học tập để xem lệnh SQL cấu hình.");
             if (current === "profile") route();
           }
           return;
         }
         setSync("Chưa đồng bộ");
-        if (!warnedSync) { warnedSync = true; toast("Chưa lưu được lên Firebase. Dữ liệu vẫn an toàn trên máy và sẽ tự thử lại."); }
+        if (!warnedSync) { warnedSync = true; toast("Chưa lưu được lên Supabase. Dữ liệu vẫn an toàn trên máy và sẽ tự thử lại."); }
         if (!saveT && user) saveT = setTimeout(push, 25000);
       }
 
@@ -3147,20 +3472,18 @@ service cloud.firestore {
         return null;
       }
       async function pull(quiet, hadCache) {
-        if (!user || !fbDb) return;
+        if (!user || !sb) return;
         const uid = user.uid;
         if (!quiet) setSync("Đang tải…");
-        let snap = null, err = null;
-        try { snap = await userDoc(uid).get(); } catch (e) { err = e; }
+        const { data: row, error } = await sb.from("bloomi_data").select("user_id, data, updated_at").eq("user_id", uid).maybeSingle();
         if (!user || user.uid !== uid) return;
-        if (err) {
-          handleSyncError(err);
+        if (error) {
+          handleSyncError(error);
           return;
         }
         cloudReady = true; dbPermErr = false;
-        const rawDoc = snap && snap.exists ? snap.data() : null;
-        recordUserLogin(user, rawDoc);
-        const remote = parseRemoteVal(rawDoc);
+        const remote = parseRemoteVal(row);
+        userMeta = trackSessionLogin(user, remote && remote._meta);
         if (remote) {
           if (!hadCache || (remote.rev || 0) > (S.rev || 0)) {
             const merged = adoptRemoteState(remote, true);
@@ -3183,13 +3506,13 @@ service cloud.firestore {
         if (guest) {
           save();
           setTimeout(() => {
-            ask("Phát hiện dữ liệu học tập đã nhập trên máy này. Bạn có muốn chuyển toàn bộ vào tài khoản Firebase không?", () => {
+            ask("Phát hiện dữ liệu học tập đã nhập trên máy này. Bạn có muốn chuyển toàn bộ vào tài khoản Supabase không?", () => {
               const nick = S.profile.nick;
               S = normalize(guest);
               if (!S.profile.nick && nick) S.profile.nick = nick;
               save();
               try { localStorage.removeItem("gieo:v1"); } catch (e) { }
-              toast("Đã đồng bộ dữ liệu máy lên tài khoản Firebase");
+              toast("Đã đồng bộ dữ liệu máy lên tài khoản Supabase");
               renderNav(); route();
             });
           }, 100);
@@ -3215,15 +3538,15 @@ service cloud.firestore {
           if (!S.profile.nick && (pendingNick || u.displayName)) {
             S.profile.nick = String(pendingNick || u.displayName).slice(0, 30);
           }
-          cloudReady = false; dbPermErr = false;
-          showGate("loading");
+          cloudReady = false; dbPermErr = false; userMeta = null;
+          openAuth("loading");
           await pull(false, hadCache);
           if (!user || user.uid !== u.uid) return;
           attachRealtime(u.uid);
           logVisit();
           await Promise.all([checkAdminStatus(), loadSharedAiConfig()]);
           if (!user || user.uid !== u.uid) return;
-          hideGate();
+          closeAuth();
           if (isAdminUser() && (!location.hash || location.hash === "#dashboard")) {
             try { history.replaceState(null, "", location.pathname + location.search + "#admin"); } catch (e) { location.hash = "admin"; }
           }
@@ -3237,11 +3560,11 @@ service cloud.firestore {
       function enterGuest() {
         detachRealtime();
         clearTimeout(saveT); saveT = 0;
-        user = null; guestMode = true; cloudReady = false; dbPermErr = false;
-        adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+        user = null; guestMode = true; cloudReady = false; dbPermErr = false; userMeta = null;
+        adminMeta = { checked: false, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: false };
         try { sessionStorage.setItem("gieo:guest", "1"); } catch (e) { }
         KEY = "gieo:v1"; S = load(); editing = null;
-        setSync(""); hideGate();
+        setSync(""); closeAuth();
         logVisit();
         renderNav(); route(); syncGarden(false);
         toast("Đang dùng chế độ lưu trên thiết bị này");
@@ -3250,17 +3573,17 @@ service cloud.firestore {
       function onSignedOut() {
         detachRealtime();
         clearTimeout(saveT); saveT = 0;
-        user = null; guestMode = false; cloudReady = false; dbPermErr = false;
-        adminMeta = { checked: false, exists: false, isAdmin: false, ownerUid: "", ownerEmail: "", emails: [], ruleOutdated: false };
+        user = null; guestMode = false; cloudReady = false; dbPermErr = false; userMeta = null;
+        adminMeta = { checked: false, exists: false, isAdmin: false, ownerEmail: "", emails: [], ruleOutdated: false };
         admState.loaded = false; admState.users = []; admState.visits = [];
         try { sessionStorage.removeItem("gieo:guest"); } catch (e) { }
         KEY = null; S = blank(); editing = null; closeM();
         $("#rem").innerHTML = ""; $("#nav").innerHTML = ""; $("#main").innerHTML = "";
-        setSync(""); document.title = BASE_TITLE; showGate("in");
+        setSync(""); document.title = BASE_TITLE; openAuth("signin");
       }
       async function logout() {
-        if (!fbAuth) return;
-        const out = async () => { try { await fbAuth.signOut(); } catch (e) { } if (user) onSignedOut(); };
+        if (!sb) return;
+        const out = async () => { try { await sb.auth.signOut(); } catch (e) { } if (user) onSignedOut(); };
         if (saveT || syncState === "Chưa đồng bộ") await push();
         if ((syncState === "Chưa đồng bộ" || dbPermErr) && !cloudReady) {
           ask("Dữ liệu mới chưa đồng bộ được lên đám mây (vẫn còn bản lưu tạm trên máy này cho lần đăng nhập tới). Bạn vẫn muốn đăng xuất?", out);
@@ -3269,13 +3592,10 @@ service cloud.firestore {
         await out();
       }
 
-      function hasPasswordProvider(u) {
-        return !!(u && Array.isArray(u.providerData) && u.providerData.some(p => p && p.providerId === "password"));
-      }
       function accountHTML() {
         if (!user) {
           return `<section class="sec"><h2>Tài khoản & Đồng bộ</h2>
-      <p>Bạn đang dùng <b>chế độ lưu trên thiết bị này</b>. Đăng nhập hoặc tạo tài khoản Firebase để sao lưu đám mây và học tiếp trên điện thoại, máy tính khác.</p>
+      <p>Bạn đang dùng <b>chế độ lưu trên thiết bị này</b>. Đăng nhập hoặc tạo tài khoản Supabase để sao lưu đám mây và học tiếp trên điện thoại, máy tính khác.</p>
       <div class="btns">
         ${CLOUD ? `<button class="btn" type="button" data-act="open-auth">Đăng nhập / Tạo tài khoản</button>` : ""}
         <button class="btn ghost" type="button" data-act="theme">Đổi giao diện sáng / tối</button>
@@ -3283,22 +3603,22 @@ service cloud.firestore {
         }
         const name = S.profile.nick || user.displayName || (user.email ? user.email.split("@")[0] : "Học sinh");
         const init = (name.trim()[0] || "B").toUpperCase();
-        const provs = (user.providerData || []).map(p => p.providerId === "google.com" ? "Google" : p.providerId === "password" ? "Email & Mật khẩu" : p.providerId).filter(Boolean).join(", ") || "Firebase";
+        const provs = providerLabel(user);
         const rulesHelp = dbPermErr ? `<div class="note" style="border-left:4px solid var(--red)">
-    <p><b>Cần tạo / mở quyền Firestore Database trên Firebase Console (tách riêng hoàn toàn với Realtime Database):</b></p>
-    <p class="small">1. Vào menu trái <b>Databases &amp; Storage → Firestore Database → Create database</b>.<br>2. Qua tab <b>Rules</b> của Firestore, dán toàn bộ đoạn dưới đây vào rồi bấm <b>Publish</b>:</p>
-    <div class="codebox">${esc(FB_RULES_SNIPPET)}</div>
-    <div class="btns"><button class="btn ghost" type="button" data-act="copy-rules">Sao chép Rules Firestore</button><button class="btn" type="button" data-act="sync-now">Thử đồng bộ lại</button></div>
+    <p><b>Cần cấu hình bảng / RLS trên Supabase SQL Editor:</b></p>
+    <p class="small">Mở <b>Supabase Dashboard → SQL Editor</b>, dán đoạn SQL bên dưới rồi bấm <b>Run</b> để bật quyền lưu dữ liệu an toàn:</p>
+    <div class="codebox">${esc(SB_SQL_SNIPPET)}</div>
+    <div class="btns"><button class="btn ghost" type="button" data-act="copy-sql">Sao chép SQL</button><button class="btn" type="button" data-act="sync-now">Thử đồng bộ lại</button></div>
   </div>` : "";
         const adminBtn = isAdminUser()
           ? `<a class="btn" href="#admin" style="text-decoration:none;display:inline-flex;align-items:center">Bảng Quản trị viên (Admin)</a>`
           : "";
-        return `<section class="sec"><h2>Tài khoản Firebase${isAdminUser() ? ` <span class="tag mid" style="vertical-align:middle">Quản trị viên</span>` : ""}</h2>
+        return `<section class="sec"><h2>Tài khoản Supabase${isAdminUser() ? ` <span class="tag mid" style="vertical-align:middle">Quản trị viên</span>` : ""}</h2>
     <div class="accard">
       <div class="av">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(init)}</div>
       <div class="grow">
         <div class="t">${esc(name)}</div>
-        <div class="meta"><span>${esc(user.email || "Tài khoản Firebase")}</span><span>Đăng nhập qua: ${esc(provs)}</span></div>
+        <div class="meta"><span>${esc(user.email || "Tài khoản Supabase")}</span><span>Đăng nhập qua: ${esc(provs)}</span></div>
         <div class="small mut" style="margin-top:2px">Trạng thái: <b class="syncst">${esc(syncState || "Đã kết nối")}</b></div>
       </div>
     </div>
@@ -3313,33 +3633,36 @@ service cloud.firestore {
       }
 
       /* ================= Trang Quản trị viên tích hợp (#admin) ================= */
-      function parseStudentDoc(id, d) {
-        const st = normalize(parseRemoteVal(d) || {});
-        const stats = Object.assign(buildStats(st), d.stats || {}, buildStats(st));
-        const nick = d.nick || stats.nick || (d.email ? d.email.split("@")[0] : "Học sinh");
+      function parseStudentDoc(id, row) {
+        const d = parseRemoteVal(row) || {};
+        const m = d._meta && typeof d._meta === "object" ? d._meta : {};
+        const st = normalize(d);
+        const stats = Object.assign(buildStats(st), m.stats || {}, buildStats(st));
+        const email = m.email || "";
+        const nick = m.nick || stats.nick || (email ? email.split("@")[0] : "Học sinh");
         return {
           uid: id,
-          email: d.email || "",
+          email,
           nick,
-          photoURL: d.photoURL || "",
-          provider: d.provider || "Email",
-          lastDevice: d.lastDevice || "—",
-          createdAt: d.createdAt || d.updatedAt || "",
-          lastLoginAt: d.lastLoginAt || d.updatedAt || "",
-          updatedAt: d.updatedAt || d.lastLoginAt || "",
-          loginCount: d.loginCount || 1,
-          recentLogins: Array.isArray(d.recentLogins) ? d.recentLogins : [],
+          photoURL: m.photoURL || "",
+          provider: m.provider || "Email",
+          lastDevice: m.lastDevice || "—",
+          createdAt: m.createdAt || row.updated_at || "",
+          lastLoginAt: m.lastLoginAt || row.updated_at || "",
+          updatedAt: row.updated_at || m.updatedAt || m.lastLoginAt || "",
+          loginCount: m.loginCount || 1,
+          recentLogins: Array.isArray(m.recentLogins) ? m.recentLogins : [],
           stats,
           state: st
         };
       }
       function ensureAdminLoaded() {
-        if (!user || !fbDb || admState.loading) return;
+        if (!user || !sb || admState.loading) return;
         if (!adminMeta.checked) { checkAdminStatus().then(() => { if (isAdminUser()) loadAdminData(); }); return; }
         if (isAdminUser() && !admState.loaded) loadAdminData();
       }
       async function loadAdminData(manual) {
-        if (!user || !fbDb || admState.loading) return;
+        if (!user || !sb || admState.loading) return;
         admState.loading = true; admState.permErr = false;
         if (current === "admin") $("#main").innerHTML = adminHTML();
         try {
@@ -3349,13 +3672,27 @@ service cloud.firestore {
             if (current === "admin") $("#main").innerHTML = adminHTML();
             return;
           }
-          const [uSnap, vSnap] = await Promise.all([
-            fbDb.collection("bloomi_users").get(),
-            fbDb.collection("bloomi_visits").get().catch(() => ({ docs: [] }))
+          const [uRes, vRes] = await Promise.all([
+            sb.from("bloomi_data").select("user_id, data, updated_at"),
+            sb.from("bloomi_visits").select("*").order("last_seen_at", { ascending: false }).limit(60)
           ]);
-          admState.users = uSnap.docs.map(doc => parseStudentDoc(doc.id, doc.data() || {}));
-          admState.visits = (vSnap.docs || []).map(doc => Object.assign({ vid: doc.id }, doc.data() || {}))
-            .sort((a, b) => (b.lastSeenAt || "").localeCompare(a.lastSeenAt || ""));
+          if (uRes.error) throw uRes.error;
+          admState.users = (uRes.data || []).map(row => parseStudentDoc(row.user_id, row));
+          admState.visits = (!vRes.error && Array.isArray(vRes.data))
+            ? vRes.data.map(v => ({
+              vid: v.vid,
+              uid: v.uid,
+              email: v.email,
+              nick: v.nick,
+              role: v.role,
+              device: v.device,
+              screen: v.screen,
+              host: v.host,
+              lastPage: v.last_page,
+              visits: v.visits || 1,
+              lastSeenAt: v.last_seen_at
+            }))
+            : [];
           admState.loaded = true;
           admState.lastAt = fmtTimeNow();
           if (manual) toast(`Đã tải ${admState.users.length} tài khoản và ${admState.visits.length} thiết bị truy cập`);
@@ -3367,43 +3704,20 @@ service cloud.firestore {
           if (current === "admin") $("#main").innerHTML = adminHTML();
         }
       }
-      async function claimAdmin() {
-        if (!user || !fbDb) return;
-        const em = (user.email || "").trim();
-        const list = em ? Array.from(new Set([em, em.toLowerCase()])) : [];
-        try {
-          await fbDb.collection("bloomi_meta").doc("admin").set({
-            ownerUid: user.uid,
-            ownerEmail: em,
-            emails: list,
-            createdAt: new Date().toISOString()
-          });
-          toast("Đã kích hoạt quyền Quản trị viên cho " + (em || "tài khoản của bạn"));
-          await checkAdminStatus();
-          location.hash = "admin";
-          loadAdminData();
-        } catch (e) {
-          console.warn("Claim admin error:", e);
-          adminMeta.ruleOutdated = true;
-          toast("Cần cập nhật Firestore Rules bản có phân quyền Admin trước");
-          location.hash = "admin";
-          route();
-        }
-      }
       async function updateAdminEmails(nextEmails) {
-        if (!user || !fbDb || !isAdminUser()) return;
-        try {
-          await fbDb.collection("bloomi_meta").doc("admin").set({
-            ownerEmail: ADMIN_EMAILS[0] || user.email || "",
-            emails: nextEmails,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-          await checkAdminStatus();
-          toast("Đã cập nhật danh sách Quản trị viên");
-          if (current === "admin") route();
-        } catch (e) {
-          toast("Không cập nhật được: " + authMsg(e));
+        if (!user || !sb || !isAdminUser()) return;
+        const { error } = await sb.from("bloomi_meta").upsert({
+          id: "admin",
+          data: { ownerEmail: ADMIN_EMAILS[0] || user.email || "", emails: nextEmails },
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+        if (error) {
+          toast(isMissingTableErr(error) ? "Cần chạy SQL tạo bảng bloomi_meta trên Supabase trước" : "Không cập nhật được: " + authMsg(error));
+          return;
         }
+        await checkAdminStatus();
+        toast("Đã cập nhật danh sách Quản trị viên");
+        if (current === "admin") route();
       }
 
       function filteredAdminUsers() {
@@ -3491,17 +3805,17 @@ service cloud.firestore {
       <div class="btns"><a class="btn ghost" href="#dashboard" style="text-decoration:none;display:inline-flex;align-items:center">Về trang Tổng quan</a></div></div>`;
         }
         if (adminMeta.ruleOutdated || admState.permErr) {
-          return `<div class="page">${head("Cập nhật Firestore Rules cho Admin", "Dán đoạn Rules bên dưới vào Firestore Database → tab Rules → Publish để mở quyền đọc thống kê cho " + esc(ADMIN_EMAILS[0]) + ".")}
+          return `<div class="page">${head("Cập nhật SQL & RLS cho Admin", "Dán đoạn SQL bên dưới vào Supabase Dashboard → SQL Editor → Run để mở quyền đọc thống kê cho " + esc(ADMIN_EMAILS[0]) + ".")}
       <section class="sec">
-        <div class="codebox">${esc(FB_RULES_SNIPPET)}</div>
+        <div class="codebox">${esc(SB_SQL_SNIPPET)}</div>
         <div class="btns">
-          <button class="btn" type="button" data-act="copy-rules">1. Sao chép Rules</button>
-          <button class="btn ghost" type="button" data-act="adm-reload">2. Đã Publish — Tải dữ liệu</button>
+          <button class="btn" type="button" data-act="copy-sql">1. Sao chép SQL</button>
+          <button class="btn ghost" type="button" data-act="adm-reload">2. Đã chạy SQL — Tải dữ liệu</button>
         </div>
       </section></div>`;
         }
         if (admState.loading) {
-          return `<div class="page">${head("Bảng điều khiển Quản trị viên", "Đang tải dữ liệu học sinh và lượt truy cập từ Cloud Firestore…")}</div>`;
+          return `<div class="page">${head("Bảng điều khiển Quản trị viên", "Đang tải dữ liệu học sinh và lượt truy cập từ Supabase…")}</div>`;
         }
 
         const U = admState.users, V = admState.visits, td = today();
@@ -3555,8 +3869,8 @@ service cloud.firestore {
       </form>
     </section>
     <section class="sec">
-      <h2>Trợ lý AI (Gemini API Key) ${getGeminiKey() ? `<span class="tag mid" style="vertical-align:middle">${getLocalGeminiKey() ? "Đã lưu trên máy" : sharedGeminiKey ? "Đang dùng key mặc định (Firebase)" : "Key mặc định"}</span>` : `<span class="tag" style="vertical-align:middle">Chưa cấu hình</span>`}</h2>
-      <p class="small mut">Quản trị viên dán Gemini API Key tại đây một lần rồi bấm <b>Lưu API Key</b>: key sẽ được lưu trong Firestore (<code>bloomi_meta/ai</code>) để <b>tất cả mọi người (cả học sinh đăng nhập lẫn Khách)</b> tự động dùng làm key mặc định mà không cần lộ key trong code GitHub. Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và nên giới hạn HTTP referrer <code>https://fptanimal.github.io/*</code> trong Google Cloud Console.</p>
+      <h2>Trợ lý AI (Gemini API Key) ${getGeminiKey() ? `<span class="tag mid" style="vertical-align:middle">${getLocalGeminiKey() ? "Đã lưu trên máy" : sharedGeminiKey ? "Đang dùng key mặc định (Supabase)" : "Key mặc định"}</span>` : `<span class="tag" style="vertical-align:middle">Chưa cấu hình</span>`}</h2>
+      <p class="small mut">Quản trị viên dán Gemini API Key tại đây một lần rồi bấm <b>Lưu API Key</b>: key sẽ được lưu trong bảng <code>bloomi_meta</code> (<code>id = 'ai'</code>) để <b>tất cả mọi người (học sinh &amp; Khách)</b> tự động dùng làm key mặc định mà không lộ key trong code GitHub. Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và nên giới hạn HTTP referrer <code>https://chaulbfhl32805-arch.github.io/*</code> trong Google Cloud Console.</p>
       <form class="frm" data-aikey="1" novalidate style="max-width:560px">
         <label>Gemini API Key<div class="pwbox"><input name="key" type="password" autocomplete="off" placeholder="AQ... hoặc AIza..." value="${esc(getGeminiKey())}"><button type="button" class="pwbtn" data-act="pw-toggle">Hiện</button></div></label>
         <label>Model Gemini<select name="model">${GEMINI_MODELS.map(m => `<option value="${m}"${getGeminiModel() === m ? " selected" : ""}>${m}</option>`).join("")}</select></label>
@@ -3642,182 +3956,201 @@ service cloud.firestore {
     </form>` : `<div class="btns"><button class="btn" type="button" data-act="send-pw-link">Gửi email đặt mật khẩu</button><button class="btn ghost" type="button" data-act="mlater">Đóng</button></div>`}`);
       }
 
-      async function testConn() {
-        const el = $("#gmsg"); if (!el) return;
-        el.className = "gmsg small";
-        el.textContent = "Đang kiểm tra kết nối tới Firebase…";
-        const L = [`Dự án Firebase: ${FIREBASE_CONFIG.projectId}`];
+      /* ================= Màn hình Đăng nhập mới (Supabase Auth) ================= */
+      const AUTH_IC = {
+        sprout: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+        lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>',
+        timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+        spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+      };
+      const aic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${AUTH_IC[n]}</svg>`;
+
+      async function runAuthDiag() {
+        const el = $("#auth-msg"); if (!el) return;
+        el.className = "auth-msg info";
+        el.textContent = "Đang kiểm tra kết nối tới Supabase…";
+        const L = [`Dự án Supabase: ${SUPABASE_CONFIG.projectRef}`];
         if (!CLOUD) {
-          L.push("✗ Chưa tải được thư viện Firebase từ gstatic.com. Kiểm tra kết nối Internet hoặc tiện ích chặn quảng cáo.");
+          L.push("✗ Chưa tải được thư viện Supabase JS từ jsdelivr.net. Kiểm tra mạng Internet hoặc tiện ích chặn quảng cáo.");
           el.textContent = L.join("\n"); return;
         }
-        let authOk = false;
         try {
-          const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, { cache: "no-store" });
-          if (r.status === 200) {
+          const r = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/settings`, {
+            headers: { apikey: SUPABASE_CONFIG.anonKey },
+            cache: "no-store"
+          });
+          if (r.ok) {
             const j = await r.json();
-            authOk = true;
-            const doms = Array.isArray(j.authorizedDomains) ? j.authorizedDomains : [];
-            const host = location.hostname || "";
-            const hostOk = !host || doms.includes(host);
-            L.push(`✓ Firebase Auth: kết nối tốt (${host ? (hostOk ? "miền " + host + " đã được cấp phép; " : "! miền " + host + " CHƯA có trong Authorized domains; ") : ""}miền cho phép: ${doms.join(", ")})`);
+            const ext = j.external || {};
+            L.push(`✓ Supabase Auth: kết nối tốt (Email: ${ext.email ? "bật" : "tắt"}, Google: ${ext.google ? "bật" : "chưa bật"})`);
+            L.push(j.mailer_autoconfirm
+              ? "✓ Đăng ký Email: vào học ngay không cần chờ xác nhận thư."
+              : "ℹ Đăng ký Email: yêu cầu bấm link xác nhận gửi về hộp thư.");
           } else {
-            L.push(`✗ Firebase Auth trả mã ${r.status}. Kiểm tra lại apiKey hoặc bật Authentication trên Firebase Console.`);
+            L.push(`✗ Supabase Auth phản hồi mã ${r.status}. Kiểm tra lại URL hoặc Publishable key.`);
           }
         } catch (e) {
-          L.push("✗ Không kết nối được tới máy chủ Firebase Auth. Kiểm tra mạng Internet hoặc tường lửa.");
+          L.push("✗ Không kết nối được tới Supabase Auth. Kiểm tra mạng Internet hoặc tường lửa.");
         }
         try {
-          const fsUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_CONFIG.projectId)}/databases/(default)/documents/bloomi_users/ping_check`;
-          const r2 = await fetch(fsUrl, { cache: "no-store" });
-          const txt = await r2.text();
-          if (r2.status === 200 || r2.status === 404 || (r2.status === 403 && /Missing or insufficient permissions/i.test(txt))) {
-            L.push("✓ Cloud Firestore: đã tạo và sẵn sàng hoạt động (tách rời hoàn toàn với Realtime Database).");
-          } else if (r2.status === 403 && /ACCESS_DENIED|has not been used/i.test(txt)) {
-            L.push("! Cloud Firestore chưa được khởi tạo: vào Firebase Console → Databases & Storage → Firestore Database → bấm Create database.");
-          } else {
-            L.push(`! Cloud Firestore phản hồi mã ${r2.status}.`);
-          }
+          const { error } = await sb.from("bloomi_data").select("user_id").limit(1);
+          if (!error) L.push("✓ Bảng public.bloomi_data: đã sẵn sàng lưu và đồng bộ dữ liệu.");
+          else if (isMissingTableErr(error)) L.push("! Chưa tìm thấy bảng public.bloomi_data trên Supabase.");
+          else L.push(`! Kiểm tra bảng bloomi_data: ${error.message || error.code}`);
         } catch (e) {
-          L.push("✗ Không kiểm tra được Cloud Firestore.");
-        }
-        if (location.protocol === "file:") {
-          L.push("ℹ Bạn đang mở trực tiếp file .html (file://): Đăng ký & Đăng nhập bằng Email/Mật khẩu hoạt động bình thường. Nếu muốn dùng nút Đăng nhập Google, hãy mở qua http://localhost hoặc đưa lên web host.");
-        }
-        if (authOk) {
-          L.push("→ Lưu ý trên Firebase Console: nhớ bật Email/Password trong mục Authentication → Sign-in method.");
+          L.push("✗ Không kiểm tra được bảng dữ liệu Supabase.");
         }
         el.textContent = L.join("\n");
       }
 
       function authMsg(err) {
-        const code = String((err && err.code) || ""), m = String((err && err.message) || err || "");
-        if (/invalid-credential|wrong-password|user-not-found|invalid-login-credentials/i.test(code + m)) return "Email hoặc mật khẩu chưa đúng.";
-        if (/invalid-email/i.test(code + m)) return "Định dạng email chưa hợp lệ (ví dụ: ten@email.com).";
-        if (/email-already-in-use/i.test(code + m)) return "Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.";
-        if (/weak-password/i.test(code + m)) return "Mật khẩu cần ít nhất 6 ký tự.";
-        if (/operation-not-allowed|configuration-not-found/i.test(code + m)) return "Phương thức đăng nhập này chưa bật trên Firebase. Vào Firebase Console → Authentication → Sign-in method → bật Email/Password (và Google).";
-        if (/popup-closed-by-user|cancelled-popup-request/i.test(code + m)) return "Bạn đã đóng cửa sổ đăng nhập Google.";
-        if (/popup-blocked/i.test(code + m)) return "Trình duyệt chặn cửa sổ bật lên (popup). Hãy cho phép popup rồi bấm lại.";
-        if (/operation-not-supported-in-this-environment/i.test(code + m)) return "Đăng nhập Google cần chạy trang qua http://localhost hoặc web host (trình duyệt không mở OAuth popup trên file:///). Bạn hãy dùng Email & Mật khẩu hoặc mở bằng Live Server / localhost.";
-        if (/unauthorized-domain/i.test(code + m)) return "Tên miền hiện tại chưa được cấp phép. Vào Firebase Console → Authentication → Settings → Authorized domains để thêm miền này.";
-        if (/too-many-requests/i.test(code + m)) return "Thử quá nhiều lần liên tiếp. Hãy đợi vài phút rồi thử lại.";
-        if (/user-disabled/i.test(code + m)) return "Tài khoản này đã bị khóa trên hệ thống.";
-        if (/requires-recent-login/i.test(code + m)) return "Phiên đăng nhập đã cũ. Hãy đăng xuất rồi đăng nhập lại để đổi mật khẩu.";
-        if (/expired-action-code|invalid-action-code/i.test(code + m)) return "Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu gửi lại email mới.";
-        if (/network-request-failed|failed to fetch/i.test(code + m)) return "Lỗi kết nối mạng tới Firebase. Kiểm tra Internet hoặc tắt thử tiện ích chặn quảng cáo.";
-        return "Không thực hiện được: " + (code ? `${code} — ` : "") + m;
+        const code = String((err && (err.code || err.name)) || ""), m = String((err && err.message) || err || "");
+        if (/invalid login credentials|invalid_credentials/i.test(code + m)) return "Email hoặc mật khẩu chưa đúng.";
+        if (/email not confirmed|email_not_confirmed/i.test(code + m)) return "Tài khoản chưa xác nhận email. Hãy mở hộp thư (cả mục Spam) để bấm liên kết xác nhận.";
+        if (/user already registered|already been registered|email_exists/i.test(code + m)) return "Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.";
+        if (/invalid email|unable to validate email/i.test(code + m)) return "Định dạng email chưa hợp lệ (ví dụ: ten@email.com).";
+        if (/password should be at least|weak_password/i.test(code + m)) return "Mật khẩu cần ít nhất 6 ký tự.";
+        if (/over_email_send_rate_limit|rate limit|too many requests/i.test(code + m)) return "Gửi yêu cầu quá nhanh. Vui lòng đợi khoảng 1 phút rồi thử lại.";
+        if (/provider is not enabled|unsupported provider/i.test(code + m)) return "Phương thức đăng nhập này chưa được bật trên Supabase Dashboard → Authentication → Providers.";
+        if (/network|failed to fetch/i.test(code + m)) return "Lỗi kết nối mạng tới Supabase. Kiểm tra Internet hoặc tắt thử tiện ích chặn quảng cáo.";
+        return "Không thực hiện được: " + (m || code || "Lỗi không xác định");
       }
 
-      /* Màn hình Đăng nhập / Đăng ký */
-      function pwInputHTML(name, ac, placeholder) {
-        return `<div class="pwbox"><input name="${name}" type="password" autocomplete="${ac}" placeholder="${esc(placeholder || "")}"><button type="button" class="pwbtn" data-act="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div>`;
+      function authViewHTML(mode, msg, kind) {
+        const isTab = mode === "signin" || mode === "signup";
+        const heading = {
+          loading: "Đang mở sổ học tập…",
+          signin: "Đăng nhập Bloomi",
+          signup: "Tạo tài khoản mới",
+          verify: "Kiểm tra hộp thư của bạn",
+          forgot: "Đặt lại mật khẩu",
+          recovery: "Tạo mật khẩu mới"
+        }[mode] || "Đăng nhập Bloomi";
+        const sub = {
+          loading: "Đang đồng bộ dữ liệu an toàn từ Supabase…",
+          signin: "Tiếp tục chuỗi ngày học, Pomodoro và vườn lúa của bạn.",
+          signup: "Lưu tiến độ trên đám mây, đồng bộ mượt trên điện thoại và máy tính.",
+          verify: "Xác nhận địa chỉ email để hoàn tất kích hoạt tài khoản.",
+          forgot: "Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
+          recovery: "Chọn mật khẩu mới tối thiểu 6 ký tự để bảo vệ tài khoản."
+        }[mode] || "";
+        const msgCls = kind === "ok" ? " ok" : kind === "info" ? " info" : msg ? " err" : "";
+
+        let rightBody = "";
+        if (mode === "loading") {
+          rightBody = `<div><h2>${heading}</h2><p class="auth-sub">${sub}</p></div>`;
+        } else if (mode === "verify") {
+          rightBody = `<div><h2>${heading}</h2><p class="auth-sub">${sub}</p></div>
+            <div class="auth-verify-box">
+              <div>Chúng tôi đã gửi liên kết xác nhận tới <b>${esc(verifyEmail || lastAuthEmail)}</b>.</div>
+              <div class="small mut">Hãy mở hộp thư đến (và cả mục Thư rác / Spam), bấm vào liên kết kích hoạt rồi quay lại đăng nhập.</div>
+            </div>
+            <div id="auth-msg" class="auth-msg${msgCls}" role="alert" aria-live="polite">${esc(msg || "")}</div>
+            <button class="btn auth-submit" type="button" data-act="auth-resend">Gửi lại email xác nhận</button>
+            <div class="auth-foot">
+              <button type="button" class="lnk" data-act="auth-signin">← Quay lại đăng nhập</button>
+              <button type="button" class="auth-guest" data-act="auth-guest">Học tạm trên máy</button>
+            </div>`;
+        } else {
+          const tabs = isTab ? `<div class="auth-tabs" role="tablist" aria-label="Chọn hình thức tài khoản">
+            <button type="button" role="tab" aria-selected="${mode === "signin"}" class="auth-tab${mode === "signin" ? " on" : ""}" data-act="auth-signin">Đăng nhập</button>
+            <button type="button" role="tab" aria-selected="${mode === "signup"}" class="auth-tab${mode === "signup" ? " on" : ""}" data-act="auth-signup">Tạo tài khoản</button>
+          </div>` : "";
+          const submitLabel = {
+            signin: "Đăng nhập",
+            signup: "Tạo tài khoản & Bắt đầu học",
+            forgot: "Gửi liên kết đặt lại mật khẩu",
+            recovery: "Lưu mật khẩu mới"
+          }[mode];
+          const googlePart = isTab ? `<div class="auth-or">hoặc</div>
+            <button type="button" class="auth-google" data-act="auth-google">${GOOGLE_SVG}<span>Tiếp tục với Google</span></button>` : "";
+          rightBody = `<div><h2>${heading}</h2><p class="auth-sub">${sub}</p></div>
+            ${tabs}
+            <form class="auth-form" data-auth="${mode}" novalidate>
+              ${mode === "signup" ? `<label class="auth-field">Tên gọi / Biệt danh<span class="auth-inp">${aic("user")}<input name="nick" type="text" maxlength="30" autocomplete="nickname" placeholder="Ví dụ: Minh Anh"></span></label>` : ""}
+              ${mode !== "recovery" ? `<label class="auth-field">Email *<span class="auth-inp">${aic("mail")}<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="ten@email.com" value="${esc(lastAuthEmail)}"></span></label>` : ""}
+              ${mode === "signin" ? `<label class="auth-field">Mật khẩu *<span class="auth-inp">${aic("lock")}<div class="pwbox"><input name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu"><button type="button" class="pwbtn" data-act="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div></span></label>
+                <div class="auth-row-end"><button type="button" class="lnk" data-act="auth-forgot">Quên mật khẩu?</button></div>` : ""}
+              ${mode === "signup" ? `<label class="auth-field">Mật khẩu * (tối thiểu 6 ký tự)<span class="auth-inp">${aic("lock")}<div class="pwbox"><input name="password" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự"><button type="button" class="pwbtn" data-act="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div></span></label>
+                <label class="auth-field">Nhập lại mật khẩu *<span class="auth-inp">${aic("lock")}<div class="pwbox"><input name="password2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"><button type="button" class="pwbtn" data-act="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div></span></label>` : ""}
+              ${mode === "recovery" ? `<label class="auth-field">Mật khẩu mới * (tối thiểu 6 ký tự)<span class="auth-inp">${aic("lock")}<div class="pwbox"><input name="password" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự"><button type="button" class="pwbtn" data-act="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button></div></span></label>` : ""}
+              <div id="auth-msg" class="auth-msg${msgCls}" role="alert" aria-live="polite">${esc(msg || "")}</div>
+              <button class="btn auth-submit" type="submit">${submitLabel}</button>
+            </form>
+            ${googlePart}
+            <div class="auth-foot">
+              <div>${(mode === "forgot" || mode === "recovery") ? `<button type="button" class="lnk" data-act="auth-signin">← Quay lại</button>` : ""}<button type="button" class="lnk" data-act="auth-diag">Kiểm tra kết nối</button></div>
+              ${guestMode ? `<button type="button" class="auth-guest" data-act="auth-close">Đóng</button>` : `<button type="button" class="auth-guest" data-act="auth-guest">Học ngay trên máy</button>`}
+            </div>`;
+        }
+
+        return `<div class="auth-card" role="dialog" aria-modal="true" aria-label="${esc(heading)}">
+          <aside class="auth-aside">
+            <div class="auth-brand">
+              <div class="auth-logo">${aic("sprout")}</div>
+              <div><b>Bloomi</b><small>Học theo nhịp của bạn</small></div>
+            </div>
+            <p class="auth-tagline">Không gian tự học gọn gàng cho học sinh Việt Nam: chọn việc ưu tiên, tập trung từng đợt ngắn và nuôi lớn vườn lúa của riêng mình.</p>
+            <ul class="auth-feats">
+              <li><span class="auth-fi">${aic("timer")}</span><span>Smart Pomodoro 3 chế độ &amp; xếp hạng việc ưu tiên tự động</span></li>
+              <li><span class="auth-fi">${aic("sprout")}</span><span>Chuỗi ngày học &amp; Vườn lúa 7 giai đoạn, 4 mùa, 6 giống hiếm</span></li>
+              <li><span class="auth-fi">${aic("spark")}</span><span>Trợ lý học tập BLOOMI AI bám sát chương trình, có nguồn kiểm duyệt</span></li>
+            </ul>
+            <div class="auth-pill"><i aria-hidden="true"></i><span>Đồng bộ đám mây Supabase</span></div>
+          </aside>
+          <section class="auth-main">${rightBody}</section>
+        </div>`;
       }
-      function gateHTML(mode, msg, ok) {
-        if (mode === "loading") return `<div class="dlg"><div class="ghead">${plantSVG(3, "Bloomi")}<div><h2>Bloomi</h2><p class="small mut" style="margin:0">Đang đồng bộ dữ liệu từ Firebase…</p></div></div></div>`;
-        const isTab = mode === "in" || mode === "up";
-        const title = { in: "Chào mừng trở lại", up: "Tạo tài khoản Bloomi", reset: "Quên mật khẩu", recover: "Đặt mật khẩu mới" }[mode] || "Đăng nhập";
-        const submit = { in: "Đăng nhập", up: "Đăng ký & Bắt đầu học", reset: "Gửi email đặt lại mật khẩu", recover: "Lưu mật khẩu mới" }[mode];
-        const tabs = isTab ? `<div class="gtabs" role="tablist">
-    <button type="button" role="tab" aria-selected="${mode === "in"}" class="gtab${mode === "in" ? " on" : ""}" data-act="g-in">Đăng nhập</button>
-    <button type="button" role="tab" aria-selected="${mode === "up"}" class="gtab${mode === "up" ? " on" : ""}" data-act="g-up">Đăng ký mới</button>
-  </div>` : "";
-        const googlePart = isTab ? `<div class="gdiv">hoặc</div>
-    <button type="button" class="gbtn" data-act="g-google">${GOOGLE_SVG}<span>Tiếp tục với Google</span></button>` : "";
-        const extraLinks = mode === "in" ? `<button type="button" class="lnk" data-act="g-reset">Quên mật khẩu?</button>`
-          : (mode === "reset" || mode === "recover") ? `<button type="button" class="lnk" data-act="g-in">← Quay lại đăng nhập</button>` : "";
-        return `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gt">
-    <div class="ghead">${plantSVG(3, "Bloomi")}<div><h2 id="gt" style="margin:0">${title}</h2><p class="small mut" style="margin:2px 0 0">Lưu tiến độ học, Pomodoro và vườn lúa trên mọi thiết bị.</p></div></div>
-    ${tabs}
-    <form class="gform" data-gate="${mode}" novalidate>
-      ${mode === "up" ? `<label>Tên gọi / Biệt danh<input name="nick" type="text" maxlength="30" autocomplete="nickname" placeholder="Ví dụ: Minh"></label>` : ""}
-      ${mode !== "recover" ? `<label>Email *<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="ten@email.com" value="${esc(lastAuthEmail)}"></label>` : ""}
-      ${mode === "in" ? `<label>Mật khẩu *${pwInputHTML("password", "current-password", "Nhập mật khẩu")}</label>` : ""}
-      ${mode === "up" ? `<label>Mật khẩu * (ít nhất 6 ký tự)${pwInputHTML("password", "new-password", "Tối thiểu 6 ký tự")}</label>
-        <label>Nhập lại mật khẩu *${pwInputHTML("password2", "new-password", "Nhập lại mật khẩu")}</label>` : ""}
-      ${mode === "recover" ? `<label>Mật khẩu mới * (ít nhất 6 ký tự)${pwInputHTML("password", "new-password", "Tối thiểu 6 ký tự")}</label>` : ""}
-      <div id="gmsg" class="gmsg small${ok ? " ok" : msg ? " err" : ""}" style="margin:0;min-height:0" role="alert" aria-live="polite">${esc(msg || "")}</div>
-      <button class="btn" type="submit">${submit}</button>
-    </form>
-    ${googlePart}
-    <div class="btns" style="justify-content:space-between;align-items:center">
-      <div>${extraLinks}<button type="button" class="lnk" data-act="g-test">Kiểm tra kết nối</button></div>
-      ${guestMode ? `<button type="button" class="lnk" data-act="g-close">Đóng</button>` : `<button type="button" class="lnk" data-act="g-guest">Dùng trên máy (không cần TK)</button>`}
-    </div>
-  </div>`;
-      }
-      function showGate(mode, msg, ok) {
-        const g = $("#gate"); g.innerHTML = gateHTML(mode, msg, ok); g.hidden = false;
+
+      function openAuth(mode, msg, kind) {
+        const g = $("#auth-view");
+        g.innerHTML = authViewHTML(mode, msg, kind);
+        g.hidden = false;
         document.querySelector(".app").inert = true;
-        const i = (mode === "in" && lastAuthEmail && g.querySelector('input[name="password"]')) || g.querySelector("input");
-        if (i) i.focus();
+        const inp = (mode === "signin" && lastAuthEmail && g.querySelector('input[name="password"]')) || g.querySelector("input");
+        if (inp) inp.focus();
       }
-      function hideGate() {
-        const g = $("#gate"); g.hidden = true; g.innerHTML = "";
+      function closeAuth() {
+        const g = $("#auth-view");
+        g.hidden = true; g.innerHTML = "";
         document.querySelector(".app").inert = false;
       }
-      function gateSay(m, ok) {
-        const el = $("#gmsg"); if (!el) return;
-        el.className = "gmsg small " + (ok ? "ok" : "err");
+      function authSay(m, kind) {
+        const el = $("#auth-msg"); if (!el) return;
+        el.className = "auth-msg " + (kind === "ok" ? "ok" : kind === "info" ? "info" : "err");
         el.textContent = m;
         try { el.scrollIntoView({ block: "nearest" }); } catch (e) { }
       }
 
-      function gateShowRedirOption(msg) {
-        const el = $("#gmsg"); if (!el) return;
-        el.className = "gmsg small err";
-        el.textContent = msg + " ";
-        const rb = document.createElement("button");
-        rb.type = "button";
-        rb.className = "lnk";
-        rb.dataset.act = "g-google-redir";
-        rb.textContent = "Chuyển sang đăng nhập Google trên tab này";
-        el.appendChild(rb);
-      }
-      async function signInGoogle(btn, useRedirect) {
-        if (!fbAuth) return gateSay("Chưa khởi tạo được Firebase Auth.");
+      async function signInGoogleSb(btn) {
+        if (!sb) return authSay("Chưa khởi tạo được Supabase Auth.");
         if (location.protocol === "file:") {
-          return gateSay("Đăng nhập Google cần mở trang qua http://localhost hoặc web host (trình duyệt không cho mở popup Google trên file:///). Bạn có thể Đăng ký / Đăng nhập bằng Email & Mật khẩu ngay bên trên!");
+          return authSay("Đăng nhập Google cần chạy trang qua http://localhost hoặc web host (https). Bạn hãy đăng nhập bằng Email & Mật khẩu hoặc chọn Học ngay trên máy!", "info");
         }
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
         if (btn) btn.disabled = true;
-        if (useRedirect) {
-          gateSay("Đang chuyển hướng sang đăng nhập Google…", true);
-          try { await fbAuth.signInWithRedirect(provider); }
-          catch (err) {
-            console.error("Bloomi Google redirect error:", err);
-            gateSay(authMsg(err), false);
-            if (btn) btn.disabled = false;
-          }
-          return;
-        }
-        gateSay("Đang mở cửa sổ đăng nhập Google…", true);
-        let settled = false;
-        const guard = setTimeout(() => {
-          if (settled || user) return;
-          if (btn) btn.disabled = false;
-          gateShowRedirOption("Cửa sổ đăng nhập Google mất nhiều thời gian hoặc đã bị đóng.");
-        }, 25000);
+        authSay("Đang kiểm tra cấu hình Google OAuth…", "info");
         try {
-          const res = await fbAuth.signInWithPopup(provider);
-          settled = true;
-          clearTimeout(guard);
-          if (res && res.user) await startSession(res.user);
-        } catch (err) {
-          settled = true;
-          clearTimeout(guard);
-          const code = String((err && err.code) || "");
-          if (/popup-blocked/i.test(code) || ((location.protocol === "http:" || location.protocol === "https:") && /operation-not-supported-in-this-environment/i.test(code))) {
-            gateSay("Trình duyệt chặn popup — đang chuyển sang đăng nhập Google trực tiếp trên tab này…", true);
-            try { await fbAuth.signInWithRedirect(provider); return; }
-            catch (err2) { console.error("Bloomi Google fallback redirect error:", err2); err = err2; }
+          const r = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/settings`, {
+            headers: { apikey: SUPABASE_CONFIG.anonKey },
+            cache: "no-store"
+          });
+          if (r.ok) {
+            const j = await r.json();
+            if (!j || !j.external || !j.external.google) {
+              authSay("Đăng nhập Google hiện chưa bật trên dự án Supabase này (vào Supabase Dashboard → Authentication → Providers → Google để bật). Bạn hãy đăng nhập bằng Email & Mật khẩu hoặc chọn Học ngay trên máy.", "info");
+              return;
+            }
           }
-          console.error("Bloomi Google login error:", err);
-          gateSay(authMsg(err), false);
+          const { error } = await sb.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: cleanRedirectUrl() }
+          });
+          if (error) authSay(authMsg(error));
+        } catch (err) {
+          authSay(authMsg(err));
         } finally {
-          settled = true;
-          clearTimeout(guard);
           if (btn) btn.disabled = false;
         }
       }
@@ -3825,13 +4158,23 @@ service cloud.firestore {
       document.addEventListener("click", async e => {
         const b = e.target.closest("[data-act]"); if (!b) return;
         const a = b.dataset.act;
-        if (a === "g-in" || a === "g-up" || a === "g-reset") showGate(a.slice(2));
-        else if (a === "g-google") signInGoogle(b, false);
-        else if (a === "g-google-redir") signInGoogle(b, true);
-        else if (a === "g-guest") enterGuest();
-        else if (a === "g-close") hideGate();
-        else if (a === "open-auth") showGate("in");
-        else if (a === "g-test") testConn();
+        if (a === "auth-signin") openAuth("signin");
+        else if (a === "auth-signup") openAuth("signup");
+        else if (a === "auth-forgot") openAuth("forgot");
+        else if (a === "auth-google") signInGoogleSb(b);
+        else if (a === "auth-guest") enterGuest();
+        else if (a === "auth-close") closeAuth();
+        else if (a === "open-auth") openAuth("signin");
+        else if (a === "auth-diag") runAuthDiag();
+        else if (a === "auth-resend") {
+          const em = verifyEmail || lastAuthEmail;
+          if (!sb || !em) return authSay("Thiếu địa chỉ email để gửi lại.");
+          b.disabled = true;
+          const { error } = await sb.auth.resend({ type: "signup", email: em, options: { emailRedirectTo: cleanRedirectUrl() } });
+          if (error) authSay(authMsg(error));
+          else authSay("Đã gửi lại email xác nhận tới " + em + ". Hãy kiểm tra hộp thư đến và mục Spam.", "ok");
+          b.disabled = false;
+        }
         else if (a === "logout") logout();
         else if (a === "pw-toggle") {
           const inp = b.parentElement && b.parentElement.querySelector("input");
@@ -3839,22 +4182,22 @@ service cloud.firestore {
         }
         else if (a === "sync-now") {
           if (!user) return;
-          toast("Đang đồng bộ với Firebase…");
+          toast("Đang đồng bộ với Supabase…");
           if (saveT || !cloudReady) await push(); else await pull(false, true);
           if (!dbPermErr && syncState.startsWith("Đã đồng bộ")) toast("Đã đồng bộ dữ liệu thành công");
         }
         else if (a === "chg-pw") openChangePw();
         else if (a === "send-pw-link") {
-          if (!user || !user.email || !fbAuth) return;
+          if (!user || !user.email || !sb) return;
           b.disabled = true;
-          try { await fbAuth.sendPasswordResetEmail(user.email); closeM(); toast("Đã gửi email đặt mật khẩu tới " + user.email); }
-          catch (err) { toast(authMsg(err)); b.disabled = false; }
+          const { error } = await sb.auth.resetPasswordForEmail(user.email, { redirectTo: cleanRedirectUrl() });
+          if (error) { toast(authMsg(error)); b.disabled = false; }
+          else { closeM(); toast("Đã gửi email đặt mật khẩu tới " + user.email); }
         }
-        else if (a === "copy-rules") {
-          try { await navigator.clipboard.writeText(FB_RULES_SNIPPET); toast("Đã sao chép đoạn Rules"); }
-          catch (err) { toast("Hãy bôi đen và chép đoạn Rules trong khung"); }
+        else if (a === "copy-sql") {
+          try { await navigator.clipboard.writeText(SB_SQL_SNIPPET); toast("Đã sao chép đoạn SQL"); }
+          catch (err) { toast("Hãy bôi đen và chép đoạn SQL trong khung"); }
         }
-        else if (a === "adm-claim") claimAdmin();
         else if (a === "adm-reload") loadAdminData(true);
         else if (a === "ai-cfg") openAiKeyModal();
         else if (a === "ai-test") {
@@ -3866,7 +4209,7 @@ service cloud.firestore {
         else if (a === "ai-clear") {
           setLocalGeminiConfig("", "");
           sharedGeminiKey = ""; sharedGeminiModel = "";
-          if (fbDb && isAdminUser()) { try { await fbDb.collection("bloomi_meta").doc("ai").delete(); } catch (e) { } }
+          if (sb && isAdminUser()) { try { await sb.from("bloomi_meta").delete().eq("id", "ai"); } catch (e) { } }
           toast("Đã xóa Gemini API Key");
           if (current === "admin") route();
         }
@@ -3904,22 +4247,22 @@ service cloud.firestore {
           setLocalGeminiConfig(key, model);
           if (!key) {
             sharedGeminiKey = "";
-            if (fbDb && isAdminUser()) { try { await fbDb.collection("bloomi_meta").doc("ai").delete(); } catch (err) { } }
+            if (sb && isAdminUser()) { try { await sb.from("bloomi_meta").delete().eq("id", "ai"); } catch (err) { } }
             toast("Đã xóa Gemini API Key");
             if (current === "admin") route();
             return;
           }
           let synced = false;
-          if (fbDb && isAdminUser()) {
+          if (sb && isAdminUser()) {
             try {
-              await fbDb.collection("bloomi_meta").doc("ai").set({ key, model, updatedAt: new Date().toISOString() });
-              sharedGeminiKey = key; sharedGeminiModel = model; synced = true;
+              const { error } = await sb.from("bloomi_meta").upsert({ id: "ai", data: { key, model }, updated_at: new Date().toISOString() }, { onConflict: "id" });
+              if (!error) { sharedGeminiKey = key; sharedGeminiModel = model; synced = true; }
             } catch (err) { }
           }
           toast(synced ? "Đã lưu Gemini API Key mặc định cho tất cả mọi người" : "Đã lưu Gemini API Key trên trình duyệt này");
           await testGeminiKey(key, model);
-          if (!synced && fbDb && isAdminUser() && $("#aiconn")) {
-            $("#aiconn").textContent += " (Chưa đồng bộ được cho tất cả mọi người: hãy cập nhật Firestore Rules thêm mục bloomi_meta/ai với allow read: if true; rồi bấm Lưu lại.)";
+          if (!synced && sb && isAdminUser() && $("#aiconn")) {
+            $("#aiconn").textContent += " (Chưa đồng bộ được cho tất cả mọi người: hãy chạy SQL tạo bảng bloomi_meta trên Supabase rồi bấm Lưu lại.)";
           }
           return;
         }
@@ -3974,7 +4317,7 @@ service cloud.firestore {
         }
 
         const pwForm = e.target.closest ? e.target.closest("form[data-pwform]") : null;
-        if (pwForm && user && fbAuth) {
+        if (pwForm && user && sb) {
           e.preventDefault();
           const v = {}; new FormData(pwForm).forEach((x, k) => { v[k] = String(x); });
           const say = m => { const el = $("#pwmsg"); if (el) el.textContent = m; };
@@ -3984,9 +4327,10 @@ service cloud.firestore {
           const btn = pwForm.querySelector("button[type=submit]");
           btn.disabled = true; say("");
           try {
-            const cred = window.firebase.auth.EmailAuthProvider.credential(user.email, v.oldpw);
-            await user.reauthenticateWithCredential(cred);
-            await user.updatePassword(v.newpw);
+            const { error: e1 } = await sb.auth.signInWithPassword({ email: user.email, password: v.oldpw });
+            if (e1) return say("Mật khẩu hiện tại chưa đúng.");
+            const { error: e2 } = await sb.auth.updateUser({ password: v.newpw });
+            if (e2) return say(authMsg(e2));
             closeM(); toast("Đã đổi mật khẩu thành công");
           } catch (err) {
             say(authMsg(err));
@@ -3994,51 +4338,61 @@ service cloud.firestore {
           return;
         }
 
-        const f = e.target.closest ? e.target.closest("form[data-gate]") : null;
+        const f = e.target.closest ? e.target.closest("form[data-auth]") : null;
         if (!f) return;
         e.preventDefault();
-        if (!fbAuth) return gateSay("Chưa tải được dịch vụ Firebase Auth. Kiểm tra mạng Internet rồi tải lại trang.");
-        const mode = f.dataset.gate, v = {};
+        if (!sb) return authSay("Chưa tải được dịch vụ Supabase Auth. Kiểm tra mạng Internet rồi tải lại trang.");
+        const mode = f.dataset.auth, v = {};
         new FormData(f).forEach((x, k) => { v[k] = String(x); });
         const email = (v.email || "").trim(), pw = v.password || "", pw2 = v.password2 || "", nick = cleanName(v.nick || "");
         if (email) lastAuthEmail = email;
-        if (mode !== "recover" && !/^\S+@\S+\.\S+$/.test(email)) return gateSay("Nhập địa chỉ email hợp lệ, ví dụ ten@email.com.");
-        if (mode === "in" && !pw) return gateSay("Hãy nhập mật khẩu của bạn.");
-        if ((mode === "up" || mode === "recover") && pw.length < 6) return gateSay("Mật khẩu cần ít nhất 6 ký tự.");
-        if (mode === "up" && pw !== pw2) return gateSay("Mật khẩu nhập lại chưa khớp.");
+        if (mode !== "recovery" && !/^\S+@\S+\.\S+$/.test(email)) return authSay("Nhập địa chỉ email hợp lệ, ví dụ ten@email.com.");
+        if (mode === "signin" && !pw) return authSay("Hãy nhập mật khẩu của bạn.");
+        if ((mode === "signup" || mode === "recovery") && pw.length < 6) return authSay("Mật khẩu cần ít nhất 6 ký tự.");
+        if (mode === "signup" && pw !== pw2) return authSay("Mật khẩu nhập lại chưa khớp.");
 
         const btn = f.querySelector("button[type=submit]");
-        btn.disabled = true; gateSay("Đang xử lý…", true);
+        btn.disabled = true; authSay("Đang xử lý…", "info");
         try {
-          if (mode === "in") {
-            const cred = await fbAuth.signInWithEmailAndPassword(email, pw);
-            if (cred && cred.user) await startSession(cred.user);
-          } else if (mode === "up") {
+          if (mode === "signin") {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+            if (error) throw error;
+            if (data && data.user) await startSession(normSbUser(data.user));
+          } else if (mode === "signup") {
             if (nick) pendingNick = nick;
-            const cred = await fbAuth.createUserWithEmailAndPassword(email, pw);
-            if (cred && cred.user) {
-              if (nick) { try { await cred.user.updateProfile({ displayName: nick }); } catch (x) { } }
+            const { data, error } = await sb.auth.signUp({
+              email,
+              password: pw,
+              options: { data: nick ? { nick, full_name: nick } : {}, emailRedirectTo: cleanRedirectUrl() }
+            });
+            if (error) throw error;
+            if (data && data.session && data.user) {
               toast("Tạo tài khoản thành công! Chào mừng " + (nick || email));
-              await startSession(cred.user);
+              await startSession(normSbUser(data.user));
+            } else {
+              verifyEmail = email;
+              openAuth("verify", "Tài khoản đã được tạo. Vui lòng xác nhận email trước khi đăng nhập.", "ok");
             }
-          } else if (mode === "reset") {
-            await fbAuth.sendPasswordResetEmail(email);
-            gateSay("Đã gửi liên kết đặt lại mật khẩu tới " + email + ". Hãy kiểm tra hộp thư đến (và cả mục Thư rác / Spam).", true);
-          } else if (mode === "recover") {
-            if (!oobResetCode) throw new Error("Thiếu mã đặt lại mật khẩu.");
-            await fbAuth.confirmPasswordReset(oobResetCode, pw);
-            oobResetCode = "";
+          } else if (mode === "forgot") {
+            const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: cleanRedirectUrl() });
+            if (error) throw error;
+            authSay("Đã gửi liên kết đặt lại mật khẩu tới " + email + ". Hãy kiểm tra hộp thư đến (và cả mục Spam).", "ok");
+          } else if (mode === "recovery") {
+            const { data, error } = await sb.auth.updateUser({ password: pw });
+            if (error) throw error;
             try { history.replaceState(null, "", location.pathname + "#dashboard"); } catch (x) { }
-            showGate("in", "Đã đặt mật khẩu mới thành công! Hãy đăng nhập.", true);
+            toast("Đã đặt mật khẩu mới thành công!");
+            if (data && data.user) await startSession(normSbUser(data.user));
+            else openAuth("signin", "Đã đặt mật khẩu mới thành công! Hãy đăng nhập.", "ok");
           }
         } catch (err) {
-          const code = String((err && err.code) || "");
-          if (mode === "up" && /email-already-in-use/i.test(code)) {
-            showGate("in", "Email này đã có tài khoản sẵn trên Firebase — mình đã chuyển sang tab Đăng nhập cho bạn. Hãy nhập mật khẩu (hoặc bấm Quên mật khẩu nếu chưa nhớ).", false);
+          const msg = String((err && err.message) || "");
+          if (mode === "signup" && /already registered|email_exists/i.test(msg)) {
+            openAuth("signin", "Email này đã có tài khoản — mình đã chuyển sang tab Đăng nhập. Hãy nhập mật khẩu (hoặc bấm Quên mật khẩu).", "info");
             return;
           }
-          console.warn("Bloomi Firebase Auth:", code || err);
-          gateSay(authMsg(err), false);
+          console.warn("Bloomi Supabase Auth:", err);
+          authSay(authMsg(err));
         } finally {
           btn.disabled = false;
         }
@@ -4054,63 +4408,46 @@ service cloud.firestore {
 
       async function boot() {
         if (!CLOUD) {
-          if (CFG) toast("Không tải được Firebase (kiểm tra mạng Internet). Bloomi đang chạy ở chế độ lưu trên máy.");
+          if (CFG) toast("Không tải được Supabase (kiểm tra mạng Internet). Bloomi đang chạy ở chế độ lưu trên máy.");
           KEY = "gieo:v1"; S = load();
           renderNav(); route(); syncGarden(false); return;
         }
         try {
-          fbApp = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(FIREBASE_CONFIG);
-          fbAuth = window.firebase.auth();
-          fbAuth.languageCode = "vi";
-          fbDb = window.firebase.firestore();
-          try { fbDb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
+          sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          });
           loadSharedAiConfig();
-          try { if (FIREBASE_CONFIG.measurementId && window.firebase.analytics && location.protocol !== "file:") window.firebase.analytics(); } catch (e) { }
         } catch (e) {
-          console.error("Bloomi Firebase init error:", e);
-          showGate("in", "Cấu hình Firebase chưa hợp lệ: " + (e.message || e)); return;
-        }
-        try {
-          await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
-        } catch (e) {
-          try { await fbAuth.setPersistence(window.firebase.auth.Auth.Persistence.SESSION); } catch (e2) { }
-        }
-        try {
-          await fbAuth.getRedirectResult();
-        } catch (e) {
-          resetGate = { mode: "in", msg: authMsg(e) };
+          console.error("Bloomi Supabase init error:", e);
+          openAuth("signin", "Cấu hình Supabase chưa hợp lệ: " + (e.message || e)); return;
         }
 
-        const params = new URLSearchParams(location.search);
-        if (params.get("mode") === "resetPassword" && params.get("oobCode")) {
-          oobResetCode = params.get("oobCode");
-          try {
-            await fbAuth.verifyPasswordResetCode(oobResetCode);
-            resetGate = { mode: "recover" };
-          } catch (e) {
-            oobResetCode = "";
-            resetGate = { mode: "in", msg: authMsg(e) };
-          }
-        }
+        let urlErr = "";
+        try {
+          const hp = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+          const sp = new URLSearchParams(location.search || "");
+          urlErr = hp.get("error_description") || sp.get("error_description") || "";
+          if (urlErr) history.replaceState(null, "", location.pathname + "#dashboard");
+        } catch (e) { }
 
         let wasGuest = false;
         try { wasGuest = sessionStorage.getItem("gieo:guest") === "1"; } catch (e) { }
-        showGate("loading");
+        openAuth("loading");
         let firstState = true;
-        fbAuth.onAuthStateChanged(u => {
-          if (u) {
+        sb.auth.onAuthStateChange((event, session) => {
+          if (event === "PASSWORD_RECOVERY") {
             firstState = false;
-            resetGate = null;
-            startSession(u);
+            openAuth("recovery", "Nhập mật khẩu mới cho tài khoản của bạn.", "info");
+          } else if (session && session.user) {
+            firstState = false;
+            startSession(normSbUser(session.user));
           } else if (!firstState) {
             if (user) onSignedOut();
           } else {
             firstState = false;
-            if (resetGate) {
-              const rg = resetGate; resetGate = null;
-              showGate(rg.mode, rg.msg, false);
-            } else if (wasGuest) enterGuest();
-            else { logVisit(); showGate("in"); }
+            if (urlErr) { openAuth("signin", authMsg({ message: urlErr })); urlErr = ""; }
+            else if (wasGuest) enterGuest();
+            else { logVisit(); openAuth("signin"); }
           }
         });
       }

@@ -1,4 +1,4 @@
-// Kiểm thử hồi quy cú pháp, hằng số bảo toàn, các bản sửa lỗi xác thực/đồng bộ và độ sạch kho mã nguồn.
+// Kiểm thử hồi quy cú pháp, hằng số bảo toàn, tích hợp Supabase Auth/Sync mới và độ sạch kho mã nguồn.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -23,12 +23,11 @@ test("cú pháp JS hợp lệ trên index.html và toàn bộ module src/", () =
   });
 });
 
-test("bảo toàn toàn bộ tuyến trang, cấu hình Firebase/Gemini và công thức chu kỳ vườn lúa 48 GP", () => {
+test("bảo toàn toàn bộ tuyến trang, Gemini AI và công thức chu kỳ vườn lúa 48 GP", () => {
   ["dashboard", "profile", "tasks", "pomodoro", "analytics", "procrastination", "garden"].forEach(r => {
     assert.match(HTML, new RegExp(`"${r}"`), `thiếu route ${r}`);
   });
   assert.match(HTML, /admin:\s*\(\)\s*=>\s*adminHTML\(\)/, "thiếu route admin");
-  assert.match(HTML, /projectId:\s*"ftcchan-320ae"/);
   assert.match(HTML, /GEMINI_DEFAULT_MODEL\s*=\s*"gemini-3\.5-flash-lite"/);
   assert.match(HTML, /loadSharedAiConfig\(\)/);
   assert.match(HTML, /const TH = \[0, 5, 12, 22, 34, 42, 48\];/, "7 giai đoạn phải giữ tổng chu kỳ 48 GP");
@@ -42,27 +41,21 @@ test("bảo toàn toàn bộ tuyến trang, cấu hình Firebase/Gemini và côn
   assert.match(HTML, /<script src="src\/learning-ai\.js"><\/script>/);
 });
 
-test("kiểm tra các bản sửa lỗi xác thực & đồng bộ D1–D4", () => {
-  // D1: không return sớm trước onAuthStateChanged khi mở link đặt lại mật khẩu
-  const bootStart = HTML.indexOf("async function boot()");
-  const bootBody = HTML.slice(bootStart);
-  const resetIdx = bootBody.indexOf('params.get("mode") === "resetPassword"');
-  const listenerIdx = bootBody.indexOf("fbAuth.onAuthStateChanged(");
-  assert.ok(resetIdx > 0 && listenerIdx > resetIdx);
-  assert.doesNotMatch(bootBody.slice(resetIdx, listenerIdx), /\breturn;/, "resetPassword không được return trước onAuthStateChanged");
-
-  // D2: chống gọi đồng thời startSession
-  assert.match(HTML, /let sessionTask = null, sessionUid = "", resetGate = null;/);
+test("đã gỡ bỏ hoàn toàn phần đăng nhập Firebase cũ và chuyển sang Supabase Auth mới", () => {
+  ["firebasejs", "FIREBASE_CONFIG", "identitytoolkit", "firestore.googleapis.com", "fbAuth", "fbDb", "id=\"gate\"", "data-gate="].forEach(old => {
+    assert.equal(HTML.includes(old), false, `không được còn mã Firebase/gate cũ: ${old}`);
+  });
+  assert.match(HTML, /@supabase\/supabase-js@2\/dist\/umd\/supabase\.min\.js/);
+  assert.match(HTML, /https:\/\/yqmdkpqrgzchsiigcpal\.supabase\.co/);
+  assert.match(HTML, /sb_publishable_V_YDXu2BPylc1bQgtzFyAw_EoMw2PsU/);
+  assert.match(HTML, /id="auth-view"/);
+  assert.match(HTML, /data-auth="/);
+  assert.match(HTML, /from\("bloomi_data"\)/);
+  assert.match(HTML, /PASSWORD_RECOVERY/);
+  assert.match(HTML, /auth-resend/);
+  assert.match(HTML, /external\.google/);
+  assert.match(HTML, /let sessionTask = null, sessionUid = "", userMeta = null;/);
   assert.match(HTML, /if \(sessionTask && sessionUid === u\.uid\) return sessionTask;/);
-
-  // D3: redirect fallback + getRedirectResult + kiểm tra đầy đủ authorizedDomains
-  assert.match(HTML, /fbAuth\.getRedirectResult\(\)/);
-  assert.match(HTML, /fbAuth\.signInWithRedirect\(provider\)/);
-  assert.match(HTML, /g-google-redir/);
-  assert.doesNotMatch(HTML, /authorizedDomains \|\| \[\]\)\.slice\(0, 4\)/);
-  assert.match(HTML, /doms\.includes\(host\)/);
-
-  // D4: hợp nhất cộng thêm đa thiết bị + retry khi có mạng lại + cờ resetAt
   assert.match(HTML, /function mergeState\(target, prev\)/);
   assert.match(HTML, /BloomiStreak\.merge\(target, prev\)/);
   assert.match(HTML, /window\.addEventListener\("online"/);
