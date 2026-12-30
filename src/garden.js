@@ -97,10 +97,12 @@
     stork: `<path d="M6 22q9-8 18-2 6-6 12-4-6 2-8 7-6 7-15 4z" fill="#fff" stroke="#6b7280" stroke-width=".9"/><path d="M33 16l5-1" stroke="#e0a32e" stroke-width="1.6" stroke-linecap="round"/>`,
     hat: `<path d="M4 28L20 8l16 20z" fill="#f2d49b" stroke="#a07a3c"/><path d="M8 24h24" stroke="#c8312f" stroke-width="1.6"/><path d="M12 18l16 0M16 13h8" stroke="#a07a3c" stroke-width=".6"/>`,
     buffalo: `<ellipse cx="19" cy="24" rx="12" ry="7" fill="#57534e"/><circle cx="31" cy="19" r="5" fill="#57534e"/><path d="M28 14q-3-5 2-6M34 14q4-4 0-7" fill="none" stroke="#d6d3d1" stroke-width="1.6" stroke-linecap="round"/><path d="M11 30v6M16 30v6M23 30v6M27 30v6" stroke="#57534e" stroke-width="2.4"/>`,
-    bamboo: `<path d="M9 38V4M18 38V8M27 38V2" stroke="#3f8f45" stroke-width="3"/><path d="M9 14h0M18 20h0M27 12h0" stroke="#2b6a32" stroke-width="3.4" stroke-linecap="round"/><path d="M9 10q6-4 10-2M18 14q-6-4-11 0M27 8q6-3 11 0M27 20q-6-2-9 2" fill="none" stroke="#59b878" stroke-width="2" stroke-linecap="round"/>`
+    bamboo: `<path d="M9 38V4M18 38V8M27 38V2" stroke="#3f8f45" stroke-width="3"/><path d="M9 14h0M18 20h0M27 12h0" stroke="#2b6a32" stroke-width="3.4" stroke-linecap="round"/><path d="M9 10q6-4 10-2M18 14q-6-4-11 0M27 8q6-3 11 0M27 20q-6-2-9 2" fill="none" stroke="#59b878" stroke-width="2" stroke-linecap="round"/>`,
+    lantern: `<path d="M20 4v5M14 9h12M15 29h10M20 29v7M17 34l3 4 3-4" stroke="#8a5a2c" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="20" cy="19" rx="8.5" ry="9.5" fill="#e05a3b" stroke="#9e2f19" stroke-width="1.2"/><ellipse cx="20" cy="19" rx="4.2" ry="9.5" fill="none" stroke="#ffd27d" stroke-width="1" opacity=".8"/><path d="M12 19h16" stroke="#ffd27d" stroke-width=".9" opacity=".65"/>`,
+    scholar_flag: `<path d="M11 37V5" stroke="#6b4423" stroke-width="2.4" stroke-linecap="round"/><path d="M12 7h21l-4 7 4 7H12z" fill="#c8312f" stroke="#7d1e1c" stroke-width="1.1"/><path d="M21 10.5l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="#ffd23f"/>`
   };
   const decoSVG = id => DECO[id] ? `<svg viewBox="0 0 40 40" aria-hidden="true">${DECO[id]}</svg>` : "";
-  const DECO_POS = { bamboo: "left:1%;bottom:22%;width:15%", scarecrow: "left:15%;bottom:12%;width:11%", kite: "left:10%;top:6%;width:10%", stork: "right:16%;top:16%;width:11%", hat: "left:56%;bottom:6%;width:8%", buffalo: "right:4%;bottom:10%;width:15%" };
+  const DECO_POS = { bamboo: "left:1%;bottom:22%;width:15%", scarecrow: "left:15%;bottom:12%;width:11%", kite: "left:10%;top:6%;width:10%", stork: "right:16%;top:16%;width:11%", hat: "left:56%;bottom:6%;width:8%", buffalo: "right:4%;bottom:10%;width:15%", lantern: "right:6%;top:28%;width:9%", scholar_flag: "left:28%;bottom:20%;width:10%" };
 
   function skySVG(season, weather) {
     const sun = weather === "sunny" || (weather === "cloudy" && season === "summer");

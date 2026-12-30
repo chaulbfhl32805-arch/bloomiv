@@ -7,7 +7,7 @@ const vm = require("node:vm");
 
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const MODULES = ["src/streak.js", "src/garden.js", "src/knowledge-base.js", "src/learning-ai.js"];
+const MODULES = ["src/streak.js", "src/garden.js", "src/knowledge-base.js", "src/learning-ai.js", "src/arena-questions.js", "src/arena.js"];
 
 test("cú pháp JS hợp lệ trên index.html và toàn bộ module src/", () => {
   const inlineScripts = [...HTML.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)]
@@ -24,7 +24,7 @@ test("cú pháp JS hợp lệ trên index.html và toàn bộ module src/", () =
 });
 
 test("bảo toàn toàn bộ tuyến trang, Gemini AI và công thức chu kỳ vườn lúa 48 GP", () => {
-  ["dashboard", "profile", "tasks", "pomodoro", "analytics", "procrastination", "garden"].forEach(r => {
+  ["dashboard", "profile", "tasks", "pomodoro", "analytics", "procrastination", "garden", "arena"].forEach(r => {
     assert.match(HTML, new RegExp(`"${r}"`), `thiếu route ${r}`);
   });
   assert.match(HTML, /admin:\s*\(\)\s*=>\s*adminHTML\(\)/, "thiếu route admin");
@@ -39,6 +39,17 @@ test("bảo toàn toàn bộ tuyến trang, Gemini AI và công thức chu kỳ 
   assert.match(HTML, /<script src="src\/garden\.js"><\/script>/);
   assert.match(HTML, /<script src="src\/knowledge-base\.js"><\/script>/);
   assert.match(HTML, /<script src="src\/learning-ai\.js"><\/script>/);
+  assert.match(HTML, /<script src="src\/arena-questions\.js"><\/script>/);
+  assert.match(HTML, /<script src="src\/arena\.js"><\/script>/);
+  // Kiểm tra vườn 3D dùng Three.js bản cố định 0.160.0, nạp lười, đủ 4 giống cây và dọn dẹp khi rời trang
+  assert.match(HTML, /three@0\.160\.0\/build\/three\.min\.js/);
+  assert.match(HTML, /const SEEDS = \{/);
+  ["rice:", "tomato:", "sunflower:", "rose:"].forEach(k => assert.ok(HTML.includes(k), `thiếu giống cây ${k}`));
+  assert.match(HTML, /window\.BloomiGarden3D = G3D;/);
+  assert.match(HTML, /G3D\.unmount\(\);/);
+  assert.match(HTML, /renderer\.forceContextLoss\(\)/);
+  assert.match(HTML, /prefers-reduced-motion: reduce/);
+  assert.match(HTML, /@media \(max-width:760px\) \{\s*\.navfoot \{ display: none !important \}/);
 });
 
 test("đã gỡ bỏ hoàn toàn phần đăng nhập Firebase cũ và chuyển sang Supabase Auth mới", () => {
@@ -64,7 +75,7 @@ test("đã gỡ bỏ hoàn toàn phần đăng nhập Firebase cũ và chuyển 
 
 test("không lẫn tên công cụ nội bộ hay tệp phụ trợ ngoài sản phẩm trong kho mã nguồn", () => {
   const forbidden = /\b(ponytail|superpowers|graphify|matt\s*pocock|ui-ux-pro-max)\b/i;
-  const filesToCheck = ["index.html", "README.md", "PROJECT_AUDIT.md", "EXISTING_FEATURE_INVENTORY.md", "SYSTEM_ARCHITECTURE.md", "CHANGE_IMPACT_ANALYSIS.md", "REGRESSION_TEST_PLAN.md", ...MODULES];
+  const filesToCheck = ["index.html", "README.md", "PROJECT_AUDIT.md", "EXISTING_FEATURE_INVENTORY.md", "SYSTEM_ARCHITECTURE.md", "CHANGE_IMPACT_ANALYSIS.md", "REGRESSION_TEST_PLAN.md", "sql/arena_setup.sql", ...MODULES];
   filesToCheck.forEach(rel => {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.doesNotMatch(content, forbidden, `${rel} không được chứa tên công cụ nội bộ`);

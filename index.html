@@ -1072,9 +1072,12 @@
         min-width: 0;
         flex-direction: column;
         gap: 2px;
-        padding: 6px 0;
-        font-size: .66rem;
-        text-align: center
+        padding: 6px 1px;
+        font-size: .58rem;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis
       }
 
       nav .ic {
@@ -1562,6 +1565,10 @@
       gap: 8px
     }
 
+    @media (max-width:760px) {
+      .navfoot { display: none !important }
+    }
+
     .navfoot .themebtn {
       margin-top: 0
     }
@@ -1827,6 +1834,200 @@
         animation: none !important
       }
     }
+    /* ================= Bloomi Arena ================= */
+    .arena-sql-note { flex-direction: column; align-items: flex-start; gap: 8px }
+    .arena-sql-note code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; padding: 1px 5px; border-radius: 6px; background: var(--bg2, rgba(0,0,0,.06)) }
+    .arena-cfg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px }
+    .arena-cfg-grid label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; font-weight: 600 }
+    .arena-cfg-grid select, .arena-code-inp {
+      min-height: 44px; padding: 8px 12px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: var(--surface, var(--paper, #fff));
+      color: var(--ink); font: inherit; font-size: .95rem
+    }
+    .arena-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px }
+    .arena-mode {
+      display: flex; flex-direction: column; gap: 10px; padding: 16px;
+      border: 1.5px solid var(--line); border-radius: 16px;
+      background: var(--surface, var(--paper, #fff))
+    }
+    .arena-mode.featured { border-color: var(--leaf, #3f8f45); box-shadow: 0 4px 14px rgba(63, 143, 69, .12) }
+    .arena-mode h3 { margin: 0; font-size: 1.05rem }
+    .arena-mode .btn { margin-top: auto; min-height: 44px }
+    .arena-join-row { display: flex; flex-direction: column; gap: 8px; margin-top: auto }
+    .arena-full-btn { width: 100%; justify-content: center }
+    .arena-join-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px }
+    .arena-join-pair .arena-code-inp { width: 100%; min-width: 0; padding: 8px 10px; font-size: .86rem; text-transform: uppercase; letter-spacing: .02em; font-weight: 700 }
+    h2 .tag { white-space: nowrap; vertical-align: middle }
+    .arena-stats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) }
+    .arena-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px }
+    .arena-badge {
+      display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+      border-radius: 12px; border: 1.5px dashed var(--line); opacity: .62
+    }
+    .arena-badge.on { border-style: solid; border-color: var(--leaf, #3f8f45); background: rgba(63, 143, 69, .08); opacity: 1 }
+    .arena-decos { margin-top: 14px }
+    .arena-deco-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+    .arena-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px }
+    .arena-tbl { width: 100%; border-collapse: collapse; font-size: .92rem }
+    .arena-tbl th, .arena-tbl td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line) }
+    .arena-tbl th { color: var(--muted); font-weight: 600; font-size: .82rem }
+    .arena-hist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px }
+    .arena-hist-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px }
+    .arena-hist-r { display: flex; align-items: center; gap: 8px; white-space: nowrap }
+    .arena-lobby, .arena-queue, .arena-wait { text-align: center }
+    .arena-code-box { display: inline-flex; flex-direction: column; gap: 8px; padding: 18px 28px; border: 2px dashed var(--leaf, #3f8f45); border-radius: 16px; margin-bottom: 18px }
+    .arena-code-big { font-size: 2rem; letter-spacing: .2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace }
+    .arena-players { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; max-width: 600px; margin: 0 auto }
+    .arena-player { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 16px; border: 1.5px solid var(--line); border-radius: 14px }
+    .arena-player.ready { border-color: var(--leaf, #3f8f45); background: rgba(63, 143, 69, .08) }
+    .arena-vs { font-weight: 800; color: var(--muted) }
+    .arena-radar {
+      width: 68px; height: 68px; margin: 12px auto 16px; border-radius: 50%;
+      border: 4px solid var(--leaf, #3f8f45); opacity: .8;
+      animation: arenaPulse 1.6s ease-out infinite
+    }
+    @keyframes arenaPulse { 0% { transform: scale(.7); opacity: .9 } 100% { transform: scale(1.28); opacity: 0 } }
+    .arena-scoreboard {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+      padding: 14px 16px; margin-bottom: 16px;
+      border: 1.5px solid var(--line); border-radius: 16px;
+      background: var(--surface, var(--paper, #fff))
+    }
+    .arena-sb-side { display: flex; flex-direction: column; gap: 2px; text-align: right }
+    .arena-sb-side.me { text-align: left }
+    .arena-sb-side strong { font-size: 1.5rem; line-height: 1.1 }
+    .arena-sb-mid { display: flex; flex-direction: column; align-items: center; gap: 4px }
+    .arena-qcard .arena-qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px }
+    .arena-timer-num { font-weight: 800; font-variant-numeric: tabular-nums }
+    .arena-timer i { transition: width .2s linear }
+    .arena-fb { margin: 10px 0 4px; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: .92rem }
+    .arena-fb.ok { background: rgba(63, 143, 69, .14); color: #2b6a32 }
+    .arena-fb.err { background: rgba(200, 49, 47, .12); color: #a12321 }
+    [data-theme="dark"] .arena-fb.ok { color: #9de09e }
+    [data-theme="dark"] .arena-fb.err { color: #ff9c9a }
+    .arena-prompt { font-size: 1.25rem; line-height: 1.45; margin: 14px 0 18px }
+    .arena-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+    .arena-opt {
+      display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 14px;
+      text-align: left; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--surface, var(--paper, #fff)); color: var(--ink);
+      font: inherit; cursor: pointer; transition: border-color .15s, background .15s, transform .1s
+    }
+    .arena-opt:hover:not(:disabled) { border-color: var(--leaf, #3f8f45); background: rgba(63, 143, 69, .06) }
+    .arena-opt:disabled { opacity: .6; cursor: wait }
+    .arena-opt-k {
+      flex: 0 0 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 8px; font-weight: 700; font-size: .85rem;
+      background: rgba(63, 143, 69, .12); color: var(--ink)
+    }
+    .arena-subj-bars { display: flex; flex-direction: column; gap: 8px; margin-top: 14px }
+    .arena-sbar { display: grid; grid-template-columns: 140px 1fr 48px; gap: 10px; align-items: center; font-size: .88rem }
+    .arena-rev-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px }
+    .arena-rev-toolbar h2 { margin: 0 }
+    .arena-rev-list { display: flex; flex-direction: column; gap: 12px }
+    .arena-rev-card { padding: 14px; border: 1.5px solid var(--line); border-radius: 14px }
+    .arena-rev-card.ok { border-left: 4px solid #3f8f45 }
+    .arena-rev-card.err { border-left: 4px solid #c8312f }
+    .arena-rev-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap }
+    .arena-rev-q { font-weight: 600; margin: 0 0 10px }
+    .arena-rev-opts { display: flex; flex-direction: column; gap: 6px }
+    .arena-rev-opt { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: .92rem; text-align: left; background: transparent; color: var(--ink) }
+    .arena-rev-opt.btn-like { cursor: pointer; min-height: 44px }
+    .arena-rev-opt.btn-like:hover { border-color: var(--leaf, #3f8f45) }
+    .arena-rev-opt.ans { border-color: #3f8f45; background: rgba(63, 143, 69, .12) }
+    .arena-rev-opt.mine-wrong { border-color: #c8312f; background: rgba(200, 49, 47, .1) }
+    .arena-exp { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(63, 143, 69, .07); font-size: .92rem }
+    .arena-exp p { margin: 4px 0 }
+    .tag.ok { background: rgba(63, 143, 69, .15); color: #2b6a32 }
+    .tag.err { background: rgba(200, 49, 47, .14); color: #a12321 }
+    [data-theme="dark"] .tag.ok { color: #9de09e }
+    [data-theme="dark"] .tag.err { color: #ff9c9a }
+    @media (max-width:760px) {
+      .arena-opts { grid-template-columns: 1fr }
+      .arena-players { grid-template-columns: 1fr }
+      .arena-sbar { grid-template-columns: 1fr 1fr 42px }
+      .arena-code-big { font-size: 1.55rem }
+    }
+    /* ================= Vườn 3D ================= */
+    .gardenhero {
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr);
+      gap: 24px;
+      align-items: start
+    }
+    .g3d-wrap {
+      position: relative;
+      width: 100%;
+      height: min(58vh, 430px);
+      min-height: 290px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      background: linear-gradient(180deg, var(--blue-soft), var(--paper));
+    }
+    .g3d-wrap.s-spring { background: linear-gradient(180deg, #cfeaf8, #f7f4e6) }
+    .g3d-wrap.s-summer { background: linear-gradient(180deg, #8cc8f0, #eaf7ff) }
+    .g3d-wrap.s-autumn { background: linear-gradient(180deg, #ecd6a8, #fbf3e2) }
+    .g3d-wrap.s-winter { background: linear-gradient(180deg, #c2cdd9, #ecf0f3) }
+    :root[data-theme="dark"] .g3d-wrap { background: linear-gradient(180deg, #27323a, var(--paper)) }
+    :root[data-theme="dark"] .g3d-wrap.s-spring { background: linear-gradient(180deg, #243b49, #2f3b33) }
+    :root[data-theme="dark"] .g3d-wrap.s-summer { background: linear-gradient(180deg, #1d3950, #2b444f) }
+    :root[data-theme="dark"] .g3d-wrap.s-autumn { background: linear-gradient(180deg, #3e3120, #4d3d28) }
+    :root[data-theme="dark"] .g3d-wrap.s-winter { background: linear-gradient(180deg, #27303a, #333c44) }
+    .g3d-wrap.ready { box-shadow: 0 0 0 2.5px var(--gold), 0 0 18px rgba(255, 210, 63, .34) }
+    .g3d-canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab }
+    .g3d-canvas:active { cursor: grabbing }
+    .g3d-canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--blue) }
+    .g3d-loading {
+      position: absolute; inset: 0; display: grid; place-items: center; padding: 16px;
+      text-align: center; font-size: .92rem; color: var(--muted); pointer-events: none
+    }
+    .g3d-bar {
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; pointer-events: none
+    }
+    .g3d-bar button {
+      pointer-events: auto; min-height: 36px; padding: 6px 12px;
+      border-radius: 999px; border: 1.5px solid var(--line);
+      background: rgba(255, 253, 250, .88); color: #3a3128;
+      font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+      backdrop-filter: blur(4px)
+    }
+    :root[data-theme="dark"] .g3d-bar button { background: rgba(33, 27, 20, .86); color: var(--ink) }
+    .g3d-bar button:hover { border-color: var(--blue) }
+    .g3d-tags { position: absolute; top: 10px; left: 10px; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none }
+    .g3d-tags .tag { background: rgba(255, 253, 250, .86); color: #3a3128; border-color: rgba(58, 49, 40, .18) }
+    .g3d-tip {
+      position: absolute; top: 44px; left: 10px; right: 10px; z-index: 6;
+      max-width: 280px; padding: 8px 12px; border-radius: 10px;
+      border: 1.5px solid var(--blue); background: rgba(255, 253, 250, .94);
+      color: #3a3128; font-size: .84rem; line-height: 1.38;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .16)
+    }
+    :root[data-theme="dark"] .g3d-tip { background: rgba(33, 27, 20, .94); color: var(--ink) }
+    .g3d-tip[hidden] { display: none }
+    .g3d-tip b { display: block }
+    .g3d-note { margin: 8px 0 0; font-size: .82rem; color: var(--muted) }
+    .g3d-fallback { width: 100%; height: 100% }
+    .g3d-fallback .gscene { height: 100%; min-height: 260px; border: 0; border-radius: 0 }
+    .seed-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px }
+    .seed-btn {
+      min-height: 36px; padding: 5px 12px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
+      font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer
+    }
+    .seed-btn:hover { border-color: var(--blue) }
+    .seed-btn.on { background: var(--blue-soft); border-color: var(--blue); color: var(--ink) }
+    @media (max-width:900px) {
+      .gardenhero { grid-template-columns: 1fr }
+    }
+    @media (max-width:760px) {
+      .g3d-wrap { height: 56vh; min-height: 270px; max-height: 420px }
+      .g3d-bar button { min-height: 40px; padding: 6px 10px; font-size: .78rem }
+      .seed-btn { min-height: 40px }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arena-radar, .arena-timer i { animation: none; transition: none }
+    }
   </style>
 </head>
 
@@ -1850,12 +2051,15 @@
   <script src="src/garden.js"></script>
   <script src="src/knowledge-base.js"></script>
   <script src="src/learning-ai.js"></script>
+  <script src="src/arena-questions.js"></script>
+  <script src="src/arena.js"></script>
   <script>
     (() => {
       "use strict";
       const ST = window.BloomiStreak;
       const GD = window.BloomiGarden;
       const BAI = window.BloomiAI;
+      const BAR = window.BloomiArena;
 
       /* ===== Cấu hình Supabase (Authentication + PostgreSQL Realtime) ===== */
       const SUPABASE_CONFIG = {
@@ -2069,6 +2273,14 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       const TH = [0, 5, 12, 22, 34, 42, 48];             // GP cần để lên giai đoạn 1..7 (giữ nguyên chu kỳ 48 GP)
       const CYCLE_GP = TH[6];
       const STAGES = ["Hạt thóc", "Nảy mầm", "Mạ non", "Đẻ nhánh", "Trổ bông", "Lúa chín", "Thu hoạch"];
+      const SEEDS = {
+        rice: { name: "Lúa nước", stages: STAGES },
+        tomato: { name: "Cà chua", stages: ["Hạt giống", "Nảy mầm", "Cây con", "Ra cành lá", "Đơm hoa vàng", "Quả xanh lớn", "Quả chín đỏ"] },
+        sunflower: { name: "Hướng dương", stages: ["Hạt giống", "Nảy mầm", "Cây non", "Vươn thân cao", "Kết nụ xanh", "Hé cánh vàng", "Nở rộ hướng nắng"] },
+        rose: { name: "Hoa hồng", stages: ["Hạt giống", "Mầm non", "Cành lá non", "Bụi hồng gai", "Chúm chím nụ", "Hé cánh nhung", "Đóa hồng rực rỡ"] }
+      };
+      const seedInfo = k => SEEDS[k] || SEEDS.rice;
+      const stageLabel = (st, seedKey) => seedInfo(seedKey).stages[Math.max(0, Math.min(STAGES.length - 1, (st || 1) - 1))];
       const CAP = 15;                                    // GP tối đa mỗi ngày
       const RANGE = { cur: [0, 10], goal: [0, 10], est: [5, 240], minutes: [10, 600], min: [5, 240] };
       const vnToday = () => ST ? ST.vnDate() : today();
@@ -2081,7 +2293,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         skip: {}, remind: { on: true, time: "19:00" }, snooze: 0,
         mode: "classic", ptask: "", timer: null, autoDay: "", allDay: "", demo: false,
         learn: { v: 0, days: {}, seen: {}, best: 0, awards: {} },
-        garden: { gp: 0, cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0, season: "", coll: {} }
+        garden: { gp: 0, seed: "rice", cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0, season: "", coll: {} },
+        arena: { xp: 0, badges: {}, decos: {}, rewarded: {} }
       });
       function load() {
         let raw = null;
@@ -2106,7 +2319,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         s.garden.awarded = obj(s.garden.awarded, {});
         s.garden.coll = obj(s.garden.coll, {});
         s.garden.day = obj(s.garden.day, d.garden.day);
+        if (!SEEDS[s.garden.seed]) s.garden.seed = "rice";
         if (!Array.isArray(s.garden.harvests)) s.garden.harvests = [];
+        s.arena = obj(raw.arena, d.arena);
+        s.arena.xp = Math.max(0, Math.floor(+s.arena.xp || 0));
+        s.arena.badges = obj(s.arena.badges, {});
+        s.arena.decos = obj(s.arena.decos, {});
+        s.arena.rewarded = obj(s.arena.rewarded, {});
         s.skip = obj(s.skip, {});
         if (!MODES[s.mode]) s.mode = "classic";
         return s;
@@ -2274,7 +2493,10 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         save();
         if (silent || !fresh) return;
         const after = stageOf(g.gp), T = todays();
-        if (after > before) celebrate("Lúa lên giai đoạn mới", STAGES[after - 1]);
+        if (after > before) {
+          celebrate(`${seedInfo(g.seed).name} lên giai đoạn mới`, stageLabel(after, g.seed));
+          if (current === "garden" && typeof G3D !== "undefined" && G3D.isActive()) G3D.onStageChange(after, before);
+        }
         else if (T.length > 1 && T.every(x => x.done) && S.allDay !== today()) { S.allDay = today(); save(); celebrate("Xong hết việc hôm nay", "Nghỉ ngơi một chút nhé"); }
       }
       /* ---- Lúa: lá, bông, ruộng ---- */
@@ -2291,9 +2513,55 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         return o;
       }
       const TIL = [[50, 30, 66], [53, 40, 52], [56, 48, 42], [59, 56, 34], [62, 68, 34], [65, 78, 42], [68, 88, 54], [71, 96, 68]];
-      function plantSVG(st, label) {
+      function plantSVG(st, label, seedKey) {
+        const sk = SEEDS[seedKey] ? seedKey : "rice";
+        const sLbl = label || `${seedInfo(sk).name}: ${stageLabel(st, sk)}`;
         let o = `<ellipse class="f-shadow" cx="60" cy="133" rx="44" ry="5"/>`;
         if (st === 7) o += `<circle cx="60" cy="64" r="46" fill="var(--gold)" opacity=".16"/>`;
+        if (sk === "tomato") {
+          o += `<path class="f-soil" d="M16 110Q60 101 104 110V128Q60 136 16 128Z"/>`;
+          if (st === 1) o += `<ellipse cx="60" cy="103" rx="6" ry="4" fill="#d9c39b" stroke="#8a6c40"/>`;
+          if (st >= 2) o += `<path class="f-stem" d="M60 108V${Math.max(44, 108 - st * 10)}" stroke-width="${st >= 4 ? 4 : 3}" stroke-linecap="round" fill="none"/>`;
+          if (st >= 2) o += `<ellipse class="f-l1" cx="51" cy="${st >= 4 ? 86 : 89}" rx="9" ry="4.5" transform="rotate(-24 51 86)"/><ellipse class="f-l2" cx="69" cy="${st >= 4 ? 86 : 89}" rx="9" ry="4.5" transform="rotate(24 69 86)"/>`;
+          if (st >= 3) o += `<ellipse class="f-l1" cx="46" cy="70" rx="12" ry="6" transform="rotate(-18 46 70)"/><ellipse class="f-l2" cx="74" cy="70" rx="12" ry="6" transform="rotate(18 74 70)"/>`;
+          if (st >= 4) o += `<path stroke="#8a5a2c" stroke-width="3" stroke-linecap="round" d="M72 108V42"/><ellipse class="f-l1" cx="60" cy="52" rx="13" ry="6" transform="rotate(-8 60 52)"/><ellipse class="f-l2" cx="45" cy="56" rx="11" ry="5.5" transform="rotate(-25 45 56)"/>`;
+          if (st === 5) o += [[49, 64], [69, 58], [58, 45]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#ffd23f"/>`).join("");
+          if (st >= 6) o += [[48, 72], [70, 62], [58, 52], ...(st === 7 ? [[64, 78]] : [])].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7.5" fill="${st === 7 ? "#d93829" : "#67b854"}" stroke="${st === 7 ? "#9e1f14" : "#3f7e38"}" stroke-width="1"/>`).join("");
+          return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(sLbl)}">${o}</svg>`;
+        }
+        if (sk === "sunflower") {
+          o += `<path class="f-soil" d="M16 110Q60 101 104 110V128Q60 136 16 128Z"/>`;
+          if (st === 1) o += `<ellipse cx="60" cy="102" rx="5.5" ry="8.5" fill="#4a4036" transform="rotate(-22 60 102)"/><path d="M56 97l6 10" stroke="#e8dfd0" stroke-width="1.2"/>`;
+          if (st >= 2) o += `<path class="f-stem" d="M60 109V${st >= 5 ? 46 : Math.max(54, 108 - st * 11)}" stroke-width="${st >= 4 ? 5 : 3.4}" stroke-linecap="round" fill="none"/>`;
+          if (st >= 2) o += `<ellipse class="f-l1" cx="50" cy="88" rx="9" ry="5" transform="rotate(-20 50 88)"/><ellipse class="f-l2" cx="70" cy="88" rx="9" ry="5" transform="rotate(20 70 88)"/>`;
+          if (st >= 3) o += `<ellipse class="f-l1" cx="43" cy="70" rx="14" ry="7" transform="rotate(-18 43 70)"/><ellipse class="f-l2" cx="77" cy="68" rx="14" ry="7" transform="rotate(18 77 68)"/>`;
+          if (st === 5) o += `<circle cx="60" cy="43" r="11" fill="#4f9e4f"/>`;
+          if (st >= 6) {
+            const np = st === 7 ? 14 : 8, pr = st === 7 ? 24 : 18;
+            for (let i = 0; i < np; i++) {
+              const a = (i / np) * Math.PI * 2;
+              o += `<ellipse cx="${(60 + Math.cos(a) * pr * 0.72).toFixed(1)}" cy="${(42 + Math.sin(a) * pr * 0.72).toFixed(1)}" rx="5.5" ry="11" fill="${st === 7 ? "#ffca28" : "#f4d03f"}" transform="rotate(${Math.round(a * 180 / Math.PI + 90)} ${(60 + Math.cos(a) * pr * 0.72).toFixed(1)} ${(42 + Math.sin(a) * pr * 0.72).toFixed(1)})"/>`;
+            }
+            o += `<circle cx="60" cy="42" r="${st === 7 ? 12 : 10}" fill="#6e4220" stroke="#4a2b13" stroke-width="1.2"/>`;
+          }
+          return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(sLbl)}">${o}</svg>`;
+        }
+        if (sk === "rose") {
+          o += `<path class="f-soil" d="M16 110Q60 101 104 110V128Q60 136 16 128Z"/>`;
+          if (st === 1) o += `<ellipse cx="60" cy="102" rx="6" ry="5" fill="#9c4138"/>`;
+          if (st >= 2) o += `<path class="f-stem" d="M60 109V${Math.max(48, 108 - st * 9)}" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;
+          if (st >= 4) o += `<path class="f-stem" d="M60 92Q44 76 42 58M60 88Q76 72 78 56" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+          if (st >= 2) o += `<ellipse class="f-l1" cx="50" cy="88" rx="8" ry="4.5" transform="rotate(-22 50 88)"/><ellipse class="f-l2" cx="70" cy="86" rx="8" ry="4.5" transform="rotate(22 70 86)"/>`;
+          if (st >= 3) o += `<ellipse class="f-l2" cx="46" cy="70" rx="10" ry="5.5" transform="rotate(-14 46 70)"/><ellipse class="f-l1" cx="74" cy="70" rx="10" ry="5.5" transform="rotate(14 74 70)"/>`;
+          if (st === 5) o += `<path d="M54 54Q60 36 66 54Z" fill="#c92e54"/>`;
+          if (st >= 6) {
+            const blooms = st === 7 ? [[60, 44, 13], [41, 56, 9], [79, 55, 9]] : [[60, 46, 11]];
+            blooms.forEach(([x, y, r]) => {
+              o += `<circle cx="${x}" cy="${y}" r="${r}" fill="#c92e54"/><circle cx="${x - r * .22}" cy="${y - r * .12}" r="${r * .62}" fill="#e64d72"/><circle cx="${x + r * .12}" cy="${y + r * .05}" r="${r * .38}" fill="#ff7d9b"/>`;
+            });
+          }
+          return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(sLbl)}">${o}</svg>`;
+        }
         if (st === 2) o += blade(55, 50, 84, "f-l1") + blade(63, 72, 82, "f-l2");
         if (st === 3) o += [[54, 50, 72], [58, 56, 62], [62, 66, 64], [66, 72, 74]].map(([a, b, c], i) => blade(a, b, c, i % 2 ? "f-l2" : "f-l1")).join("");
         if (st >= 4) o += TIL.map(([a, b, c], i) => blade(a, b, st === 4 ? c : c - 4, st >= 6 ? "f-l3" : i % 2 ? "f-l2" : "f-l1")).join("");
@@ -2305,7 +2573,12 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         if (st === 2) o += `<ellipse class="f-gy" cx="60" cy="106" rx="8" ry="4" opacity=".95"/>`;
         return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(label || "Cây lúa: " + STAGES[st - 1])}">${o}</svg>`;
       }
-      const fruitSVG = () => `<svg class="plant" viewBox="0 0 40 40" role="img" aria-label="Một bông lúa đã thu hoạch">${panicle([9, 37], [8, 6], [33, 17], 8, "f-gy", 2.6)}</svg>`;
+      const fruitSVG = seedKey => {
+        if (seedKey === "tomato") return `<svg class="plant" viewBox="0 0 40 40" role="img" aria-label="Cà chua đã thu hoạch"><circle cx="20" cy="22" r="11" fill="#d93829" stroke="#9e1f14" stroke-width="1.5"/><path d="M20 10l-3 5 3-2 3 2z" fill="#3f8f45"/></svg>`;
+        if (seedKey === "sunflower") return `<svg class="plant" viewBox="0 0 40 40" role="img" aria-label="Hướng dương đã thu hoạch"><circle cx="20" cy="20" r="13" fill="#ffca28" stroke="#c99500" stroke-width="1.5" stroke-dasharray="4 2"/><circle cx="20" cy="20" r="7" fill="#6e4220"/></svg>`;
+        if (seedKey === "rose") return `<svg class="plant" viewBox="0 0 40 40" role="img" aria-label="Hoa hồng đã thu hoạch"><circle cx="20" cy="20" r="11" fill="#c92e54"/><circle cx="18" cy="18" r="6.5" fill="#e64d72"/><circle cx="21" cy="21" r="3.5" fill="#ff7d9b"/></svg>`;
+        return `<svg class="plant" viewBox="0 0 40 40" role="img" aria-label="Một bông lúa đã thu hoạch">${panicle([9, 37], [8, 6], [33, 17], 8, "f-gy", 2.6)}</svg>`;
+      };
 
       /* ================= Biểu tượng điều hướng ================= */
       const IC = {
@@ -2316,6 +2589,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
         gauge: '<path d="M4 18a8 8 0 1116 0M12 18l4-6"/>',
         sprout: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+        trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4a2 2 0 002 4h1M17 6h3a2 2 0 01-2 4h-1"/>',
         shield: '<path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/>'
       };
       const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -2323,7 +2597,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         ["dashboard", "Tổng quan", "Tổng quan", "home"], ["profile", "Hồ sơ học tập", "Hồ sơ", "book"],
         ["tasks", "Việc ưu tiên hôm nay", "Hôm nay", "list"], ["pomodoro", "Pomodoro", "Pomodoro", "timer"],
         ["analytics", "Phân tích học tập", "Phân tích", "chart"], ["procrastination", "Mức độ trì hoãn", "Trì hoãn", "gauge"],
-        ["garden", "Vườn của tôi", "Vườn", "sprout"]
+        ["garden", "Vườn của tôi", "Vườn", "sprout"], ["arena", "Đấu trường tri thức", "Arena", "trophy"]
       ];
 
       /* ================= Biểu mẫu ================= */
@@ -2762,29 +3036,745 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         return `<div class="page"><header class="hero"><h1>Mức độ trì hoãn</h1><p class="lead mut">Tính từ việc bạn dời, bài quá hạn và việc ngày trước chưa xong. Đây là con số để tự điều chỉnh, không phải điểm đánh giá.</p></header>${body}</div>`;
       }
 
-      /* ================= Vườn của tôi ================= */
-      function gardenHTML() {
+      /* ================= Vườn của tôi (3D + Dự phòng 2D) ================= */
+      const THREE_CDNS = [
+        "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"
+      ];
+      const G3D_SLOTS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+      const G3D_DEFAULT = { theta: 0.68, phi: 0.92, radius: 6.3 };
+      const G3D_SPACING = 1.08;
+      let threeTask = null;
+
+      function loadThree() {
+        if (window.THREE && window.THREE.WebGLRenderer) return Promise.resolve(window.THREE);
+        if (threeTask) return threeTask;
+        const tryLoad = idx => new Promise((resolve, reject) => {
+          if (idx >= THREE_CDNS.length) return reject(new Error("THREE_LOAD_FAIL"));
+          const sc = document.createElement("script");
+          sc.src = THREE_CDNS[idx];
+          sc.async = true;
+          sc.crossOrigin = "anonymous";
+          sc.onload = () => (window.THREE && window.THREE.WebGLRenderer) ? resolve(window.THREE) : tryLoad(idx + 1).then(resolve, reject);
+          sc.onerror = () => { sc.remove(); tryLoad(idx + 1).then(resolve, reject); };
+          document.head.appendChild(sc);
+        });
+        threeTask = tryLoad(0).catch(err => { threeTask = null; throw err; });
+        return threeTask;
+      }
+      function testWebGL() {
+        try {
+          const c = document.createElement("canvas");
+          const gl = c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl");
+          if (!gl) return false;
+          const ext = gl.getExtension("WEBGL_lose_context");
+          if (ext) ext.loseContext();
+          return true;
+        } catch (e) { return false; }
+      }
+      function roundedShape(THREE, w, h, r) {
+        const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+        s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+      function buildPlantMesh(THREE, seedKey, stage, hitInfo) {
+        const sk = SEEDS[seedKey] ? seedKey : "rice";
+        const st = Math.max(1, Math.min(7, stage || 1));
+        const root = new THREE.Group();
+        const swayParts = [];
+        const add = (geo, mat, px, py, pz, rx, ry, rz, parent) => {
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(px || 0, py || 0, pz || 0);
+          if (rx || ry || rz) m.rotation.set(rx || 0, ry || 0, rz || 0);
+          m.castShadow = true; m.receiveShadow = true;
+          (parent || root).add(m);
+          return m;
+        };
+        const std = (color, rough, metal) => new THREE.MeshStandardMaterial({ color, roughness: rough == null ? 0.72 : rough, metalness: metal || 0 });
+        const leafMat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, side: THREE.DoubleSide });
+        const addReadyRing = () => {
+          if (st < 7) return;
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.36, 0.025, 8, 28),
+            new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.78 })
+          );
+          ring.rotation.x = Math.PI / 2; ring.position.y = 0.03;
+          root.add(ring);
+        };
+        const sway = new THREE.Group();
+        root.add(sway);
+        swayParts.push(sway);
+
+        if (sk === "rice") {
+          const water = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 20), std(0x6ba7c4, 0.25, 0.05));
+          water.position.y = 0.01; water.receiveShadow = true; root.add(water);
+          const goldM = std(0xe8b93a, 0.55), greenM = std(0x52a655, 0.68), darkM = std(0x2f7d43, 0.72), grainGM = std(0x7ac46a, 0.6);
+          if (st <= 2) {
+            add(new THREE.SphereGeometry(0.065, 10, 8), goldM, 0, 0.055, 0, 0, 0.4, 0.2, sway).scale.set(1.5, 0.75, 0.9);
+          }
+          if (st >= 2) {
+            const blades = st === 2 ? 2 : st === 3 ? 5 : 9;
+            const hBase = st === 2 ? 0.32 : st === 3 ? 0.48 : 0.68 + (st >= 5 ? 0.14 : 0);
+            const mat = st >= 6 ? std(0xc9b449, 0.62) : greenM;
+            for (let i = 0; i < blades; i++) {
+              const ang = (i / blades) * Math.PI * 2 + (i % 2) * 0.25;
+              const lean = 0.18 + (i % 3) * 0.14;
+              const b = add(new THREE.ConeGeometry(0.032, hBase * (0.85 + (i % 3) * 0.1), 5), i % 2 ? mat : (st >= 6 ? goldM : darkM),
+                Math.cos(ang) * 0.06, hBase * 0.44, Math.sin(ang) * 0.06, 0, -ang, lean, sway);
+              b.scale.set(0.55, 1, 1);
+            }
+          }
+          if (st >= 5) {
+            const panCount = st === 5 ? 2 : st === 6 ? 4 : 5;
+            const gMat = st === 5 ? grainGM : goldM;
+            for (let i = 0; i < panCount; i++) {
+              const ang = (i / panCount) * Math.PI * 2 + 0.3;
+              const stalk = new THREE.Group();
+              stalk.position.set(Math.cos(ang) * 0.08, 0.04, Math.sin(ang) * 0.08);
+              stalk.rotation.y = ang;
+              stalk.rotation.z = st === 5 ? 0.18 : (st === 6 ? 0.46 : 0.56);
+              add(new THREE.CylinderGeometry(0.012, 0.02, 0.72, 6), st >= 6 ? std(0xb99d3b, 0.65) : greenM, 0, 0.36, 0, 0, 0, 0, stalk);
+              const grains = st === 5 ? 4 : st === 6 ? 6 : 7;
+              for (let j = 0; j < grains; j++) {
+                add(new THREE.SphereGeometry(0.036, 7, 6), gMat, (j % 2 ? 1 : -1) * 0.042, 0.52 + j * 0.045, 0, 0, 0, j % 2 ? -0.4 : 0.4, stalk).scale.set(0.75, 1.45, 0.75);
+              }
+              sway.add(stalk);
+            }
+          }
+          addReadyRing();
+        } else if (sk === "tomato") {
+          const stemM = std(0x3a7d3e, 0.74), lM = leafMat(0x4ba34c), redM = std(0xd93829, 0.38, 0.04), grnM = std(0x69b854, 0.48), flwM = std(0xffd23f, 0.55);
+          if (st === 1) {
+            add(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 10), std(0xd9c39b, 0.8), 0, 0.025, 0, 0.1, 0, 0.2, sway);
+          } else {
+            const h = [0, 0, 0.26, 0.42, 0.64, 0.72, 0.78, 0.82][st];
+            add(new THREE.CylinderGeometry(0.024, 0.042, h, 8), stemM, 0, h / 2, 0, 0, 0, 0, sway);
+            if (st >= 4) add(new THREE.CylinderGeometry(0.022, 0.026, 0.92, 6), std(0x8a5a2c, 0.85), 0.14, 0.46, -0.06, 0, 0, 0.04, sway);
+            const lc = st === 2 ? 2 : st === 3 ? 5 : 10;
+            for (let i = 0; i < lc; i++) {
+              const ang = i * 2.2, y = 0.18 + (i / Math.max(1, lc)) * (h - 0.18), r = st <= 3 ? 0.1 : 0.18 + (i % 2) * 0.05;
+              const leaf = add(new THREE.SphereGeometry(st <= 2 ? 0.075 : 0.105, 8, 6), lM, Math.cos(ang) * r, y, Math.sin(ang) * r, 0, -ang, 0.35, sway);
+              leaf.scale.set(1.25, 0.35, 0.85);
+            }
+            if (st === 5) {
+              [[0.18, 0.56, 0.12], [-0.16, 0.48, 0.14], [0.06, 0.68, -0.16], [-0.1, 0.62, -0.1]].forEach(([x, y, z]) => {
+                add(new THREE.ConeGeometry(0.045, 0.03, 5), flwM, x, y, z, Math.PI / 2, 0, 0, sway);
+              });
+            }
+            if (st >= 6) {
+              const pts = [new THREE.Vector2(0.001, -0.06), new THREE.Vector2(0.065, -0.05), new THREE.Vector2(0.088, 0), new THREE.Vector2(0.065, 0.055), new THREE.Vector2(0.001, 0.045)];
+              const fGeo = new THREE.LatheGeometry(pts, 12);
+              const fMat = st === 7 ? redM : grnM;
+              const coords = [[0.18, 0.5, 0.13], [-0.18, 0.46, 0.12], [0.06, 0.64, -0.16], [-0.12, 0.62, -0.12], ...(st === 7 ? [[0.14, 0.34, -0.14]] : [])];
+              coords.forEach(([x, y, z]) => {
+                const fr = add(fGeo, fMat, x, y, z, 0, 0, 0, sway);
+                fr.scale.setScalar(st === 7 ? 1.08 : 0.86);
+              });
+            }
+          }
+          addReadyRing();
+        } else if (sk === "sunflower") {
+          const stemM = std(0x4a8f45, 0.72), lM = leafMat(0x55ab4e), petM = std(0xffc928, 0.52), seedM = std(0x5e3819, 0.88);
+          if (st === 1) {
+            add(new THREE.ConeGeometry(0.055, 0.14, 6), std(0x3f372e, 0.75), 0, 0.04, 0, Math.PI / 2.2, 0.4, 0.2, sway).scale.set(0.7, 1, 0.5);
+          } else {
+            const h = [0, 0, 0.26, 0.48, 0.78, 0.92, 0.98, 1.04][st];
+            add(new THREE.CylinderGeometry(st >= 4 ? 0.036 : 0.026, st >= 4 ? 0.052 : 0.034, h, 8), stemM, 0, h / 2, 0, 0, 0, 0, sway);
+            const lc = st === 2 ? 2 : st === 3 ? 4 : 6;
+            for (let i = 0; i < lc; i++) {
+              const ang = i * Math.PI * 0.68 + 0.3, y = 0.18 + (i / lc) * (h * 0.62);
+              const lf = add(new THREE.SphereGeometry(st <= 2 ? 0.075 : 0.135, 8, 6), lM, Math.cos(ang) * 0.16, y, Math.sin(ang) * 0.16, 0, -ang, -0.35, sway);
+              lf.scale.set(1.3, 0.22, 0.92);
+            }
+            if (st === 5) {
+              add(new THREE.ConeGeometry(0.14, 0.14, 8), std(0x3e7d3d, 0.7), 0, h + 0.03, 0, Math.PI, 0, 0, sway);
+            }
+            if (st >= 6) {
+              const head = new THREE.Group();
+              head.position.set(0, h, 0.05); head.rotation.x = 0.35;
+              const disc = add(new THREE.CylinderGeometry(st === 7 ? 0.17 : 0.13, st === 7 ? 0.15 : 0.12, 0.07, 16), seedM, 0, 0, 0, Math.PI / 2, 0, 0, head);
+              disc.scale.set(1, 1, 1);
+              const np = st === 7 ? 18 : 10;
+              const pGeo = new THREE.SphereGeometry(0.055, 7, 5);
+              for (let i = 0; i < np; i++) {
+                const a = (i / np) * Math.PI * 2;
+                const dist = st === 7 ? 0.24 : 0.18;
+                const pt = add(pGeo, petM, Math.cos(a) * dist, Math.sin(a) * dist, st === 6 ? 0.04 : -0.01, st === 6 ? -0.4 : 0, 0, a, head);
+                pt.scale.set(1.65, 0.62, 0.25);
+              }
+              sway.add(head);
+            }
+          }
+          addReadyRing();
+        } else {
+          // Hoa hồng
+          const stemM = std(0x316e3a, 0.72), lM = leafMat(0x3f8f45), budM = std(0xb9224a, 0.45), petM = std(0xd9355d, 0.42), innerM = std(0xf26487, 0.4);
+          if (st === 1) {
+            add(new THREE.SphereGeometry(0.06, 9, 8), std(0x9c4138, 0.68), 0, 0.05, 0, 0, 0, 0, sway).scale.set(1.15, 0.9, 1);
+          } else {
+            const branches = st <= 3 ? 1 : 3;
+            const h = [0, 0, 0.26, 0.44, 0.6, 0.72, 0.78, 0.82][st];
+            for (let b = 0; b < branches; b++) {
+              const ba = b * (Math.PI * 2 / 3) + 0.4;
+              const lean = b === 0 ? 0.04 : 0.28;
+              const bh = b === 0 ? h : h * 0.82;
+              add(new THREE.CylinderGeometry(0.018, 0.028, bh, 7), stemM, b === 0 ? 0 : Math.cos(ba) * 0.1, bh / 2, b === 0 ? 0 : Math.sin(ba) * 0.1, Math.sin(ba) * lean, 0, -Math.cos(ba) * lean, sway);
+            }
+            const lc = st === 2 ? 2 : st === 3 ? 5 : 10;
+            for (let i = 0; i < lc; i++) {
+              const ang = i * 2.1, y = 0.18 + (i / lc) * (h * 0.7), r = st <= 3 ? 0.1 : 0.2;
+              const lf = add(new THREE.SphereGeometry(0.08, 7, 5), lM, Math.cos(ang) * r, y, Math.sin(ang) * r, 0, -ang, 0.3, sway);
+              lf.scale.set(1.3, 0.28, 0.8);
+            }
+            const makeBloom = (bx, by, bz, scale, open) => {
+              const bl = new THREE.Group(); bl.position.set(bx, by, bz);
+              add(new THREE.ConeGeometry(0.06, 0.07, 6), stemM, 0, -0.04, 0, Math.PI, 0, 0, bl);
+              if (!open) {
+                add(new THREE.SphereGeometry(0.07, 10, 8), budM, 0, 0.03, 0, 0, 0, 0, bl).scale.set(0.85, 1.25, 0.85);
+              } else {
+                const cupPts = [new THREE.Vector2(0.01, -0.02), new THREE.Vector2(0.08, 0), new THREE.Vector2(0.115, 0.06), new THREE.Vector2(0.095, 0.1)];
+                add(new THREE.LatheGeometry(cupPts, 10), petM, 0, 0, 0, 0, 0, 0, bl).material.side = THREE.DoubleSide;
+                add(new THREE.SphereGeometry(0.065, 9, 7), innerM, 0, 0.055, 0, 0, 0, 0, bl);
+              }
+              bl.scale.setScalar(scale);
+              sway.add(bl);
+            };
+            if (st === 5) makeBloom(0, h + 0.02, 0, 1.0, false);
+            if (st === 6) makeBloom(0, h + 0.02, 0, 1.05, true);
+            if (st === 7) {
+              makeBloom(0, h + 0.03, 0, 1.22, true);
+              makeBloom(0.24, h * 0.82, 0.14, 0.9, true);
+              makeBloom(-0.22, h * 0.8, -0.14, 0.88, true);
+            }
+          }
+          addReadyRing();
+        }
+
+        // Hộp bấm chọn vô hình giúp thao tác chạm trên điện thoại chính xác
+        const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 10), new THREE.MeshBasicMaterial({ visible: false }));
+        hit.position.y = 0.57;
+        root.add(hit);
+        root.userData = { swayParts, hitInfo: hitInfo || null };
+        root.traverse(o => { if (o.isMesh) o.userData.hitInfo = hitInfo || null; });
+        return root;
+      }
+
+      const G3D = (() => {
+        let host = null, canvas = null, renderer = null, scene = null, camera = null;
+        let THREE = null, sun = null, hemi = null, rim = null;
+        let rafId = 0, resizeObs = null, themeObs = null, onVis = null;
+        let active = false, reduced = false, disposed = false;
+        let cam = { theta: G3D_DEFAULT.theta, phi: G3D_DEFAULT.phi, radius: G3D_DEFAULT.radius };
+        let camGoal = null;
+        let centerMesh = null, outerMeshes = [], plantGroup = null, particleGroup = null;
+        let particles = [];
+        let growAnim = null, harvestAnim = null;
+        let breezeUntil = 0, lastFrame = 0;
+        let drag = null, pinchDist = 0, tipTimer = 0;
+        let lastBuildKey = "";
+        let lastStageDrawn = 0;
+        let boundFns = [];
+
+        const isReduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function updateCam() {
+          if (!camera) return;
+          const x = cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta);
+          const y = cam.radius * Math.cos(cam.phi) + 0.35;
+          const z = cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta);
+          camera.position.set(x, y, z);
+          camera.lookAt(0, 0.35, 0);
+        }
+        function renderOnce() {
+          if (!renderer || !scene || !camera || document.hidden) return;
+          renderer.render(scene, camera);
+        }
+        function wake(ms) {
+          if (!active || disposed) return;
+          const dur = reduced ? 200 : (ms || 4000);
+          breezeUntil = Math.max(breezeUntil, performance.now() + dur);
+          if (!rafId && !document.hidden) {
+            lastFrame = performance.now();
+            rafId = requestAnimationFrame(tick);
+          }
+        }
+        function tick(now) {
+          rafId = 0;
+          if (!active || disposed || document.hidden) return;
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+          lastFrame = now;
+          let busy = false;
+
+          if (camGoal) {
+            const k = reduced ? 1 : Math.min(1, dt * 8);
+            cam.theta += (camGoal.theta - cam.theta) * k;
+            cam.phi += (camGoal.phi - cam.phi) * k;
+            cam.radius += (camGoal.radius - cam.radius) * k;
+            if (Math.abs(camGoal.theta - cam.theta) + Math.abs(camGoal.phi - cam.phi) + Math.abs(camGoal.radius - cam.radius) < 0.004) {
+              cam = Object.assign({}, camGoal); camGoal = null;
+            } else busy = true;
+            updateCam();
+          }
+
+          if (growAnim && centerMesh) {
+            const p = Math.min(1, (now - growAnim.start) / growAnim.dur);
+            const s = reduced ? 1 : (p < 0.65 ? 0.35 + (p / 0.65) * 0.72 : 1.07 - ((p - 0.65) / 0.35) * 0.07);
+            centerMesh.scale.setScalar(s);
+            if (p >= 1) { centerMesh.scale.setScalar(1); growAnim = null; }
+            else busy = true;
+          }
+
+          if (harvestAnim) {
+            const p = Math.min(1, (now - harvestAnim.start) / harvestAnim.dur);
+            const e = 1 - Math.pow(1 - p, 3);
+            const fm = harvestAnim.flyMesh;
+            fm.position.set(harvestAnim.toX * e, Math.sin(p * Math.PI) * 0.92 + 0.08 * (1 - p), harvestAnim.toZ * e);
+            fm.scale.setScalar(1 - 0.14 * e);
+            if (centerMesh) centerMesh.scale.setScalar(Math.max(0.05, Math.min(1, (p - 0.25) / 0.75)));
+            if (p >= 1) {
+              if (centerMesh) centerMesh.scale.setScalar(1);
+              harvestAnim = null;
+              rebuildPlants();
+            } else busy = true;
+          }
+
+          if (particles.length) {
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const pt = particles[i];
+              pt.age += dt;
+              if (pt.age >= pt.life) {
+                particleGroup.remove(pt.mesh);
+                pt.mesh.geometry.dispose(); pt.mesh.material.dispose();
+                particles.splice(i, 1);
+              } else {
+                const k = pt.age / pt.life;
+                pt.mesh.position.x += pt.vx * dt;
+                pt.mesh.position.y += pt.vy * dt;
+                pt.mesh.position.z += pt.vz * dt;
+                pt.mesh.material.opacity = 1 - k;
+                pt.mesh.scale.setScalar(1 - 0.45 * k);
+              }
+            }
+            if (particles.length) busy = true;
+          }
+
+          const remain = breezeUntil - now;
+          if (!reduced && remain > 0) {
+            const fade = Math.min(1, remain / 900);
+            const t = now * 0.0019;
+            const list = [centerMesh, ...outerMeshes].filter(Boolean);
+            list.forEach((m, i) => {
+              const parts = (m.userData && m.userData.swayParts) || [];
+              parts.forEach(p => { p.rotation.z = Math.sin(t + i * 0.9) * 0.048 * fade; p.rotation.x = Math.cos(t * 0.8 + i) * 0.02 * fade; });
+            });
+            busy = true;
+          } else if (!reduced && remain <= 0) {
+            [centerMesh, ...outerMeshes].filter(Boolean).forEach(m => {
+              ((m.userData && m.userData.swayParts) || []).forEach(p => { p.rotation.z = 0; p.rotation.x = 0; });
+            });
+          }
+
+          renderOnce();
+          if (busy) rafId = requestAnimationFrame(tick);
+        }
+
+        function spawnBurst(colorHex) {
+          if (reduced || !THREE || !particleGroup) return;
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2 + Math.random() * 0.2;
+            const spd = 0.45 + Math.random() * 0.55;
+            const mesh = new THREE.Mesh(
+              new THREE.SphereGeometry(0.036 + Math.random() * 0.022, 6, 5),
+              new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd23f : colorHex, transparent: true, opacity: 1 })
+            );
+            mesh.position.set(Math.cos(ang) * 0.14, 0.2 + Math.random() * 0.28, Math.sin(ang) * 0.14);
+            particleGroup.add(mesh);
+            particles.push({ mesh, vx: Math.cos(ang) * spd, vy: 0.9 + Math.random() * 0.7, vz: Math.sin(ang) * spd, age: 0, life: 0.65 + Math.random() * 0.25 });
+          }
+          wake(1200);
+        }
+
+        function disposeObj(obj) {
+          if (!obj) return;
+          obj.traverse(o => {
+            if (o.geometry) { o.geometry.dispose(); }
+            if (o.material) {
+              const mats = Array.isArray(o.material) ? o.material : [o.material];
+              mats.forEach(m => {
+                if (m.map) m.map.dispose();
+                m.dispose();
+              });
+            }
+          });
+        }
+        function clearPlants() {
+          if (!plantGroup) return;
+          while (plantGroup.children.length) {
+            const c = plantGroup.children[0];
+            plantGroup.remove(c);
+            disposeObj(c);
+          }
+          centerMesh = null; outerMeshes = [];
+        }
+        function rebuildPlants() {
+          if (!THREE || !plantGroup) return;
+          clearPlants();
+          const g = S.garden, st = stageOf(g.gp), sk = SEEDS[g.seed] ? g.seed : "rice";
+          centerMesh = buildPlantMesh(THREE, sk, st, {
+            title: seedInfo(sk).name,
+            detail: `Giai đoạn ${st}/${STAGES.length}: ${stageLabel(st, sk)} (${g.gp} GP)`
+          });
+          centerMesh.position.set(0, 0.08, 0);
+          plantGroup.add(centerMesh);
+          const recent = (g.harvests || []).slice(-8);
+          recent.forEach((h, i) => {
+            const [sx, sz] = G3D_SLOTS[i];
+            const hsk = SEEDS[h.seed] ? h.seed : "rice";
+            const mesh = buildPlantMesh(THREE, hsk, 7, {
+              title: seedInfo(hsk).name,
+              detail: `Vụ ${h.cycle || i + 1} · Thu hoạch ${h.date ? fmtDate(h.date) : ""}`
+            });
+            mesh.position.set(sx * G3D_SPACING, 0.08, sz * G3D_SPACING);
+            mesh.scale.setScalar(0.86);
+            plantGroup.add(mesh);
+            outerMeshes.push(mesh);
+          });
+          lastBuildKey = `${sk}:${st}:${recent.map(x => x.id).join(",")}`;
+          lastStageDrawn = st;
+          if (canvas) canvas.setAttribute("aria-label", `Khu vườn 3D gồm ${recent.length + 1} cây. Ở giữa là ${seedInfo(sk).name}, giai đoạn ${st}/${STAGES.length}: ${stageLabel(st, sk)}. Kéo để xoay, dùng phím mũi tên trái/phải để đổi góc nhìn.`);
+          renderOnce();
+        }
+        function syncTheme() {
+          if (!scene || !hemi || !sun) return;
+          const dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+            (!document.documentElement.getAttribute("data-theme") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          hemi.intensity = dark ? 0.85 : 1.05;
+          sun.intensity = dark ? 1.15 : 1.45;
+          if (rim) rim.intensity = dark ? 0.45 : 0.35;
+          renderOnce();
+        }
+        function showTip(info) {
+          const tip = $("#g3d-tip"); if (!tip) return;
+          if (!info) { tip.hidden = true; return; }
+          tip.innerHTML = `<b>${esc(info.title)}</b>${esc(info.detail)}`;
+          tip.hidden = false;
+          clearTimeout(tipTimer);
+          tipTimer = setTimeout(() => { if ($("#g3d-tip")) $("#g3d-tip").hidden = true; }, 4200);
+        }
+        function pickAt(clientX, clientY) {
+          if (!THREE || !canvas || !camera || !plantGroup) return;
+          const rect = canvas.getBoundingClientRect();
+          const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+          const rc = new THREE.Raycaster();
+          rc.setFromCamera(ndc, camera);
+          const hits = rc.intersectObjects(plantGroup.children, true);
+          const found = hits.find(h => h.object && h.object.userData && h.object.userData.hitInfo);
+          showTip(found ? found.object.userData.hitInfo : null);
+        }
+        function resize() {
+          if (!host || !renderer || !camera) return;
+          const w = Math.max(240, host.clientWidth), h = Math.max(220, host.clientHeight);
+          renderer.setSize(w, h, false);
+          camera.fov = w / h < 1 ? 48 : 40;
+          camera.aspect = w / h; camera.updateProjectionMatrix();
+          renderOnce();
+        }
+        function addEv(target, ev, fn, opts) {
+          target.addEventListener(ev, fn, opts);
+          boundFns.push(() => target.removeEventListener(ev, fn, opts));
+        }
+        function fallback2D(msg) {
+          unmount();
+          const wrap = $("#g3d-wrap"); if (!wrap) return;
+          const g = S.garden, st = stageOf(g.gp), td = vnToday();
+          const season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
+          const kst = ST ? ST.stats(S, td) : { current: 0, longest: 0, total: 0 };
+          const decos = [
+            ...(ST ? ST.MILESTONES.filter(m => S.learn && S.learn.awards && S.learn.awards[m.d]).map(m => m.deco) : []),
+            ...Object.keys((S.arena && S.arena.decos) || {}).filter(k => S.arena.decos[k])
+          ];
+          const svg = plantSVG(st, undefined, g.seed);
+          const html = GD ? GD.sceneHTML({ season, weather, plant: svg, stageName: stageLabel(st, g.seed), decos, ready: st === STAGES.length, grow: false }) : svg;
+          wrap.innerHTML = `<div class="g3d-fallback">${html}</div>`;
+          const note = $("#g3d-note"); if (note) note.textContent = msg;
+        }
+        function mount() {
+          unmount();
+          host = $("#g3d-wrap"); if (!host) return;
+          disposed = false;
+          reduced = isReduced();
+          const note = $("#g3d-note");
+          if (note && reduced) note.textContent = "Đang bật giảm chuyển động: đã tắt hiệu ứng đung đưa và hạt.";
+          if (!testWebGL()) {
+            fallback2D("Trình duyệt hoặc thiết bị chưa hỗ trợ WebGL nên vườn đang hiển thị ở bản 2D.");
+            return;
+          }
+          const myHost = host;
+          loadThree().then(T => {
+            if (disposed || current !== "garden" || host !== myHost) return;
+            THREE = T;
+            try {
+              const cv = document.createElement("canvas");
+              cv.className = "g3d-canvas"; cv.tabIndex = 0;
+              cv.setAttribute("role", "img");
+              renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "default" });
+            } catch (err) {
+              fallback2D("Không thể khởi tạo WebGL nên vườn đang hiển thị ở bản 2D.");
+              return;
+            }
+            canvas = renderer.domElement;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            myHost.querySelectorAll(".g3d-loading").forEach(el => el.remove());
+            myHost.insertBefore(canvas, myHost.firstChild);
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40);
+            updateCam();
+
+            hemi = new THREE.HemisphereLight(0xf6fbff, 0x8b7d64, 1.05);
+            scene.add(hemi);
+            sun = new THREE.DirectionalLight(0xfff4d8, 1.45);
+            sun.position.set(4.5, 7.2, 4.2);
+            sun.castShadow = true;
+            sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+            sun.shadow.camera.left = -2.8; sun.shadow.camera.right = 2.8;
+            sun.shadow.camera.top = 2.8; sun.shadow.camera.bottom = -2.8;
+            sun.shadow.bias = -0.0005;
+            scene.add(sun);
+            rim = new THREE.DirectionalLight(0xcde6ff, 0.35);
+            rim.position.set(-4, 3, -3.5);
+            scene.add(rim);
+
+            // Đảo đất vuông bo góc 3x3
+            const baseGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.7, 3.7, 0.36), { depth: 0.28, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3 });
+            baseGeo.rotateX(-Math.PI / 2);
+            const baseMesh = new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: 0x7b5b3c, roughness: 0.92 }));
+            baseMesh.position.y = -0.35; baseMesh.receiveShadow = true; baseMesh.castShadow = true;
+            scene.add(baseMesh);
+
+            const grassGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.58, 3.58, 0.32), { depth: 0.05, bevelEnabled: false });
+            grassGeo.rotateX(-Math.PI / 2);
+            const grassMesh = new THREE.Mesh(grassGeo, new THREE.MeshStandardMaterial({ color: 0x78ad5c, roughness: 0.88 }));
+            grassMesh.position.y = -0.04; grassMesh.receiveShadow = true;
+            scene.add(grassMesh);
+
+            const soilGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 0.92, 0.92, 0.14), { depth: 0.08, bevelEnabled: false });
+            soilGeo.rotateX(-Math.PI / 2);
+            const soilMat = new THREE.MeshStandardMaterial({ color: 0x61442a, roughness: 0.95 });
+            const centerRimGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 1.0, 1.0, 0.16), { depth: 0.055, bevelEnabled: false });
+            centerRimGeo.rotateX(-Math.PI / 2);
+            const centerRimMat = new THREE.MeshStandardMaterial({ color: 0xd8b783, roughness: 0.65 });
+            for (let gx = -1; gx <= 1; gx++) {
+              for (let gz = -1; gz <= 1; gz++) {
+                if (gx === 0 && gz === 0) {
+                  const rimM = new THREE.Mesh(centerRimGeo, centerRimMat);
+                  rimM.position.set(0, 0.005, 0); rimM.receiveShadow = true; scene.add(rimM);
+                }
+                const tile = new THREE.Mesh(soilGeo, soilMat);
+                tile.position.set(gx * G3D_SPACING, 0.0, gz * G3D_SPACING);
+                tile.receiveShadow = true; tile.castShadow = true;
+                scene.add(tile);
+              }
+            }
+
+            plantGroup = new THREE.Group(); scene.add(plantGroup);
+            particleGroup = new THREE.Group(); scene.add(particleGroup);
+
+            active = true;
+            rebuildPlants();
+            syncTheme();
+            resize();
+
+            const prevSt = lastGardenStage;
+            if (prevSt > 0 && lastStageDrawn > prevSt) onStageChange(lastStageDrawn, prevSt);
+            else wake(4200);
+
+            // Sự kiện điều khiển xoay/zoom/chọn cây
+            addEv(canvas, "pointerdown", e => {
+              if (!e.isPrimary) return;
+              drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false };
+              camGoal = null;
+              try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
+            });
+            addEv(canvas, "pointermove", e => {
+              if (!drag || !e.isPrimary) return;
+              const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+              if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true;
+              drag.x = e.clientX; drag.y = e.clientY;
+              cam.theta -= dx * 0.009;
+              cam.phi = Math.max(0.32, Math.min(1.38, cam.phi - dy * 0.008));
+              updateCam(); wake(3200);
+            });
+            const endDrag = e => {
+              if (!drag) return;
+              const wasTap = !drag.moved;
+              drag = null;
+              if (wasTap && e) pickAt(e.clientX, e.clientY);
+            };
+            addEv(canvas, "pointerup", endDrag);
+            addEv(canvas, "pointercancel", () => { drag = null; });
+            addEv(canvas, "wheel", e => {
+              e.preventDefault();
+              camGoal = null;
+              cam.radius = Math.max(4.2, Math.min(10.2, cam.radius + e.deltaY * 0.004));
+              updateCam(); wake(2600);
+            }, { passive: false });
+            addEv(canvas, "touchstart", e => {
+              if (e.touches.length === 2) {
+                pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+              }
+            }, { passive: true });
+            addEv(canvas, "touchmove", e => {
+              if (e.touches.length === 2 && pinchDist > 0) {
+                e.preventDefault();
+                const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                cam.radius = Math.max(4.2, Math.min(10.2, cam.radius - (d - pinchDist) * 0.015));
+                pinchDist = d; updateCam(); wake(2600);
+              }
+            }, { passive: false });
+            addEv(canvas, "touchend", () => { pinchDist = 0; }, { passive: true });
+            addEv(canvas, "keydown", e => {
+              if (e.key === "ArrowLeft") { e.preventDefault(); rotateBy(-Math.PI / 8); }
+              else if (e.key === "ArrowRight") { e.preventDefault(); rotateBy(Math.PI / 8); }
+              else if (e.key === "Home") { e.preventDefault(); resetView(); }
+            });
+
+            onVis = () => { if (!document.hidden && active) wake(2500); else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } };
+            document.addEventListener("visibilitychange", onVis);
+            if (window.ResizeObserver) { resizeObs = new ResizeObserver(resize); resizeObs.observe(myHost); }
+            if (window.MutationObserver) { themeObs = new MutationObserver(syncTheme); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); }
+          }).catch(() => {
+            if (!disposed && current === "garden" && host === myHost) {
+              fallback2D("Không tải được thư viện 3D (kiểm tra kết nối mạng). Vườn đang hiển thị ở bản 2D.");
+            }
+          });
+        }
+        function unmount() {
+          disposed = true; active = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          clearTimeout(tipTimer);
+          boundFns.forEach(fn => { try { fn(); } catch (e) { } });
+          boundFns = [];
+          if (onVis) { document.removeEventListener("visibilitychange", onVis); onVis = null; }
+          if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
+          if (themeObs) { themeObs.disconnect(); themeObs = null; }
+          if (scene) { disposeObj(scene); scene = null; }
+          if (renderer) {
+            try { if (renderer.renderLists) renderer.renderLists.dispose(); } catch (e) { }
+            try { renderer.forceContextLoss(); } catch (e) { }
+            try { renderer.dispose(); } catch (e) { }
+            if (canvas) { canvas.width = 0; canvas.height = 0; canvas.remove(); }
+            renderer = null;
+          }
+          canvas = null; camera = null; sun = null; hemi = null; rim = null;
+          plantGroup = null; particleGroup = null; centerMesh = null; outerMeshes = [];
+          particles = []; growAnim = null; harvestAnim = null; camGoal = null; drag = null;
+          host = null; lastBuildKey = "";
+        }
+        function rotateBy(dTheta) {
+          if (!active) return;
+          camGoal = { theta: (camGoal ? camGoal.theta : cam.theta) + dTheta, phi: cam.phi, radius: cam.radius };
+          wake(2400);
+        }
+        function resetView() {
+          if (!active) return;
+          camGoal = Object.assign({}, G3D_DEFAULT);
+          wake(2400);
+        }
+        function onStageChange() {
+          if (!active) return;
+          rebuildPlants();
+          growAnim = { start: performance.now(), dur: 750 };
+          spawnBurst(0x59b878);
+          wake(2200);
+        }
+        function playHarvest(entry) {
+          if (!active || !THREE || !plantGroup) return;
+          const slotIdx = Math.min(7, Math.max(0, (S.garden.harvests.length - 1) % 8));
+          const [sx, sz] = G3D_SLOTS[slotIdx];
+          if (reduced || !centerMesh) { rebuildPlants(); wake(600); return; }
+          const flyMesh = centerMesh;
+          const newSeed = SEEDS[S.garden.seed] ? S.garden.seed : "rice";
+          centerMesh = buildPlantMesh(THREE, newSeed, stageOf(S.garden.gp), {
+            title: seedInfo(newSeed).name,
+            detail: `Giai đoạn ${stageOf(S.garden.gp)}/${STAGES.length}: ${stageLabel(stageOf(S.garden.gp), newSeed)}`
+          });
+          centerMesh.position.set(0, 0.08, 0);
+          centerMesh.scale.setScalar(0.05);
+          plantGroup.add(centerMesh);
+          harvestAnim = { flyMesh, toX: sx * G3D_SPACING, toZ: sz * G3D_SPACING, start: performance.now(), dur: 850 };
+          spawnBurst(0xffd23f);
+          wake(2400);
+        }
+        function refresh() {
+          if (!active) return;
+          const g = S.garden, st = stageOf(g.gp), sk = SEEDS[g.seed] ? g.seed : "rice";
+          const recent = (g.harvests || []).slice(-8);
+          const key = `${sk}:${st}:${recent.map(x => x.id).join(",")}`;
+          if (key !== lastBuildKey) { rebuildPlants(); wake(1800); }
+        }
+        return {
+          mount, unmount, isActive: () => active, refresh, rotateBy, resetView, onStageChange, playHarvest,
+          getDebugInfo: () => ({ active, reduced, theta: cam.theta, phi: cam.phi, radius: cam.radius, slots: outerMeshes.length, buildKey: lastBuildKey })
+        };
+      })();
+      window.BloomiGarden3D = G3D;
+
+      function gardenInfoHTML() {
         const g = S.garden, st = stageOf(g.gp), lo = TH[st - 1], nx = st < STAGES.length ? TH[st] : CYCLE_GP;
         const pct = st >= STAGES.length ? 100 : Math.round((g.gp - lo) / (nx - lo) * 100), total = g.gp + g.harvests.length * CYCLE_GP;
+        const kst = ST ? ST.stats(S, vnToday()) : { current: 0, longest: 0, total: 0 };
+        const sk = SEEDS[g.seed] ? g.seed : "rice";
+        const seedPills = Object.keys(SEEDS).map(k => `<button type="button" class="seed-btn${sk === k ? " on" : ""}" data-act="pick-seed" data-seed="${k}" aria-pressed="${sk === k}">${esc(SEEDS[k].name)}</button>`).join("");
+        return `<h2>${esc(seedInfo(sk).name)} · ${esc(stageLabel(st, sk))}</h2>
+          <div class="seed-pick" role="group" aria-label="Chọn giống cây trồng">${seedPills}</div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ lên giai đoạn tiếp"><i style="width:${pct}%"></i></div>
+          <p>${st < STAGES.length ? `${g.gp - lo}/${nx - lo} điểm để lên “${esc(stageLabel(st + 1, sk))}”. Hoàn thành thêm việc để cây lớn lên.` : "Cây đã sẵn sàng thu hoạch! Thu hoạch để nhận thưởng và gieo vụ mới."}</p>
+          ${st === STAGES.length ? `<div class="btns"><button class="btn" data-act="harvest">Thu hoạch và gieo vụ mới</button></div>` : ""}
+          <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Việc đã hoàn thành</dt><dd>${g.n || 0}</dd></div><div><dt>Vụ đã thu hoạch</dt><dd>${g.harvests.length}</dd></div><div><dt>Chuỗi hiện tại</dt><dd>${kst.current} ngày</dd></div></dl>`;
+      }
+      function gardenJourneyHTML() {
+        const g = S.garden, st = stageOf(g.gp), sk = SEEDS[g.seed] ? g.seed : "rice";
+        return `<h2>Hành trình của ${esc(seedInfo(sk).name.toLowerCase())}</h2><ol class="journey">${STAGES.map((_, k) => `<li class="${k + 1 === st ? "cur" : k + 1 > st ? "off" : ""}">${plantSVG(k + 1, undefined, sk)}${k + 1}. ${esc(stageLabel(k + 1, sk))}</li>`).join("")}</ol>
+          <p class="small mut">Mỗi việc cộng khoảng 1 GP cho 10 phút học, tối đa ${CAP} GP mỗi ngày (${CYCLE_GP} GP / vụ).</p>`;
+      }
+      function gardenHistoryHTML() {
+        const hist = S.garden.harvests.slice(-12).reverse().map(h => {
+          const sn = GD && GD.SEASONS[h.season] ? GD.SEASONS[h.season].name.replace("Mùa ", "") : "";
+          const sName = seedInfo(h.seed).name;
+          return `<div>${fruitSVG(h.seed)}${esc(h.date.slice(8))}/${esc(h.date.slice(5, 7))}<br><span class="small">${esc(sName)}${sn ? ` · ${esc(sn)}` : ""}</span></div>`;
+        }).join("");
+        return hist ? `<section class="sec" id="g3d-hist"><h2>Lịch sử thu hoạch</h2><div class="coll">${hist}</div></section>` : "";
+      }
+      function gardenHTML() {
+        const g = S.garden, st = stageOf(g.gp);
         const td = vnToday(), season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
         const kst = ST ? ST.stats(S, td) : { current: 0, longest: 0, total: 0 };
-        const decos = ST ? ST.MILESTONES.filter(m => S.learn && S.learn.awards && S.learn.awards[m.d]).map(m => m.deco) : [];
-        const grow = lastGardenStage > 0 && st > lastGardenStage; lastGardenStage = st;
-        const scene = GD ? GD.sceneHTML({ season, weather, plant: plantSVG(st), stageName: STAGES[st - 1], decos, ready: st === STAGES.length, grow }) : plantSVG(st);
-        const hist = g.harvests.slice(-12).reverse().map(h => {
-          const sn = GD && GD.SEASONS[h.season] ? ` · ${GD.SEASONS[h.season].name}` : "";
-          return `<div>${fruitSVG()}${esc(h.date.slice(8))}/${esc(h.date.slice(5, 7))}${sn ? `<br><span class="small">${esc(GD.SEASONS[h.season].name.replace("Mùa ", ""))}</span>` : ""}</div>`;
-        }).join("");
-        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi việc bạn xác nhận xong giúp cây lúa lớn thêm. Lúa không bao giờ héo khi bạn nghỉ, thời tiết chỉ để ngắm.</p></header>
-    <section class="sec gardenhero"><div>${scene}</div><div><h2>${STAGES[st - 1]}</h2>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ lên giai đoạn tiếp"><i style="width:${pct}%"></i></div>
-      <p>${st < STAGES.length ? `${g.gp - lo}/${nx - lo} điểm để lên “${STAGES[st]}”. Hoàn thành thêm việc để lúa lớn lên.` : "Lúa đã sẵn sàng thu hoạch! Thu hoạch để nhận thưởng và gieo vụ mới."}</p>
-      ${st === STAGES.length ? `<div class="btns"><button class="btn" data-act="harvest">Thu hoạch lúa và gieo vụ mới</button></div>` : ""}
-      <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Việc đã hoàn thành</dt><dd>${g.n || 0}</dd></div><div><dt>Vụ đã thu hoạch</dt><dd>${g.harvests.length}</dd></div><div><dt>Chuỗi hiện tại</dt><dd>${kst.current} ngày</dd></div></dl></div></section>
-    <section class="sec"><h2>Hành trình của cây lúa</h2><ol class="journey">${STAGES.map((n, k) => `<li class="${k + 1 === st ? "cur" : k + 1 > st ? "off" : ""}">${plantSVG(k + 1)}${k + 1}. ${n}</li>`).join("")}</ol>
-      <p class="small mut">Mỗi việc cộng khoảng 1 GP cho 10 phút học, tối đa ${CAP} GP mỗi ngày (${CYCLE_GP} GP / vụ).</p></section>
-    ${GD ? GD.collectionHTML(S, gardenCtx(kst)) : ""}
-    ${hist ? `<section class="sec"><h2>Lịch sử thu hoạch</h2><div class="coll">${hist}</div></section>` : ""}</div>`;
+        lastGardenStage = st;
+        const sTag = GD && GD.SEASONS[season] ? GD.SEASONS[season].name : "";
+        const wTag = GD && GD.WEATHER[weather] ? GD.WEATHER[weather] : "";
+        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi việc bạn xác nhận xong giúp cây lớn thêm. Ô giữa là cây đang trồng, 8 ô quanh là những vụ đã thu hoạch gần nhất.</p></header>
+    <section class="sec gardenhero"><div>
+      <div class="g3d-wrap s-${season}${st === STAGES.length ? " ready" : ""}" id="g3d-wrap">
+        <div class="g3d-loading">Đang mở mảnh vườn 3D…</div>
+        <div class="g3d-tags">${sTag ? `<span class="tag">${esc(sTag)}</span>` : ""}${wTag ? `<span class="tag">${esc(wTag)}</span>` : ""}</div>
+        <div class="g3d-tip" id="g3d-tip" role="status" aria-live="polite" hidden></div>
+        <div class="g3d-bar">
+          <button type="button" data-act="g3d-left" aria-label="Xoay vườn sang trái">↺ Trái</button>
+          <button type="button" data-act="g3d-right" aria-label="Xoay vườn sang phải">↻ Phải</button>
+          <button type="button" data-act="g3d-reset">Đặt lại góc nhìn</button>
+        </div>
+      </div>
+      <p class="g3d-note" id="g3d-note">Kéo để xoay, cuộn hoặc chụm hai ngón để phóng to/thu nhỏ, bấm vào cây để xem thông tin.</p>
+    </div><div id="g3d-info">${gardenInfoHTML()}</div></section>
+    <section class="sec" id="g3d-journey">${gardenJourneyHTML()}</section>
+    <div id="g3d-coll">${GD ? GD.collectionHTML(S, gardenCtx(kst)) : ""}</div>
+    ${gardenHistoryHTML()}</div>`;
       }
 
       /* ================= Các trang ================= */
@@ -2822,7 +3812,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       <section class="sec">${T.length ? T.map(t => taskRow(t, true)).join("") : `<div class="empty">${plantSVG(1, "Chưa có việc")}<p>Chưa có việc nào cho hôm nay. Nhập bài tập ở Hồ sơ học tập hoặc bấm “Chọn việc cho hôm nay”.</p></div>`}</section>
       <section class="sec"><h2>Thêm việc riêng</h2><form class="frm" data-kind="mine" novalidate><label>Tên việc *<input name="title" maxlength="80"></label><label>Môn<input name="subject" maxlength="30"></label><label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label><div class="frm-act"><button class="btn" type="submit">Thêm việc</button></div></form></section></div>`;
         },
-        pomodoro: pomoHTML, analytics: anaHTML, procrastination: procHTML, garden: gardenHTML, admin: () => adminHTML()
+        pomodoro: pomoHTML, analytics: anaHTML, procrastination: procHTML, garden: gardenHTML, arena: () => (BAR ? BAR.render() : ""), admin: () => adminHTML()
       };
 
       /* ================= Điều hướng và vẽ trang ================= */
@@ -2838,18 +3828,28 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           `<div class="navfoot">${user ? `<div class="acct"><b>${esc(label)}</b>${user.email && label !== user.email ? `<br>${esc(user.email)}` : ""}<br><span class="syncst">${esc(syncState)}</span></div><button class="themebtn" data-act="logout">Đăng xuất</button>` : (CLOUD ? `<div class="acct">Chế độ lưu trên máy</div><button class="themebtn" data-act="open-auth">Đăng nhập / Đăng ký</button>` : "")}<button class="themebtn" data-act="theme">Đổi sáng / tối</button></div>`;
       }
       function route() {
-        let p = location.hash.slice(1); if (!PAGES[p]) p = "dashboard";
+        const rawHash = location.hash.slice(1);
+        const [hashPage, hashQs] = rawHash.split("?");
+        let p = hashPage; if (!PAGES[p]) p = "dashboard";
+        if (current === "arena" && p !== "arena" && BAR) BAR.onLeave();
+        G3D.unmount();
         if (p !== current) editing = null;
         current = p;
+        let joinCode = "";
+        try {
+          joinCode = new URLSearchParams(hashQs || "").get("join") || new URLSearchParams(location.search || "").get("join") || "";
+        } catch (e) { }
+        if (p === "arena" && BAR) BAR.onEnter(joinCode);
         if (p !== "admin") { syncGarden(); autoSuggest(p); } else ensureAdminLoaded();
         $("#main").innerHTML = PAGES[p]();
+        if (p === "garden") G3D.mount();
         document.querySelectorAll("#nav a").forEach(a => { const on = a.dataset.p === p; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
         checkReminder();
       }
       function demo() {
         const mk = (name, cur, goal, weak) => ({ id: uid(), name, cur, goal, weak });
         const toan = mk("Toán", 6.5, 8.5, "Hàm số"), anh = mk("Tiếng Anh", 7, 8.5, "Từ vựng Unit 4-5"), van = mk("Ngữ văn", 7.5, 8, ""), ly = mk("Vật lí", 7, 8, "");
-        const keep = { garden: S.garden, learn: S.learn, sessions: S.sessions, remind: S.remind, mode: S.mode };
+        const keep = { garden: S.garden, learn: S.learn, sessions: S.sessions, remind: S.remind, mode: S.mode, arena: S.arena };
         S = Object.assign(blank(), keep, {
           profile: { nick: S.profile.nick || "Minh", minutes: S.profile.minutes || 90 }, subjects: [toan, anh, van, ly], demo: true,
           tests: [{ id: uid(), subjectId: anh.id, date: addDays(3), topic: "Unit 4-5" }, { id: uid(), subjectId: van.id, date: addDays(12), topic: "Văn nghị luận" }],
@@ -2868,6 +3868,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       document.addEventListener("click", e => {
         const b = e.target.closest("[data-act]"); if (!b) return;
         const a = b.dataset.act, id = b.dataset.id, k = b.dataset.k, t = S.timer;
+        if (BAR && a && a.startsWith("arena-")) { BAR.handleAction(a, b); return; }
         switch (a) {
           case "yes": { closeM(); const f = pendFn; pendFn = null; if (f) f(); return; }
           case "no": closeM(); pendFn = null; return;
@@ -2940,16 +3941,46 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             if (stageOf(g.gp) === STAGES.length) {
               const td = vnToday(), nowIso = new Date().toISOString();
               const season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
-              const entry = { id: uid(), date: td, at: nowIso, cycle: g.cycle || 1, season, weather };
+              const entry = { id: uid(), date: td, at: nowIso, cycle: g.cycle || 1, seed: g.seed || "rice", season, weather };
               g.harvests.push(entry); g.gp -= CYCLE_GP; g.cycle = (g.cycle || 1) + 1;
               const kst = ST ? ST.stats(S, td) : { total: 0, longest: 0 };
               const fresh = GD ? GD.syncCollection(S, gardenCtx(kst), nowIso) : [];
-              save(); route();
+              save();
+              if (current === "garden" && G3D.isActive()) {
+                const info = $("#g3d-info"), jr = $("#g3d-journey"), col = $("#g3d-coll"), hw = $("#g3d-hist");
+                if (info) info.innerHTML = gardenInfoHTML();
+                if (jr) jr.innerHTML = gardenJourneyHTML();
+                if (col && GD) col.innerHTML = GD.collectionHTML(S, gardenCtx(kst));
+                const hHtml = gardenHistoryHTML();
+                if (hw) hw.outerHTML = hHtml; else if (hHtml && $("#main .page")) $("#main .page").insertAdjacentHTML("beforeend", hHtml);
+                const wr = $("#g3d-wrap"); if (wr) wr.classList.toggle("ready", stageOf(g.gp) === STAGES.length);
+                G3D.playHarvest(entry);
+              } else {
+                route();
+              }
               if (GD) dlg(GD.harvestDialogHTML(entry, fresh, g.harvests.length));
-              else celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một bông lúa");
+              else celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một cây mới");
             }
             return;
           }
+          case "pick-seed": {
+            const sk = b.dataset.seed;
+            if (SEEDS[sk] && S.garden.seed !== sk) {
+              S.garden.seed = sk; save();
+              if (current === "garden" && G3D.isActive()) {
+                const info = $("#g3d-info"), jr = $("#g3d-journey");
+                if (info) info.innerHTML = gardenInfoHTML();
+                if (jr) jr.innerHTML = gardenJourneyHTML();
+                G3D.refresh();
+              } else if (current === "garden") {
+                route();
+              }
+            }
+            return;
+          }
+          case "g3d-left": G3D.rotateBy(-Math.PI / 8); return;
+          case "g3d-right": G3D.rotateBy(Math.PI / 8); return;
+          case "g3d-reset": G3D.resetView(); return;
           case "coll-view":
             if (GD) {
               const kst = ST ? ST.stats(S, vnToday()) : { total: 0, longest: 0 };
@@ -3035,6 +4066,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
 
       document.addEventListener("change", e => {
         const el = e.target;
+        if (BAR && BAR.handleChange(el)) return;
         if (el.id === "ptask") { S.ptask = el.value; save(); }
         else if (el.id === "rOn") { S.remind.on = el.checked; save(); checkReminder(); toast("Đã lưu nhắc nhở"); }
         else if (el.id === "rTime") { S.remind.time = el.value || "19:00"; save(); checkReminder(); toast("Đã lưu giờ nhắc"); }
@@ -3368,6 +4400,19 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
               if (taskIds.has(tid) && !tg.awarded[tid]) { tg.awarded[tid] = pg.awarded[tid]; changed = true; }
             });
           }
+        }
+        const pa = prev.arena;
+        if (pa && typeof pa === "object") {
+          if (!target.arena || typeof target.arena !== "object") target.arena = { xp: 0, badges: {}, decos: {}, rewarded: {} };
+          const ta = target.arena;
+          const nextXp = Math.max(Math.floor(+ta.xp || 0), Math.floor(+pa.xp || 0));
+          if (nextXp !== (ta.xp || 0)) { ta.xp = nextXp; changed = true; }
+          ["badges", "decos", "rewarded"].forEach(k => {
+            if (pa[k] && typeof pa[k] === "object" && !Array.isArray(pa[k])) {
+              if (!ta[k] || typeof ta[k] !== "object" || Array.isArray(ta[k])) ta[k] = {};
+              Object.keys(pa[k]).forEach(id => { if (pa[k][id] && !ta[k][id]) { ta[k][id] = pa[k][id]; changed = true; } });
+            }
+          });
         }
         return changed;
       }
@@ -4448,6 +5493,29 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
             if (urlErr) { openAuth("signin", authMsg({ message: urlErr })); urlErr = ""; }
             else if (wasGuest) enterGuest();
             else { logVisit(); openAuth("signin"); }
+          }
+        });
+      }
+      if (BAR) {
+        BAR.init({
+          getSb: () => sb,
+          getUser: () => user,
+          hasCloud: () => !!CLOUD,
+          getDisplayName: () => (S.profile && S.profile.nick) || (user && (user.displayName || (user.email ? user.email.split("@")[0] : ""))) || "Học sinh Bloomi",
+          getArenaState: () => S.arena,
+          isArenaRoute: () => current === "arena",
+          toast: m => toast(m),
+          paint: () => { if (current === "arena") $("#main").innerHTML = BAR.render(); },
+          awardRewards: r => {
+            if (!r || !r.matchId) return;
+            if (!S.arena || typeof S.arena !== "object") S.arena = { xp: 0, badges: {}, decos: {}, rewarded: {} };
+            if (!S.arena.rewarded[r.matchId]) {
+              S.arena.rewarded[r.matchId] = new Date().toISOString();
+              S.arena.xp = Math.max(0, Math.floor(+S.arena.xp || 0)) + Math.max(0, Math.floor(+r.xp || 0));
+            }
+            (r.badges || []).forEach(id => { if (!S.arena.badges[id]) S.arena.badges[id] = new Date().toISOString(); });
+            (r.decos || []).forEach(id => { if (!S.arena.decos[id]) S.arena.decos[id] = new Date().toISOString(); });
+            save();
           }
         });
       }
