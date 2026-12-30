@@ -11,6 +11,7 @@
 - `src/learning-ai.js`: Lớp kiểm soát phạm vi học tập, chống chèn lệnh, truy xuất tài liệu và kiểm duyệt trích dẫn đầu ra.
 - `src/arena-questions.js`: Ngân hàng 144 câu hỏi học thuật đã kiểm chứng (9 môn × 4 mức độ) kèm giải thích và nguồn tham chiếu.
 - `src/arena.js`: Đấu trường tri thức (PvP 1v1 phòng riêng, Ghép trận nhanh, Đấu với AI, báo cáo học tập & chế độ ôn lại).
+- `src/voice-input.js`: Nhập nhiệm vụ nhanh bằng giọng nói tiếng Việt (Web Speech API `vi-VN`), tự tách tên việc, môn học, số phút và hạn ngày.
 - `sql/arena_setup.sql`: Script SQL tạo bảng, RLS chống gian lận, RPC máy chủ và nạp 144 câu hỏi lên Supabase.
 - `tests/`: Bộ kiểm thử tự động (`node --test tests/`).
 

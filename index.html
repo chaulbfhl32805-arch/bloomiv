@@ -2038,8 +2038,43 @@
       .g3d-bar button { min-height: 40px; padding: 6px 10px; font-size: .78rem }
       .seed-btn { min-height: 40px }
     }
+    /* ================= Nhập giọng nói (Micro) ================= */
+    .btn .ic { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+    .inp-mic { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: center; width: 100% }
+    .inp-mic input { width: 100%; min-width: 0 }
+    .mic-btn {
+      width: 44px; height: 44px; padding: 0; border-radius: 10px;
+      border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      transition: border-color .15s, background-color .15s, color .15s
+    }
+    .mic-btn:hover { border-color: var(--blue); background: var(--blue-soft) }
+    .mic-btn .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+    .mic-btn.on {
+      border-color: var(--red); background: var(--red); color: #fff;
+      animation: micPulse 1.2s ease-out infinite
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(200, 49, 47, .45) }
+      100% { box-shadow: 0 0 0 10px rgba(200, 49, 47, 0) }
+    }
+    .voice-live {
+      margin: 8px 0 12px; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px dashed var(--line); background: var(--blue-soft);
+      font-size: .92rem; line-height: 1.45; min-height: 48px
+    }
+    .voice-live.on { border-style: solid; border-color: var(--red); background: rgba(200, 49, 47, .08) }
+    .voice-live.err { border-style: solid; border-color: var(--red); color: var(--red) }
+    .voice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px }
+    .voice-head h2 { margin: 0 }
+    .voice-status { margin: 6px 0 0; font-size: .84rem; color: var(--muted); min-height: 1.1em }
+    .voice-status.on { color: var(--red); font-weight: 600 }
+    #voice-quick-form { display: grid; grid-template-columns: 1fr 120px; gap: 10px }
+    #voice-quick-form label:first-of-type, #voice-quick-form .frm-act { grid-column: 1 / -1 }
+    #voice-quick-form .frm-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 4px }
+    @media (max-width:520px) { #voice-quick-form { grid-template-columns: 1fr } }
     @media (prefers-reduced-motion: reduce) {
-      .arena-radar, .arena-timer i { animation: none; transition: none }
+      .arena-radar, .arena-timer i, .mic-btn.on { animation: none; transition: none }
     }
   </style>
 </head>
@@ -2066,6 +2101,7 @@
   <script src="src/learning-ai.js"></script>
   <script src="src/arena-questions.js"></script>
   <script src="src/arena.js"></script>
+  <script src="src/voice-input.js"></script>
   <script>
     (() => {
       "use strict";
@@ -2073,6 +2109,7 @@
       const GD = window.BloomiGarden;
       const BAI = window.BloomiAI;
       const BAR = window.BloomiArena;
+      const BVC = window.BloomiVoice;
 
       /* ===== Cấu hình Supabase (Authentication + PostgreSQL Realtime) ===== */
       const SUPABASE_CONFIG = {
@@ -2663,6 +2700,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         gauge: '<path d="M4 18a8 8 0 1116 0M12 18l4-6"/>',
         sprout: '<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
         trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4a2 2 0 002 4h1M17 6h3a2 2 0 01-2 4h-1"/>',
+        mic: '<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8"/>',
         shield: '<path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/>'
       };
       const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -2689,10 +2727,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           } else if (type === "number") {
             const r = RANGE[name] || [0, 999];
             inp = `<input name="${name}" type="number" min="${r[0]}" max="${r[1]}" step="any" inputmode="decimal" value="${esc(v)}">`;
+          } else if ((k === "assignments" && name === "title") || (k === "tests" && name === "topic")) {
+            inp = `<div class="inp-mic"><input name="${name}" type="${type}" maxlength="80" value="${esc(v)}"><button class="mic-btn" type="button" data-act="voice-form" data-form="${k}" aria-label="Nhập ${k === "assignments" ? "bài tập" : "lịch kiểm tra"} bằng giọng nói" title="Nói để tự điền">${icon("mic")}</button></div>`;
           } else inp = `<input name="${name}" type="${type}" maxlength="80" value="${esc(v)}">`;
           return `<label>${label}${req}${inp}</label>`;
         }).join("");
-        return `<form class="frm" data-kind="${k}" novalidate>${fields}<div class="frm-act"><button class="btn" type="submit">${e ? "Lưu thay đổi" : "Thêm"}</button>${e ? `<button class="btn ghost" type="button" data-act="canceledit">Hủy</button>` : ""}</div></form>`;
+        const vNote = (k === "assignments" || k === "tests") ? `<div class="voice-status" id="voice-st-${k}" aria-live="polite"></div>` : "";
+        return `<form class="frm" data-kind="${k}" novalidate>${fields}<div class="frm-act"><button class="btn" type="submit">${e ? "Lưu thay đổi" : "Thêm"}</button>${e ? `<button class="btn ghost" type="button" data-act="canceledit">Hủy</button>` : ""}</div>${vNote}</form>`;
       }
       function itemLine(k, x) {
         if (k === "subjects") return `<div class="t">${esc(x.name)}</div><div class="meta"><span>Điểm ${x.cur != null ? x.cur : "?"} → ${x.goal != null ? x.goal : "?"}</span>${x.weak ? `<span>Cần cải thiện: ${esc(x.weak)}</span>` : ""}</div>`;
@@ -2840,7 +2881,98 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         $("#modal").innerHTML = `<div class="ov"><div class="dlg${wide ? " wide" : ""}" role="dialog" aria-modal="true">${html}</div></div>`;
         const f = $("#modal").querySelector("input,button"); if (f) f.focus();
       }
-      function closeM() { $("#modal").innerHTML = ""; }
+      function closeM() { if (BVC) BVC.stop(); $("#modal").innerHTML = ""; }
+      function setMicUI(btn, on) {
+        if (!btn) return;
+        btn.classList.toggle("on", !!on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      function fillFormFromVoice(formEl, formKind, text) {
+        if (!BVC || !formEl) return null;
+        const parsed = BVC.parseVoiceTask(text, {
+          knownSubjects: S.subjects.map(x => x.name),
+          defaultMin: 25,
+          today: vnToday()
+        });
+        const setVal = (name, val) => { const el = formEl.querySelector(`[name="${name}"]`); if (el && val !== "" && val != null) el.value = String(val); };
+        if (formKind === "mine" || formKind === "voice-quick") {
+          setVal("title", parsed.title);
+          if (parsed.subject) setVal("subject", parsed.subject);
+          if (parsed.hasDuration) setVal("min", parsed.min);
+        } else if (formKind === "assignments") {
+          setVal("title", parsed.title);
+          if (parsed.subject) setVal("subject", parsed.subject);
+          if (parsed.hasDuration) setVal("est", parsed.min);
+          if (parsed.date) setVal("deadline", parsed.date);
+        } else if (formKind === "tests") {
+          setVal("topic", parsed.title);
+          if (parsed.subject) setVal("subject", parsed.subject);
+          if (parsed.date) setVal("date", parsed.date);
+        }
+        return parsed;
+      }
+      function startVoiceIntoForm(formKind, btn) {
+        if (!BVC) return;
+        const stEl = $(`#voice-st-${formKind}`);
+        const formEl = formKind === "voice-quick" ? $("#voice-quick-form") : document.querySelector(`form[data-kind="${formKind}"]`);
+        if (BVC.isListening() && BVC.currentTag() === formKind) {
+          BVC.stop(); setMicUI(btn, false);
+          if (stEl) { stEl.classList.remove("on"); stEl.textContent = "Đã dừng nghe."; }
+          return;
+        }
+        document.querySelectorAll(".mic-btn.on").forEach(x => setMicUI(x, false));
+        const liveBox = $("#voice-live");
+        const setMsg = (m, isOn, isErr) => {
+          if (liveBox && formKind === "voice-quick") {
+            liveBox.classList.toggle("on", !!isOn);
+            liveBox.classList.toggle("err", !!isErr);
+            liveBox.textContent = m;
+          } else if (stEl) {
+            stEl.classList.toggle("on", !!isOn);
+            stEl.textContent = m;
+          }
+        };
+        const ok = BVC.start({
+          lang: "vi-VN",
+          tag: formKind,
+          onStateChange: on => {
+            setMicUI(btn, on);
+            if (!on && stEl) stEl.classList.remove("on");
+          },
+          onInterim: txt => {
+            setMsg(`Đang nghe: “${txt}”`, true, false);
+          },
+          onFinal: txt => {
+            const p = fillFormFromVoice(formEl, formKind, txt);
+            const parts = [];
+            if (p && p.subject) parts.push(`môn ${p.subject}`);
+            if (p && p.hasDuration) parts.push(`${p.min} phút`);
+            if (p && p.date) parts.push(`ngày ${fmtDate(p.date)}`);
+            setMsg(`Đã điền từ: “${txt}”${parts.length ? ` (${parts.join(", ")})` : ""}. Kiểm tra lại rồi bấm lưu nhé!`, false, false);
+            if (liveBox && formKind === "voice-quick") liveBox.classList.remove("on", "err");
+          },
+          onEmpty: () => setMsg("Mình chưa nghe rõ giọng bạn. Bấm micro để nói lại nhé.", false, false),
+          onError: (_code, msg) => setMsg(msg, false, true)
+        });
+        if (ok) setMsg("Đang nghe tiếng Việt… Ví dụ: “Làm bài tập Toán 30 phút”", true, false);
+      }
+      function openVoiceTaskModal() {
+        const hasMic = BVC && BVC.isSupported();
+        dlg(`<div class="voice-head"><h2>Nhập việc bằng giọng nói</h2><button class="mic-btn" type="button" id="voice-modal-mic" data-act="voice-retry" aria-label="Bắt đầu hoặc dừng micro">${icon("mic")}</button></div>
+          <p class="small mut">Nói tự nhiên như: <b>“Làm đề cương Toán 30 phút”</b> hoặc <b>“Ôn từ vựng Tiếng Anh nửa tiếng”</b>. Bloomi tự tách tên việc, môn và số phút.</p>
+          <div class="voice-live" id="voice-live" aria-live="polite">${hasMic ? "Đang bật micro…" : esc(BVC ? BVC.errorMessage("unsupported") : "Trình duyệt chưa hỗ trợ micro.")}</div>
+          <form class="frm" id="voice-quick-form" data-kind="mine" novalidate>
+            <label>Tên việc *<input name="title" maxlength="80" placeholder="Ví dụ: Làm đề cương Toán"></label>
+            <label>Môn<input name="subject" list="subjlist" maxlength="30" placeholder="Ví dụ: Toán"></label>
+            <label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label>
+            <div class="frm-act">
+              <button class="btn" type="submit">Thêm vào việc hôm nay</button>
+              <button class="btn ghost" type="button" data-act="voice-retry">Nói lại</button>
+              <button class="btn ghost" type="button" data-act="mlater">Hủy</button>
+            </div>
+          </form>`);
+        if (hasMic) setTimeout(() => startVoiceIntoForm("voice-quick", $("#voice-modal-mic")), 60);
+      }
       function ask(msg, fn) { pendFn = fn; dlg(`<p class="q">${esc(msg)}</p><div class="btns"><button class="btn" data-act="yes">Đồng ý</button><button class="btn ghost" data-act="no">Hủy</button></div>`); }
 
       /* Gợi ý cách làm theo quy tắc, không giải bài hộ. Bước gợi ý thay đổi theo lý do bị kẹt, thời gian dự kiến và deadline */
@@ -2923,7 +3055,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
     <p class="small mut">Chỉ hỗ trợ kiến thức học thuật, bài tập ở trường và phương pháp học. ${hasKey ? "Đang bật <b>Gemini AI</b> kèm kho tài liệu kiểm duyệt." : "Chưa có Gemini API Key — vẫn tra cứu được kho kiến thức chuẩn và bộ lọc an toàn."}</p>
     <div id="aitutor-log" class="aichat" style="max-height:300px">${renderAiChatLog(tutorChat)}</div>
     <form class="aiform" data-aitutor="1" novalidate>
-      <input id="aitutor-in" maxlength="400" placeholder="Ví dụ: Giải thích định luật Ohm, hoặc công thức nghiệm bậc hai…">
+      <div class="inp-mic"><input id="aitutor-in" maxlength="400" placeholder="Ví dụ: Giải thích định luật Ohm, hoặc công thức nghiệm bậc hai…"><button class="mic-btn" type="button" data-act="voice-tutor" aria-label="Nói câu hỏi cho AI" title="Nói câu hỏi">${icon("mic")}</button></div>
       <button class="btn" type="submit">Hỏi AI</button>
     </form>
     <div id="aitutor-st" class="small mut aistatus"></div>
@@ -3919,7 +4051,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const now = new Date(), has = S.subjects.length || S.assignments.length || S.tests.length || S.tasks.length;
           return `<div class="page"><header class="hero"><p class="date">${DOW[now.getDay()]}, ${fmtDate(today())}</p><h1>Chào ${esc(S.profile.nick || "bạn")}${S.demo ? `<span class="stamp">Dữ liệu mẫu</span>` : ""}</h1>
       <p class="lead">Mỗi ngày một vài việc nhỏ là đủ.</p>
-      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
       <div class="cols"><div>
         <section class="sec"><dl class="facts"><div><dt>Thời gian tự học hôm nay</dt><dd>${S.profile.minutes || 0} phút</dd></div><div><dt>Đã lên kế hoạch</dt><dd>${plan} phút</dd></div><div><dt>Việc đã xong</dt><dd>${done}/${T.length}</dd></div></dl>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ trong ngày"><i style="width:${pct}%"></i></div></section>
@@ -3938,9 +4070,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         tasks() {
           const T = todays();
           return `<div class="page">${head("Việc ưu tiên hôm nay", "Bloomi chọn danh sách này từ bài tập và lịch kiểm tra bạn đã nhập. Bạn có thể đổi thứ tự, dời hoặc xóa.")}
-      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
       <section class="sec">${T.length ? T.map(t => taskRow(t, true)).join("") : `<div class="empty">${plantSVG(1, "Chưa có việc")}<p>Chưa có việc nào cho hôm nay. Nhập bài tập ở Hồ sơ học tập hoặc bấm “Chọn việc cho hôm nay”.</p></div>`}</section>
-      <section class="sec"><h2>Thêm việc riêng</h2><form class="frm" data-kind="mine" novalidate><label>Tên việc *<input name="title" maxlength="80"></label><label>Môn<input name="subject" maxlength="30"></label><label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label><div class="frm-act"><button class="btn" type="submit">Thêm việc</button></div></form></section></div>`;
+      <section class="sec"><h2>Thêm việc riêng</h2><form class="frm" data-kind="mine" novalidate><label>Tên việc *<div class="inp-mic"><input name="title" maxlength="80"><button class="mic-btn" type="button" data-act="voice-form" data-form="mine" aria-label="Nhập tên việc bằng giọng nói" title="Nói để tự điền">${icon("mic")}</button></div></label><label>Môn<input name="subject" list="subjlist" maxlength="30"></label><label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label><div class="frm-act"><button class="btn" type="submit">Thêm việc</button></div><div class="voice-status" id="voice-st-mine" aria-live="polite"></div></form></section></div>`;
         },
         pomodoro: pomoHTML, analytics: anaHTML, procrastination: procHTML, garden: gardenHTML, arena: () => (BAR ? BAR.render() : ""), admin: () => adminHTML()
       };
@@ -3962,6 +4094,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         const [hashPage, hashQs] = rawHash.split("?");
         let p = hashPage; if (!PAGES[p]) p = "dashboard";
         if (current === "arena" && p !== "arena" && BAR) BAR.onLeave();
+        if (BVC) BVC.stop();
         G3D.unmount();
         if (p !== current) editing = null;
         current = p;
@@ -4143,6 +4276,21 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
               dlg(GD.itemDetailHTML(id, S, gardenCtx(kst), fmtFullTime) + `<div class="btns" style="margin-top:14px"><button class="btn" type="button" data-act="mlater">Đóng</button></div>`);
             }
             return;
+          case "voice-quick": openVoiceTaskModal(); return;
+          case "voice-retry": startVoiceIntoForm("voice-quick", $("#voice-modal-mic")); return;
+          case "voice-form": startVoiceIntoForm(b.dataset.form, b); return;
+          case "voice-tutor":
+            if (!BVC) return;
+            if (BVC.isListening() && BVC.currentTag() === "tutor") { BVC.stop(); setMicUI(b, false); return; }
+            document.querySelectorAll(".mic-btn.on").forEach(x => setMicUI(x, false));
+            BVC.start({
+              lang: "vi-VN", tag: "tutor",
+              onStateChange: on => setMicUI(b, on),
+              onInterim: txt => { const inp = $("#aitutor-in"); if (inp) inp.value = txt; },
+              onFinal: txt => { const inp = $("#aitutor-in"); if (inp) { inp.value = txt; inp.focus(); } },
+              onError: (_c, msg) => { const st = $("#aitutor-st"); if (st) st.textContent = msg; else toast(msg); }
+            });
+            return;
           case "ai-tutor": openAiTutor(); return;
           case "help": helpWhy = ""; openHelp("assignments", id); return;
           case "helpt": { const x = S.tasks.find(i => i.id === id); if (x && x.key) { helpWhy = ""; openHelp("assignments", x.key.slice(2)); } return; }
@@ -4189,7 +4337,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const mn = numField(v, "min");
           if (!v.title || mn === false || mn === null) { if (mn !== false) toast("Cần có tên việc và số phút từ 5 đến 240"); return; }
           S.tasks.push({ id: uid(), date: today(), title: v.title, subjectId: "", subjectLabel: v.subject, min: mn, deadline: "", key: "", done: false, manual: true, priority: "Trung bình", reason: "Việc do bạn tự thêm" });
-          save(); toast("Đã thêm việc"); route(); return;
+          save(); closeM(); toast("Đã thêm việc"); route(); return;
         }
         const d = FORMS[k];
         if (d.req.some(r => !v[r])) { toast("Điền các mục có dấu *"); return; }
