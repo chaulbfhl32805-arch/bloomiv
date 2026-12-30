@@ -2017,6 +2017,19 @@
     }
     .seed-btn:hover { border-color: var(--blue) }
     .seed-btn.on { background: var(--blue-soft); border-color: var(--blue); color: var(--ink) }
+    .plot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 12px }
+    .plot-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 44px; padding: 5px 4px; border-radius: 10px;
+      border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
+      font: inherit; font-size: .74rem; line-height: 1.2; cursor: pointer; text-align: center
+    }
+    .plot-btn:hover { border-color: var(--blue) }
+    .plot-btn.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 1.5px var(--blue) }
+    .plot-btn.empty { border-style: dashed; opacity: .82 }
+    .plot-btn.ready { border-color: var(--gold); background: rgba(255, 210, 63, .14) }
+    .plot-btn b { font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+    .plot-btn span { font-size: .68rem; color: var(--muted) }
     @media (max-width:900px) {
       .gardenhero { grid-template-columns: 1fr }
     }
@@ -2281,6 +2294,50 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       };
       const seedInfo = k => SEEDS[k] || SEEDS.rice;
       const stageLabel = (st, seedKey) => seedInfo(seedKey).stages[Math.max(0, Math.min(STAGES.length - 1, (st || 1) - 1))];
+      const PLOT_COORDS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+      function syncActivePlotToTop(g) {
+        if (!g) return;
+        const ap = g.activePlot >= 0 && g.activePlot <= 8 ? g.activePlot : 4;
+        g.activePlot = ap;
+        const p = g.plots && g.plots[ap];
+        if (p) { g.gp = p.gp || 0; g.seed = SEEDS[p.seed] ? p.seed : "rice"; }
+        else { g.gp = 0; }
+      }
+      function ensurePlots(g, rawGarden) {
+        const ap = (rawGarden && Number.isInteger(+rawGarden.activePlot) && +rawGarden.activePlot >= 0 && +rawGarden.activePlot <= 8) ? +rawGarden.activePlot : (Number.isInteger(+g.activePlot) && +g.activePlot >= 0 && +g.activePlot <= 8 ? +g.activePlot : 4);
+        g.activePlot = ap;
+        const hasRawPlots = !!(rawGarden && rawGarden.plots && typeof rawGarden.plots === "object" && !Array.isArray(rawGarden.plots));
+        const clean = {};
+        if (hasRawPlots) {
+          Object.keys(rawGarden.plots).forEach(k => {
+            const idx = +k;
+            const p = rawGarden.plots[k];
+            if (!Number.isInteger(idx) || idx < 0 || idx > 8 || !p || typeof p !== "object") return;
+            clean[idx] = {
+              seed: SEEDS[p.seed] ? p.seed : "rice",
+              gp: Math.max(0, Math.floor(+p.gp || 0)),
+              cycle: Math.max(1, Math.floor(+p.cycle || 1))
+            };
+          });
+          // Tương thích nếu người dùng/test sửa trực tiếp g.gp hoặc g.seed ở cấp trên
+          const cur = clean[ap];
+          if (cur && rawGarden.gp !== undefined && Math.max(0, Math.floor(+rawGarden.gp || 0)) !== cur.gp) {
+            cur.gp = Math.max(0, Math.floor(+rawGarden.gp || 0));
+            if (SEEDS[rawGarden.seed]) cur.seed = rawGarden.seed;
+          } else if (cur && rawGarden.seed && SEEDS[rawGarden.seed] && rawGarden.seed !== cur.seed && rawGarden._seedTopOverride) {
+            cur.seed = rawGarden.seed;
+          }
+        } else {
+          const sk = SEEDS[g.seed] ? g.seed : "rice";
+          clean[ap] = { seed: sk, gp: Math.max(0, Math.floor(+g.gp || 0)), cycle: Math.max(1, Math.floor(+g.cycle || 1)) };
+        }
+        g.plots = clean;
+        syncActivePlotToTop(g);
+      }
+      const totalGardenGP = g => {
+        const activeGp = Object.values((g && g.plots) || {}).reduce((t, p) => t + (p ? (p.gp || 0) : 0), 0);
+        return activeGp + ((g && g.harvests) ? g.harvests.length : 0) * CYCLE_GP;
+      };
       const CAP = 15;                                    // GP tối đa mỗi ngày
       const RANGE = { cur: [0, 10], goal: [0, 10], est: [5, 240], minutes: [10, 600], min: [5, 240] };
       const vnToday = () => ST ? ST.vnDate() : today();
@@ -2293,7 +2350,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         skip: {}, remind: { on: true, time: "19:00" }, snooze: 0,
         mode: "classic", ptask: "", timer: null, autoDay: "", allDay: "", demo: false,
         learn: { v: 0, days: {}, seen: {}, best: 0, awards: {} },
-        garden: { gp: 0, seed: "rice", cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0, season: "", coll: {} },
+        garden: { gp: 0, seed: "rice", activePlot: 4, plots: { 4: { seed: "rice", gp: 0, cycle: 1 } }, cycle: 1, awarded: {}, harvests: [], day: { d: "", gp: 0 }, n: 0, season: "", coll: {} },
         arena: { xp: 0, badges: {}, decos: {}, rewarded: {} }
       });
       function load() {
@@ -2321,6 +2378,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         s.garden.day = obj(s.garden.day, d.garden.day);
         if (!SEEDS[s.garden.seed]) s.garden.seed = "rice";
         if (!Array.isArray(s.garden.harvests)) s.garden.harvests = [];
+        ensurePlots(s.garden, raw.garden);
         s.arena = obj(raw.arena, d.arena);
         s.arena.xp = Math.max(0, Math.floor(+s.arena.xp || 0));
         s.arena.badges = obj(s.arena.badges, {});
@@ -2346,9 +2404,10 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         const t = $("#toast"); t.textContent = m; t.classList.add("show");
         clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800);
       }
-      function celebrate(title, msg) {
+      function celebrate(title, msg, seedKey) {
         const e = $("#cel");
-        e.innerHTML = `<div class="celbox">${plantSVG(7, "Chúc mừng")}<div><b>${esc(title)}</b><div class="mut small">${esc(msg)}</div></div></div>`;
+        const sk = SEEDS[seedKey] ? seedKey : ((S.garden && SEEDS[S.garden.seed]) ? S.garden.seed : "rice");
+        e.innerHTML = `<div class="celbox">${plantSVG(7, "Chúc mừng", sk)}<div><b>${esc(title)}</b><div class="mut small">${esc(msg)}</div></div></div>`;
         e.classList.add("show"); clearTimeout(celT); celT = setTimeout(() => e.classList.remove("show"), 4200);
       }
       function notify(a, b) {
@@ -2480,22 +2539,36 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       let lastGardenStage = 0;
       function syncGarden(silent) {
         const g = S.garden;
+        ensurePlots(g, g);
         if (g.day.d !== today()) g.day = { d: today(), gp: 0 };
-        const before = stageOf(g.gp);
+        const pickTargetIdx = () => {
+          const ap = g.activePlot;
+          if (g.plots[ap] && g.plots[ap].gp < CYCLE_GP) return ap;
+          for (let i = 0; i < 9; i++) if (g.plots[i] && g.plots[i].gp < CYCLE_GP) return i;
+          if (g.plots[ap]) return ap;
+          const any = Object.keys(g.plots).map(Number).find(i => g.plots[i]);
+          if (any !== undefined) return any;
+          g.plots[ap] = { seed: SEEDS[g.seed] ? g.seed : "rice", gp: 0, cycle: g.cycle || 1 };
+          return ap;
+        };
+        const targetIdx = pickTargetIdx();
+        const tp = g.plots[targetIdx];
+        const before = stageOf(tp.gp);
         let fresh = false;
         S.tasks.forEach(t => {
           if (!t.done || g.awarded[t.id]) return;
           const p = Math.max(0, Math.min(gpOf(t), CAP - g.day.gp));
-          g.awarded[t.id] = 1; g.day.gp += p; g.gp += p; g.n = (g.n || 0) + 1; fresh = true;
+          g.awarded[t.id] = 1; g.day.gp += p; tp.gp += p; g.n = (g.n || 0) + 1; fresh = true;
         });
+        syncActivePlotToTop(g);
         const progChanged = syncProgress(silent);
         if (!fresh && !progChanged) return;
         save();
         if (silent || !fresh) return;
-        const after = stageOf(g.gp), T = todays();
+        const after = stageOf(tp.gp), T = todays();
         if (after > before) {
-          celebrate(`${seedInfo(g.seed).name} lên giai đoạn mới`, stageLabel(after, g.seed));
-          if (current === "garden" && typeof G3D !== "undefined" && G3D.isActive()) G3D.onStageChange(after, before);
+          celebrate(`${seedInfo(tp.seed).name} lên giai đoạn mới`, `Ô ${targetIdx + 1} · ${stageLabel(after, tp.seed)}`, tp.seed);
+          if (current === "garden" && typeof G3D !== "undefined" && G3D.isActive()) G3D.onStageChange(targetIdx);
         }
         else if (T.length > 1 && T.every(x => x.done) && S.allDay !== today()) { S.allDay = today(); save(); celebrate("Xong hết việc hôm nay", "Nghỉ ngơi một chút nhé"); }
       }
@@ -3166,13 +3239,22 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
               });
             }
             if (st >= 6) {
-              const pts = [new THREE.Vector2(0.001, -0.06), new THREE.Vector2(0.065, -0.05), new THREE.Vector2(0.088, 0), new THREE.Vector2(0.065, 0.055), new THREE.Vector2(0.001, 0.045)];
-              const fGeo = new THREE.LatheGeometry(pts, 12);
-              const fMat = st === 7 ? redM : grnM;
-              const coords = [[0.18, 0.5, 0.13], [-0.18, 0.46, 0.12], [0.06, 0.64, -0.16], [-0.12, 0.62, -0.12], ...(st === 7 ? [[0.14, 0.34, -0.14]] : [])];
+              const pts = [new THREE.Vector2(0.001, -0.075), new THREE.Vector2(0.078, -0.06), new THREE.Vector2(0.105, 0), new THREE.Vector2(0.078, 0.065), new THREE.Vector2(0.001, 0.055)];
+              const fGeo = new THREE.LatheGeometry(pts, 14);
+              const fMat = st === 7 ? std(0xe62e21, 0.28, 0.05) : std(0x6cc254, 0.42);
+              const calGeo = new THREE.ConeGeometry(0.042, 0.036, 5);
+              const calMat = std(0x2d7a38, 0.65);
+              const coords = [
+                [0.25, 0.46, 0.16], [-0.25, 0.44, 0.15],
+                [0.08, 0.64, -0.24], [-0.18, 0.6, -0.2],
+                ...(st === 7 ? [[0.22, 0.3, -0.18], [-0.04, 0.34, 0.26]] : [])
+              ];
               coords.forEach(([x, y, z]) => {
-                const fr = add(fGeo, fMat, x, y, z, 0, 0, 0, sway);
-                fr.scale.setScalar(st === 7 ? 1.08 : 0.86);
+                const fg = new THREE.Group(); fg.position.set(x, y, z);
+                const fr = add(fGeo, fMat, 0, 0, 0, 0, 0, 0, fg);
+                fr.scale.setScalar(st === 7 ? 1.08 : 0.88);
+                add(calGeo, calMat, 0, 0.065, 0, Math.PI, 0, 0, fg);
+                sway.add(fg);
               });
             }
           }
@@ -3270,9 +3352,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         let active = false, reduced = false, disposed = false;
         let cam = { theta: G3D_DEFAULT.theta, phi: G3D_DEFAULT.phi, radius: G3D_DEFAULT.radius };
         let camGoal = null;
-        let centerMesh = null, outerMeshes = [], plantGroup = null, particleGroup = null;
+        let plotMeshes = {}, tileHits = [], activeRimMesh = null, plantGroup = null, particleGroup = null;
         let particles = [];
-        let growAnim = null, harvestAnim = null;
+        let growAnim = null;
         let breezeUntil = 0, lastFrame = 0;
         let drag = null, pinchDist = 0, tipTimer = 0;
         let lastBuildKey = "";
@@ -3319,26 +3401,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             updateCam();
           }
 
-          if (growAnim && centerMesh) {
+          if (growAnim && plotMeshes[growAnim.plotIdx]) {
+            const tm = plotMeshes[growAnim.plotIdx];
             const p = Math.min(1, (now - growAnim.start) / growAnim.dur);
             const s = reduced ? 1 : (p < 0.65 ? 0.35 + (p / 0.65) * 0.72 : 1.07 - ((p - 0.65) / 0.35) * 0.07);
-            centerMesh.scale.setScalar(s);
-            if (p >= 1) { centerMesh.scale.setScalar(1); growAnim = null; }
+            tm.scale.setScalar(s);
+            if (p >= 1) { tm.scale.setScalar(1); growAnim = null; }
             else busy = true;
-          }
-
-          if (harvestAnim) {
-            const p = Math.min(1, (now - harvestAnim.start) / harvestAnim.dur);
-            const e = 1 - Math.pow(1 - p, 3);
-            const fm = harvestAnim.flyMesh;
-            fm.position.set(harvestAnim.toX * e, Math.sin(p * Math.PI) * 0.92 + 0.08 * (1 - p), harvestAnim.toZ * e);
-            fm.scale.setScalar(1 - 0.14 * e);
-            if (centerMesh) centerMesh.scale.setScalar(Math.max(0.05, Math.min(1, (p - 0.25) / 0.75)));
-            if (p >= 1) {
-              if (centerMesh) centerMesh.scale.setScalar(1);
-              harvestAnim = null;
-              rebuildPlants();
-            } else busy = true;
           }
 
           if (particles.length) {
@@ -3362,17 +3431,17 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           }
 
           const remain = breezeUntil - now;
+          const allMeshes = Object.values(plotMeshes);
           if (!reduced && remain > 0) {
             const fade = Math.min(1, remain / 900);
             const t = now * 0.0019;
-            const list = [centerMesh, ...outerMeshes].filter(Boolean);
-            list.forEach((m, i) => {
+            allMeshes.forEach((m, i) => {
               const parts = (m.userData && m.userData.swayParts) || [];
               parts.forEach(p => { p.rotation.z = Math.sin(t + i * 0.9) * 0.048 * fade; p.rotation.x = Math.cos(t * 0.8 + i) * 0.02 * fade; });
             });
             busy = true;
           } else if (!reduced && remain <= 0) {
-            [centerMesh, ...outerMeshes].filter(Boolean).forEach(m => {
+            allMeshes.forEach(m => {
               ((m.userData && m.userData.swayParts) || []).forEach(p => { p.rotation.z = 0; p.rotation.x = 0; });
             });
           }
@@ -3381,8 +3450,11 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           if (busy) rafId = requestAnimationFrame(tick);
         }
 
-        function spawnBurst(colorHex) {
+        function spawnBurst(colorHex, plotIdx) {
           if (reduced || !THREE || !particleGroup) return;
+          const idx = plotIdx >= 0 && plotIdx <= 8 ? plotIdx : (S.garden.activePlot || 4);
+          const [gx, gz] = PLOT_COORDS[idx];
+          const cx = gx * G3D_SPACING, cz = gz * G3D_SPACING;
           for (let i = 0; i < 18; i++) {
             const ang = (i / 18) * Math.PI * 2 + Math.random() * 0.2;
             const spd = 0.45 + Math.random() * 0.55;
@@ -3390,7 +3462,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
               new THREE.SphereGeometry(0.036 + Math.random() * 0.022, 6, 5),
               new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd23f : colorHex, transparent: true, opacity: 1 })
             );
-            mesh.position.set(Math.cos(ang) * 0.14, 0.2 + Math.random() * 0.28, Math.sin(ang) * 0.14);
+            mesh.position.set(cx + Math.cos(ang) * 0.14, 0.22 + Math.random() * 0.28, cz + Math.sin(ang) * 0.14);
             particleGroup.add(mesh);
             particles.push({ mesh, vx: Math.cos(ang) * spd, vy: 0.9 + Math.random() * 0.7, vz: Math.sin(ang) * spd, age: 0, life: 0.65 + Math.random() * 0.25 });
           }
@@ -3417,34 +3489,48 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             plantGroup.remove(c);
             disposeObj(c);
           }
-          centerMesh = null; outerMeshes = [];
+          plotMeshes = {};
+        }
+        function moveActiveRim(idx) {
+          if (!activeRimMesh) return;
+          const [gx, gz] = PLOT_COORDS[idx >= 0 && idx <= 8 ? idx : 4];
+          activeRimMesh.position.set(gx * G3D_SPACING, 0.008, gz * G3D_SPACING);
         }
         function rebuildPlants() {
           if (!THREE || !plantGroup) return;
           clearPlants();
-          const g = S.garden, st = stageOf(g.gp), sk = SEEDS[g.seed] ? g.seed : "rice";
-          centerMesh = buildPlantMesh(THREE, sk, st, {
-            title: seedInfo(sk).name,
-            detail: `Giai đoạn ${st}/${STAGES.length}: ${stageLabel(st, sk)} (${g.gp} GP)`
-          });
-          centerMesh.position.set(0, 0.08, 0);
-          plantGroup.add(centerMesh);
-          const recent = (g.harvests || []).slice(-8);
-          recent.forEach((h, i) => {
-            const [sx, sz] = G3D_SLOTS[i];
-            const hsk = SEEDS[h.seed] ? h.seed : "rice";
-            const mesh = buildPlantMesh(THREE, hsk, 7, {
-              title: seedInfo(hsk).name,
-              detail: `Vụ ${h.cycle || i + 1} · Thu hoạch ${h.date ? fmtDate(h.date) : ""}`
+          const g = S.garden;
+          ensurePlots(g, g);
+          const ap = g.activePlot;
+          moveActiveRim(ap);
+          let count = 0;
+          const parts = [];
+          for (let i = 0; i < 9; i++) {
+            const p = g.plots[i];
+            if (!p) { parts.push("-"); continue; }
+            const [gx, gz] = PLOT_COORDS[i];
+            const sk = SEEDS[p.seed] ? p.seed : "rice";
+            const st = stageOf(p.gp);
+            const mesh = buildPlantMesh(THREE, sk, st, {
+              plotIndex: i,
+              title: `Ô ${i + 1} · ${seedInfo(sk).name}`,
+              detail: `Giai đoạn ${st}/${STAGES.length}: ${stageLabel(st, sk)} (${p.gp} GP)`
             });
-            mesh.position.set(sx * G3D_SPACING, 0.08, sz * G3D_SPACING);
-            mesh.scale.setScalar(0.86);
+            mesh.position.set(gx * G3D_SPACING, 0.08, gz * G3D_SPACING);
             plantGroup.add(mesh);
-            outerMeshes.push(mesh);
-          });
-          lastBuildKey = `${sk}:${st}:${recent.map(x => x.id).join(",")}`;
-          lastStageDrawn = st;
-          if (canvas) canvas.setAttribute("aria-label", `Khu vườn 3D gồm ${recent.length + 1} cây. Ở giữa là ${seedInfo(sk).name}, giai đoạn ${st}/${STAGES.length}: ${stageLabel(st, sk)}. Kéo để xoay, dùng phím mũi tên trái/phải để đổi góc nhìn.`);
+            plotMeshes[i] = mesh;
+            parts.push(`${sk}:${st}:${p.gp}`);
+            count++;
+          }
+          lastBuildKey = `${ap}|${parts.join(",")}`;
+          const curP = g.plots[ap];
+          lastStageDrawn = curP ? stageOf(curP.gp) : 1;
+          if (canvas) {
+            const desc = curP
+              ? `Ô ${ap + 1} đang chọn là ${seedInfo(curP.seed).name}, giai đoạn ${stageOf(curP.gp)}/${STAGES.length}: ${stageLabel(stageOf(curP.gp), curP.seed)}`
+              : `Ô ${ap + 1} đang chọn là đất trống, có thể gieo hạt giống mới`;
+            canvas.setAttribute("aria-label", `Khu vườn 3D có 9 ô đất, đang trồng ${count} cây. ${desc}. Kéo để xoay, bấm vào ô để chọn hoặc gieo hạt.`);
+          }
           renderOnce();
         }
         function syncTheme() {
@@ -3465,14 +3551,25 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           tipTimer = setTimeout(() => { if ($("#g3d-tip")) $("#g3d-tip").hidden = true; }, 4200);
         }
         function pickAt(clientX, clientY) {
-          if (!THREE || !canvas || !camera || !plantGroup) return;
+          if (!THREE || !canvas || !camera) return;
           const rect = canvas.getBoundingClientRect();
           const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
           const rc = new THREE.Raycaster();
           rc.setFromCamera(ndc, camera);
-          const hits = rc.intersectObjects(plantGroup.children, true);
-          const found = hits.find(h => h.object && h.object.userData && h.object.userData.hitInfo);
-          showTip(found ? found.object.userData.hitInfo : null);
+          const targets = [...(plantGroup ? plantGroup.children : []), ...tileHits];
+          const hits = rc.intersectObjects(targets, true);
+          const found = hits.find(h => h.object && h.object.userData && (h.object.userData.hitInfo || Number.isInteger(h.object.userData.plotIndex)));
+          if (!found) { showTip(null); return; }
+          const idx = found.object.userData.plotIndex !== undefined ? found.object.userData.plotIndex : (found.object.userData.hitInfo && found.object.userData.hitInfo.plotIndex);
+          if (Number.isInteger(idx) && idx >= 0 && idx <= 8) {
+            selectPlotUI(idx);
+            const p = S.garden.plots && S.garden.plots[idx];
+            showTip(p
+              ? { title: `Ô ${idx + 1} · ${seedInfo(p.seed).name}`, detail: `Giai đoạn ${stageOf(p.gp)}/${STAGES.length}: ${stageLabel(stageOf(p.gp), p.seed)} (${p.gp} GP)` }
+              : { title: `Ô ${idx + 1} · Đất trống`, detail: "Chọn hạt giống bên cạnh để gieo vào ô này" });
+          } else {
+            showTip(found.object.userData.hitInfo);
+          }
         }
         function resize() {
           if (!host || !renderer || !camera) return;
@@ -3568,19 +3665,20 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             const soilMat = new THREE.MeshStandardMaterial({ color: 0x61442a, roughness: 0.95 });
             const centerRimGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 1.0, 1.0, 0.16), { depth: 0.055, bevelEnabled: false });
             centerRimGeo.rotateX(-Math.PI / 2);
-            const centerRimMat = new THREE.MeshStandardMaterial({ color: 0xd8b783, roughness: 0.65 });
-            for (let gx = -1; gx <= 1; gx++) {
-              for (let gz = -1; gz <= 1; gz++) {
-                if (gx === 0 && gz === 0) {
-                  const rimM = new THREE.Mesh(centerRimGeo, centerRimMat);
-                  rimM.position.set(0, 0.005, 0); rimM.receiveShadow = true; scene.add(rimM);
-                }
-                const tile = new THREE.Mesh(soilGeo, soilMat);
-                tile.position.set(gx * G3D_SPACING, 0.0, gz * G3D_SPACING);
-                tile.receiveShadow = true; tile.castShadow = true;
-                scene.add(tile);
-              }
-            }
+            const centerRimMat = new THREE.MeshStandardMaterial({ color: 0xd8b783, roughness: 0.55 });
+            activeRimMesh = new THREE.Mesh(centerRimGeo, centerRimMat);
+            activeRimMesh.receiveShadow = true;
+            scene.add(activeRimMesh);
+            tileHits = [];
+            PLOT_COORDS.forEach(([gx, gz], idx) => {
+              const tile = new THREE.Mesh(soilGeo, soilMat);
+              tile.position.set(gx * G3D_SPACING, 0.0, gz * G3D_SPACING);
+              tile.receiveShadow = true; tile.castShadow = true;
+              tile.userData = { plotIndex: idx };
+              scene.add(tile);
+              tileHits.push(tile);
+            });
+            moveActiveRim(S.garden.activePlot);
 
             plantGroup = new THREE.Group(); scene.add(plantGroup);
             particleGroup = new THREE.Group(); scene.add(particleGroup);
@@ -3672,8 +3770,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             renderer = null;
           }
           canvas = null; camera = null; sun = null; hemi = null; rim = null;
-          plantGroup = null; particleGroup = null; centerMesh = null; outerMeshes = [];
-          particles = []; growAnim = null; harvestAnim = null; camGoal = null; drag = null;
+          plantGroup = null; particleGroup = null; plotMeshes = {}; tileHits = []; activeRimMesh = null;
+          particles = []; growAnim = null; camGoal = null; drag = null;
           host = null; lastBuildKey = "";
         }
         function rotateBy(dTheta) {
@@ -3686,60 +3784,87 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           camGoal = Object.assign({}, G3D_DEFAULT);
           wake(2400);
         }
-        function onStageChange() {
+        function onStageChange(plotIdx) {
           if (!active) return;
+          const idx = plotIdx >= 0 && plotIdx <= 8 ? plotIdx : (S.garden.activePlot || 4);
           rebuildPlants();
-          growAnim = { start: performance.now(), dur: 750 };
-          spawnBurst(0x59b878);
+          growAnim = { plotIdx: idx, start: performance.now(), dur: 750 };
+          spawnBurst(0x59b878, idx);
           wake(2200);
         }
         function playHarvest(entry) {
           if (!active || !THREE || !plantGroup) return;
-          const slotIdx = Math.min(7, Math.max(0, (S.garden.harvests.length - 1) % 8));
-          const [sx, sz] = G3D_SLOTS[slotIdx];
-          if (reduced || !centerMesh) { rebuildPlants(); wake(600); return; }
-          const flyMesh = centerMesh;
-          const newSeed = SEEDS[S.garden.seed] ? S.garden.seed : "rice";
-          centerMesh = buildPlantMesh(THREE, newSeed, stageOf(S.garden.gp), {
-            title: seedInfo(newSeed).name,
-            detail: `Giai đoạn ${stageOf(S.garden.gp)}/${STAGES.length}: ${stageLabel(stageOf(S.garden.gp), newSeed)}`
-          });
-          centerMesh.position.set(0, 0.08, 0);
-          centerMesh.scale.setScalar(0.05);
-          plantGroup.add(centerMesh);
-          harvestAnim = { flyMesh, toX: sx * G3D_SPACING, toZ: sz * G3D_SPACING, start: performance.now(), dur: 850 };
-          spawnBurst(0xffd23f);
-          wake(2400);
+          const idx = entry && Number.isInteger(entry.plot) ? entry.plot : (S.garden.activePlot || 4);
+          rebuildPlants();
+          growAnim = { plotIdx: idx, start: performance.now(), dur: 750 };
+          spawnBurst(0xffd23f, idx);
+          wake(2200);
         }
         function refresh() {
           if (!active) return;
-          const g = S.garden, st = stageOf(g.gp), sk = SEEDS[g.seed] ? g.seed : "rice";
-          const recent = (g.harvests || []).slice(-8);
-          const key = `${sk}:${st}:${recent.map(x => x.id).join(",")}`;
+          const g = S.garden; ensurePlots(g, g);
+          const parts = [];
+          for (let i = 0; i < 9; i++) { const p = g.plots[i]; parts.push(p ? `${p.seed}:${stageOf(p.gp)}:${p.gp}` : "-"); }
+          const key = `${g.activePlot}|${parts.join(",")}`;
           if (key !== lastBuildKey) { rebuildPlants(); wake(1800); }
         }
         return {
-          mount, unmount, isActive: () => active, refresh, rotateBy, resetView, onStageChange, playHarvest,
-          getDebugInfo: () => ({ active, reduced, theta: cam.theta, phi: cam.phi, radius: cam.radius, slots: outerMeshes.length, buildKey: lastBuildKey })
+          mount, unmount, isActive: () => active, refresh, rotateBy, resetView, onStageChange, playHarvest, moveActiveRim,
+          getDebugInfo: () => ({ active, reduced, theta: cam.theta, phi: cam.phi, radius: cam.radius, activePlot: S.garden.activePlot, slots: Object.keys(plotMeshes).length, buildKey: lastBuildKey })
         };
       })();
       window.BloomiGarden3D = G3D;
 
+      function selectPlotUI(idx) {
+        const g = S.garden; ensurePlots(g, g);
+        g.activePlot = idx; syncActivePlotToTop(g); save();
+        if (current === "garden") {
+          const info = $("#g3d-info"), jr = $("#g3d-journey"), wr = $("#g3d-wrap");
+          if (info) info.innerHTML = gardenInfoHTML();
+          if (jr) jr.innerHTML = gardenJourneyHTML();
+          const curP = g.plots[idx];
+          if (wr) wr.classList.toggle("ready", !!curP && stageOf(curP.gp) === STAGES.length);
+          G3D.moveActiveRim(idx);
+          G3D.refresh();
+        }
+      }
       function gardenInfoHTML() {
-        const g = S.garden, st = stageOf(g.gp), lo = TH[st - 1], nx = st < STAGES.length ? TH[st] : CYCLE_GP;
-        const pct = st >= STAGES.length ? 100 : Math.round((g.gp - lo) / (nx - lo) * 100), total = g.gp + g.harvests.length * CYCLE_GP;
+        const g = S.garden; ensurePlots(g, g);
+        const ap = g.activePlot, plot = g.plots[ap];
+        const total = totalGardenGP(g);
         const kst = ST ? ST.stats(S, vnToday()) : { current: 0, longest: 0, total: 0 };
-        const sk = SEEDS[g.seed] ? g.seed : "rice";
+        const plotBtns = PLOT_COORDS.map((_, i) => {
+          const p = g.plots[i];
+          const pSt = p ? stageOf(p.gp) : 0;
+          const cls = `plot-btn${i === ap ? " on" : ""}${!p ? " empty" : (pSt === STAGES.length ? " ready" : "")}`;
+          return `<button type="button" class="${cls}" data-act="pick-plot" data-plot="${i}" aria-pressed="${i === ap}"><b>Ô ${i + 1}</b><span>${p ? `${esc(seedInfo(p.seed).name.split(" ")[0])} ${pSt}/${STAGES.length}` : "+ Gieo"}</span></button>`;
+        }).join("");
+        const switcher = `<div class="plot-grid" role="group" aria-label="Chọn ô đất trong khu vườn 3x3">${plotBtns}</div>`;
+        if (!plot) {
+          const sowBtns = Object.keys(SEEDS).map(k => `<button type="button" class="seed-btn" data-act="pick-seed" data-seed="${k}">Gieo ${esc(SEEDS[k].name)}</button>`).join("");
+          return `<h2>Ô ${ap + 1} · Đất trống</h2>${switcher}
+            <p class="small mut">Chọn hạt giống bạn muốn gieo vào <b>Ô ${ap + 1}</b>:</p>
+            <div class="seed-pick" role="group" aria-label="Gieo hạt giống vào ô trống">${sowBtns}</div>
+            <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Số cây đang trồng</dt><dd>${Object.keys(g.plots).length}/9</dd></div><div><dt>Vụ đã thu hoạch</dt><dd>${g.harvests.length}</dd></div><div><dt>Chuỗi hiện tại</dt><dd>${kst.current} ngày</dd></div></dl>`;
+        }
+        const sk = SEEDS[plot.seed] ? plot.seed : "rice", st = stageOf(plot.gp);
+        const lo = TH[st - 1], nx = st < STAGES.length ? TH[st] : CYCLE_GP;
+        const pct = st >= STAGES.length ? 100 : Math.round((plot.gp - lo) / (nx - lo) * 100);
         const seedPills = Object.keys(SEEDS).map(k => `<button type="button" class="seed-btn${sk === k ? " on" : ""}" data-act="pick-seed" data-seed="${k}" aria-pressed="${sk === k}">${esc(SEEDS[k].name)}</button>`).join("");
-        return `<h2>${esc(seedInfo(sk).name)} · ${esc(stageLabel(st, sk))}</h2>
-          <div class="seed-pick" role="group" aria-label="Chọn giống cây trồng">${seedPills}</div>
+        return `<h2>Ô ${ap + 1} · ${esc(seedInfo(sk).name)} · ${esc(stageLabel(st, sk))}</h2>${switcher}
+          <div class="seed-pick" role="group" aria-label="Đổi giống cây trồng">${seedPills}</div>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ lên giai đoạn tiếp"><i style="width:${pct}%"></i></div>
-          <p>${st < STAGES.length ? `${g.gp - lo}/${nx - lo} điểm để lên “${esc(stageLabel(st + 1, sk))}”. Hoàn thành thêm việc để cây lớn lên.` : "Cây đã sẵn sàng thu hoạch! Thu hoạch để nhận thưởng và gieo vụ mới."}</p>
-          ${st === STAGES.length ? `<div class="btns"><button class="btn" data-act="harvest">Thu hoạch và gieo vụ mới</button></div>` : ""}
-          <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Việc đã hoàn thành</dt><dd>${g.n || 0}</dd></div><div><dt>Vụ đã thu hoạch</dt><dd>${g.harvests.length}</dd></div><div><dt>Chuỗi hiện tại</dt><dd>${kst.current} ngày</dd></div></dl>`;
+          <p>${st < STAGES.length ? `${plot.gp - lo}/${nx - lo} điểm để lên “${esc(stageLabel(st + 1, sk))}”. Hoàn thành thêm việc để cây lớn lên.` : `${esc(seedInfo(sk).name)} đã sẵn sàng thu hoạch!`}</p>
+          <div class="btns">
+            ${st === STAGES.length ? `<button class="btn" data-act="harvest">Thu hoạch ${esc(seedInfo(sk).name)} (Ô ${ap + 1})</button>` : ""}
+            ${plot.gp === 0 && Object.keys(g.plots).length > 1 ? `<button class="btn ghost" type="button" data-act="clear-plot">Dọn ô trống</button>` : ""}
+          </div>
+          <dl class="facts" style="margin-top:14px"><div><dt>Tổng điểm tăng trưởng</dt><dd>${total} GP</dd></div><div><dt>Số cây đang trồng</dt><dd>${Object.keys(g.plots).length}/9</dd></div><div><dt>Vụ đã thu hoạch</dt><dd>${g.harvests.length}</dd></div><div><dt>Chuỗi hiện tại</dt><dd>${kst.current} ngày</dd></div></dl>`;
       }
       function gardenJourneyHTML() {
-        const g = S.garden, st = stageOf(g.gp), sk = SEEDS[g.seed] ? g.seed : "rice";
+        const g = S.garden; ensurePlots(g, g);
+        const plot = g.plots[g.activePlot] || { seed: g.seed || "rice", gp: 0 };
+        const st = stageOf(plot.gp), sk = SEEDS[plot.seed] ? plot.seed : "rice";
         return `<h2>Hành trình của ${esc(seedInfo(sk).name.toLowerCase())}</h2><ol class="journey">${STAGES.map((_, k) => `<li class="${k + 1 === st ? "cur" : k + 1 > st ? "off" : ""}">${plantSVG(k + 1, undefined, sk)}${k + 1}. ${esc(stageLabel(k + 1, sk))}</li>`).join("")}</ol>
           <p class="small mut">Mỗi việc cộng khoảng 1 GP cho 10 phút học, tối đa ${CAP} GP mỗi ngày (${CYCLE_GP} GP / vụ).</p>`;
       }
@@ -3752,13 +3877,15 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         return hist ? `<section class="sec" id="g3d-hist"><h2>Lịch sử thu hoạch</h2><div class="coll">${hist}</div></section>` : "";
       }
       function gardenHTML() {
-        const g = S.garden, st = stageOf(g.gp);
+        const g = S.garden; ensurePlots(g, g);
+        const curP = g.plots[g.activePlot];
+        const st = curP ? stageOf(curP.gp) : 0;
         const td = vnToday(), season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
         const kst = ST ? ST.stats(S, td) : { current: 0, longest: 0, total: 0 };
-        lastGardenStage = st;
+        lastGardenStage = st || 1;
         const sTag = GD && GD.SEASONS[season] ? GD.SEASONS[season].name : "";
         const wTag = GD && GD.WEATHER[weather] ? GD.WEATHER[weather] : "";
-        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi việc bạn xác nhận xong giúp cây lớn thêm. Ô giữa là cây đang trồng, 8 ô quanh là những vụ đã thu hoạch gần nhất.</p></header>
+        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi ô đất trong lưới 3×3 đều có thể gieo hạt giống riêng. Bấm vào từng ô để chọn, gieo hạt hoặc thu hoạch khi cây trưởng thành.</p></header>
     <section class="sec gardenhero"><div>
       <div class="g3d-wrap s-${season}${st === STAGES.length ? " ready" : ""}" id="g3d-wrap">
         <div class="g3d-loading">Đang mở mảnh vườn 3D…</div>
@@ -3770,8 +3897,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           <button type="button" data-act="g3d-reset">Đặt lại góc nhìn</button>
         </div>
       </div>
-      <p class="g3d-note" id="g3d-note">Kéo để xoay, cuộn hoặc chụm hai ngón để phóng to/thu nhỏ, bấm vào cây để xem thông tin.</p>
+      <p class="g3d-note" id="g3d-note">Kéo để xoay, cuộn hoặc chụm hai ngón để phóng to/thu nhỏ, bấm vào từng ô để chọn hoặc gieo hạt giống.</p>
     </div><div id="g3d-info">${gardenInfoHTML()}</div></section>
+    ${ST ? `<div id="g3d-streak">${ST.sectionHTML(kst, td, S, GD ? GD.decoSVG : null)}</div>` : ""}
     <section class="sec" id="g3d-journey">${gardenJourneyHTML()}</section>
     <div id="g3d-coll">${GD ? GD.collectionHTML(S, gardenCtx(kst)) : ""}</div>
     ${gardenHistoryHTML()}</div>`;
@@ -3782,7 +3910,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       const PAGES = {
         dashboard() {
           const T = todays(), done = T.filter(t => t.done).length, plan = sum(T, t => t.min), pct = T.length ? Math.round(done / T.length * 100) : 0;
-          const pend = T.filter(t => !t.done).slice(0, 3), g = S.garden, st = stageOf(g.gp), total = g.gp + g.harvests.length * CYCLE_GP;
+          const pend = T.filter(t => !t.done).slice(0, 3), g = S.garden; ensurePlots(g, g);
+          const curP = g.plots[g.activePlot] || Object.values(g.plots).find(Boolean) || { seed: g.seed || "rice", gp: g.gp || 0 };
+          const st = stageOf(curP.gp), sk = SEEDS[curP.seed] ? curP.seed : "rice", total = totalGardenGP(g);
           const kst = ST ? ST.stats(S, vnToday()) : { current: 0, longest: 0 };
           const ups = [...S.assignments.filter(a => !a.done && a.deadline).map(a => ({ d: a.deadline, s: `Bài tập: ${a.title} (${sname(a.subjectId)})` })),
           ...S.tests.filter(x => daysTo(x.date) >= 0).map(x => ({ d: x.date, s: `Kiểm tra ${sname(x.subjectId)}${x.topic ? ": " + x.topic : ""}` }))].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
@@ -3795,7 +3925,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ trong ngày"><i style="width:${pct}%"></i></div></section>
         <section class="sec"><h2>Việc ưu tiên</h2>${pend.length ? pend.map(t => taskRow(t, false)).join("") : `<div class="empty">${plantSVG(T.length ? 5 : 1, "Chưa có việc")}<p>${T.length ? "Bạn đã xong các việc được chọn. Nghỉ một chút nhé!" : "Nhập bài tập và lịch kiểm tra ở Hồ sơ học tập, Bloomi sẽ chọn việc ưu tiên cho hôm nay."}</p></div>`}${planNote()}</section>
         <section class="sec"><h2>Deadline sắp tới</h2>${ups.length ? ups.slice(0, 5).map(x => `<div class="row"><div class="grow">${esc(x.s)}</div><span class="mut small">${fmtDate(x.d)} (${when(x.d)})</span></div>`).join("") : `<p class="mut">Chưa có deadline nào.</p>`}</section>
-      </div><aside class="side"><section class="sec"><div class="sticker">${plantSVG(st)}<h3>${STAGES[st - 1]}</h3><p class="small" style="margin:4px auto 4px">${total} GP</p><p class="small mut" style="margin:0 auto 8px">Chuỗi học: <b>${kst.current} ngày</b> · Kỷ lục ${kst.longest} ngày</p><a class="lnk" href="#garden">Xem vườn</a></div></section>${remindCard()}</aside></div></div>`;
+      </div><aside class="side"><section class="sec"><div class="sticker">${plantSVG(st, undefined, sk)}<h3>${esc(seedInfo(sk).name)} · ${esc(stageLabel(st, sk))}</h3><p class="small" style="margin:4px auto 4px">${total} GP</p><p class="small mut" style="margin:0 auto 8px">Chuỗi học: <b>${kst.current} ngày</b> · Kỷ lục ${kst.longest} ngày</p><a class="lnk" href="#garden">Xem vườn &amp; chuỗi học</a></div></section>${remindCard()}</aside></div></div>`;
         },
         profile() {
           const sub = user ? "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu đang được lưu và đồng bộ qua tài khoản Supabase của bạn."
@@ -3937,36 +4067,48 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             catch (x) { toast("Trình duyệt này không hỗ trợ thông báo"); }
             return;
           case "harvest": {
-            const g = S.garden;
-            if (stageOf(g.gp) === STAGES.length) {
+            const g = S.garden; ensurePlots(g, g);
+            const ap = g.activePlot, plot = g.plots[ap];
+            if (plot && stageOf(plot.gp) === STAGES.length) {
               const td = vnToday(), nowIso = new Date().toISOString();
               const season = GD ? GD.seasonOf(td) : "spring", weather = GD ? GD.weatherOf(td, season) : "sunny";
-              const entry = { id: uid(), date: td, at: nowIso, cycle: g.cycle || 1, seed: g.seed || "rice", season, weather };
-              g.harvests.push(entry); g.gp -= CYCLE_GP; g.cycle = (g.cycle || 1) + 1;
+              const entry = { id: uid(), date: td, at: nowIso, cycle: g.cycle || 1, seed: plot.seed || "rice", plot: ap, season, weather };
+              g.harvests.push(entry); plot.gp -= CYCLE_GP; plot.cycle = (plot.cycle || 1) + 1; g.cycle = (g.cycle || 1) + 1;
+              syncActivePlotToTop(g);
               const kst = ST ? ST.stats(S, td) : { total: 0, longest: 0 };
               const fresh = GD ? GD.syncCollection(S, gardenCtx(kst), nowIso) : [];
               save();
               if (current === "garden" && G3D.isActive()) {
-                const info = $("#g3d-info"), jr = $("#g3d-journey"), col = $("#g3d-coll"), hw = $("#g3d-hist");
+                const info = $("#g3d-info"), jr = $("#g3d-journey"), col = $("#g3d-coll"), hw = $("#g3d-hist"), skSec = $("#g3d-streak");
                 if (info) info.innerHTML = gardenInfoHTML();
                 if (jr) jr.innerHTML = gardenJourneyHTML();
+                if (skSec && ST) skSec.innerHTML = ST.sectionHTML(kst, td, S, GD ? GD.decoSVG : null);
                 if (col && GD) col.innerHTML = GD.collectionHTML(S, gardenCtx(kst));
                 const hHtml = gardenHistoryHTML();
                 if (hw) hw.outerHTML = hHtml; else if (hHtml && $("#main .page")) $("#main .page").insertAdjacentHTML("beforeend", hHtml);
-                const wr = $("#g3d-wrap"); if (wr) wr.classList.toggle("ready", stageOf(g.gp) === STAGES.length);
+                const wr = $("#g3d-wrap"); if (wr) wr.classList.toggle("ready", stageOf(plot.gp) === STAGES.length);
                 G3D.playHarvest(entry);
               } else {
                 route();
               }
               if (GD) dlg(GD.harvestDialogHTML(entry, fresh, g.harvests.length));
-              else celebrate("Thu hoạch thành công", "Vụ mới đã được gieo, bộ sưu tập có thêm một cây mới");
+              else celebrate("Thu hoạch thành công", `Đã thu hoạch ${seedInfo(entry.seed).name}`, entry.seed);
             }
+            return;
+          }
+          case "pick-plot": {
+            const idx = parseInt(b.dataset.plot, 10);
+            if (Number.isInteger(idx) && idx >= 0 && idx <= 8) selectPlotUI(idx);
             return;
           }
           case "pick-seed": {
             const sk = b.dataset.seed;
-            if (SEEDS[sk] && S.garden.seed !== sk) {
-              S.garden.seed = sk; save();
+            const g = S.garden; ensurePlots(g, g);
+            if (SEEDS[sk]) {
+              const ap = g.activePlot;
+              if (!g.plots[ap]) g.plots[ap] = { seed: sk, gp: 0, cycle: g.cycle || 1 };
+              else g.plots[ap].seed = sk;
+              syncActivePlotToTop(g); save();
               if (current === "garden" && G3D.isActive()) {
                 const info = $("#g3d-info"), jr = $("#g3d-journey");
                 if (info) info.innerHTML = gardenInfoHTML();
@@ -3975,6 +4117,20 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
               } else if (current === "garden") {
                 route();
               }
+            }
+            return;
+          }
+          case "clear-plot": {
+            const g = S.garden; ensurePlots(g, g);
+            const ap = g.activePlot;
+            if (g.plots[ap] && g.plots[ap].gp === 0 && Object.keys(g.plots).length > 1) {
+              delete g.plots[ap]; syncActivePlotToTop(g); save();
+              if (current === "garden" && G3D.isActive()) {
+                const info = $("#g3d-info"), jr = $("#g3d-journey");
+                if (info) info.innerHTML = gardenInfoHTML();
+                if (jr) jr.innerHTML = gardenJourneyHTML();
+                G3D.refresh();
+              } else if (current === "garden") route();
             }
             return;
           }
@@ -4399,6 +4555,17 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
             Object.keys(pg.awarded).forEach(tid => {
               if (taskIds.has(tid) && !tg.awarded[tid]) { tg.awarded[tid] = pg.awarded[tid]; changed = true; }
             });
+          }
+          if (pg.plots && typeof pg.plots === "object" && !Array.isArray(pg.plots)) {
+            if (!tg.plots || typeof tg.plots !== "object" || Array.isArray(tg.plots)) tg.plots = {};
+            Object.keys(pg.plots).forEach(k => {
+              const p = pg.plots[k]; if (!p || typeof p !== "object") return;
+              const t = tg.plots[k];
+              if (!t) { tg.plots[k] = Object.assign({}, p); changed = true; }
+              else if ((p.gp || 0) > (t.gp || 0)) { tg.plots[k] = Object.assign({}, p); changed = true; }
+              else if ((p.gp || 0) === 0 && (t.gp || 0) === 0 && t.seed === "rice" && p.seed && p.seed !== "rice") { t.seed = p.seed; changed = true; }
+            });
+            syncActivePlotToTop(tg);
           }
         }
         const pa = prev.arena;

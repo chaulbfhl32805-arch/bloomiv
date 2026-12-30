@@ -157,16 +157,70 @@
       ${pr.map(p => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.max}" aria-valuenow="${p.cur}" aria-label="${p.label}"><i style="width:${Math.round(p.cur / p.max * 100)}%"></i></div><p class="small mut" style="margin:2px 0 8px">${p.cur}/${p.max} ${p.label}</p>`).join("")}
       ${got ? `<p class="small mut">Thu thập lúc: ${esc(fmt ? fmt(got) : got)}</p>` : ""}</div></div>`;
   }
+  function cropHarvestSVG(seed, label) {
+    if (seed === "tomato") {
+      return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(label || "Rổ cà chua chín đỏ")}">
+        <ellipse cx="60" cy="128" rx="40" ry="6" fill="rgba(0,0,0,.14)"/>
+        <path d="M22 96h76l-9 30H31z" fill="#c9935b" stroke="#8a5a2c" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M26 108h68M30 118h60" stroke="#8a5a2c" stroke-width="1.4" opacity=".6"/>
+        <circle cx="44" cy="84" r="18" fill="#d93829" stroke="#9e1f14" stroke-width="1.6"/>
+        <circle cx="76" cy="84" r="18" fill="#e04332" stroke="#9e1f14" stroke-width="1.6"/>
+        <circle cx="60" cy="64" r="20" fill="#e62e21" stroke="#9e1f14" stroke-width="1.6"/>
+        <circle cx="38" cy="78" r="4" fill="#fff" opacity=".32"/>
+        <circle cx="53" cy="57" r="5" fill="#fff" opacity=".34"/>
+        <circle cx="70" cy="78" r="4" fill="#fff" opacity=".32"/>
+        <path d="M60 44l-4 7 4-3 4 3zM53 48l6 1-5 4zM67 48l-6 1 5 4z" fill="#2f7d43"/>
+        <path d="M44 66l-3 6 3-2 3 2zM76 66l-3 6 3-2 3 2z" fill="#2f7d43"/>
+      </svg>`;
+    }
+    if (seed === "sunflower") {
+      let petals = "";
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const x = 60 + Math.cos(a) * 26, y = 58 + Math.sin(a) * 26;
+        petals += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="16" fill="#ffca28" stroke="#c99500" stroke-width="1" transform="rotate(${Math.round(a * 180 / Math.PI + 90)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      }
+      return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(label || "Bó hướng dương rực rỡ")}">
+        <ellipse cx="60" cy="132" rx="34" ry="5" fill="rgba(0,0,0,.12)"/>
+        <path d="M60 72v58" stroke="#3f8f45" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="44" cy="108" rx="16" ry="7" fill="#55ab4e" transform="rotate(-24 44 108)"/>
+        <ellipse cx="76" cy="102" rx="16" ry="7" fill="#469941" transform="rotate(24 76 102)"/>
+        ${petals}<circle cx="60" cy="58" r="18" fill="#6e4220" stroke="#4a2b13" stroke-width="2"/>
+        <circle cx="55" cy="53" r="2.2" fill="#9c6a3c"/><circle cx="65" cy="54" r="2" fill="#9c6a3c"/><circle cx="60" cy="64" r="2.2" fill="#9c6a3c"/>
+      </svg>`;
+    }
+    if (seed === "rose") {
+      return `<svg class="plant" viewBox="0 0 120 140" role="img" aria-label="${esc(label || "Bó hoa hồng rực rỡ")}">
+        <ellipse cx="60" cy="132" rx="34" ry="5" fill="rgba(0,0,0,.12)"/>
+        <path d="M60 128V60M60 122L38 72M60 122L82 72" stroke="#316e3a" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="42" cy="96" rx="12" ry="6" fill="#3f8f45" transform="rotate(-30 42 96)"/>
+        <ellipse cx="78" cy="96" rx="12" ry="6" fill="#3f8f45" transform="rotate(30 78 96)"/>
+        <path d="M46 102 Q60 110 74 102 L72 114 Q60 120 48 114Z" fill="#d9a441"/>
+        <circle cx="38" cy="68" r="16" fill="#c92e54"/><circle cx="35" cy="65" r="10" fill="#e64d72"/><circle cx="39" cy="68" r="5" fill="#ff7d9b"/>
+        <circle cx="82" cy="68" r="16" fill="#c92e54"/><circle cx="79" cy="65" r="10" fill="#e64d72"/><circle cx="83" cy="68" r="5" fill="#ff7d9b"/>
+        <circle cx="60" cy="52" r="20" fill="#b9224a"/><circle cx="56" cy="48" r="13" fill="#e64d72"/><circle cx="61" cy="52" r="7" fill="#ff8ca6"/>
+      </svg>`;
+    }
+    return sheafSVG(label || "Bó lúa vừa thu hoạch");
+  }
+  const HARVEST_REWARD = {
+    rice: "1 bó lúa",
+    tomato: "1 rổ cà chua chín đỏ",
+    sunflower: "1 bó hướng dương rực rỡ",
+    rose: "1 bó hoa hồng rực rỡ"
+  };
   function harvestDialogHTML(entry, fresh, total) {
+    const sk = entry && HARVEST_REWARD[entry.seed] ? entry.seed : "rice";
+    const reward = `${HARVEST_REWARD[sk]} vụ ${entry.cycle}`;
     const s = SEASONS[entry.season] ? SEASONS[entry.season].name : "", w = WEATHER[entry.weather] || "";
-    return `<div class="harvest-anim">${sheafSVG("Bó lúa vừa thu hoạch")}<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>
+    return `<div class="harvest-anim">${cropHarvestSVG(sk)}<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>
       <h2>Thu hoạch thành công!</h2>
-      <p>Bạn nhận được <b>1 bó lúa vụ ${entry.cycle}</b>${s ? ` (${s.toLowerCase()}${w ? `, trời ${w.toLowerCase()}` : ""})` : ""}. Tổng cộng ${total} vụ đã thu hoạch.</p>
-      ${fresh.length ? `<div class="note"><p><b>Giống lúa mới trong bộ sưu tập:</b></p>${fresh.map(it => `<div class="row">${grainSVG(it, false, 34)}<div class="grow"><b>${esc(it.name)}</b> <span class="tag rar-${it.rarity}">${RARITY[it.rarity]}</span></div></div>`).join("")}</div>` : `<p class="small mut">Tiếp tục thu hoạch để mở khóa thêm giống lúa quý.</p>`}
+      <p>Bạn nhận được <b>${esc(reward)}</b>${s ? ` (${s.toLowerCase()}${w ? `, trời ${w.toLowerCase()}` : ""})` : ""}. Tổng cộng ${total} vụ đã thu hoạch.</p>
+      ${fresh.length ? `<div class="note"><p><b>Giống lúa mới trong bộ sưu tập:</b></p>${fresh.map(it => `<div class="row">${grainSVG(it, false, 34)}<div class="grow"><b>${esc(it.name)}</b> <span class="tag rar-${it.rarity}">${RARITY[it.rarity]}</span></div></div>`).join("")}</div>` : `<p class="small mut">Tiếp tục chăm học và thu hoạch để mở khóa thêm vật phẩm sưu tập.</p>`}
       <p class="small mut">Vụ mới đã được gieo. Tiến độ dư của vụ trước vẫn được giữ nguyên.</p>
       <div class="btns"><button class="btn" data-act="mlater">Tuyệt vời</button></div>`;
   }
 
-  const API = { STAGE_NAMES, SEASONS, WEATHER, RARITY, COLLECTION, seasonOf, weatherOf, progress, unlockedBy, syncCollection, grainSVG, sheafSVG, decoSVG, sceneHTML, collectionHTML, itemDetailHTML, harvestDialogHTML };
+  const API = { STAGE_NAMES, SEASONS, WEATHER, RARITY, COLLECTION, seasonOf, weatherOf, progress, unlockedBy, syncCollection, grainSVG, sheafSVG, cropHarvestSVG, decoSVG, sceneHTML, collectionHTML, itemDetailHTML, harvestDialogHTML };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.BloomiGarden = API;
 })(typeof window !== "undefined" ? window : this);

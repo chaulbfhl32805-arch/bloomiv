@@ -128,3 +128,17 @@ test("phiên Pomodoro mới tính vào ngày giờ Việt Nam hiện tại sau l
   assert.equal(ST.stats(S, "2026-12-28").today, true);
   assert.equal(S.learn.days["2026-12-28"].s, 1);
 });
+
+test("hộp thoại thu hoạch hiển thị đúng từng loại cây (cà chua, hướng dương, hoa hồng, lúa)", () => {
+  const t = G.harvestDialogHTML({ cycle: 2, seed: "tomato", season: "spring", weather: "sunny" }, [], 2);
+  assert.match(t, /rổ cà chua chín đỏ/i);
+  assert.doesNotMatch(t, /bó lúa/i);
+  const sf = G.harvestDialogHTML({ cycle: 3, seed: "sunflower", season: "summer", weather: "sunny" }, [], 3);
+  assert.match(sf, /hướng dương/i);
+  assert.doesNotMatch(sf, /bó lúa/i);
+  const rs = G.harvestDialogHTML({ cycle: 4, seed: "rose", season: "autumn", weather: "cloudy" }, [], 4);
+  assert.match(rs, /hoa hồng/i);
+  assert.doesNotMatch(rs, /bó lúa/i);
+  const rc = G.harvestDialogHTML({ cycle: 1, season: "winter", weather: "mist" }, [], 1);
+  assert.match(rc, /1 bó lúa vụ 1/i);
+});
