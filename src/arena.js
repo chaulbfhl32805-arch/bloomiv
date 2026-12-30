@@ -33,6 +33,32 @@
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sanitizeName = s => String(s || "").replace(/[<>"'`]/g, "").trim().slice(0, 32) || "Học sinh Bloomi";
+  function cleanRoomCode(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    const jm = s.match(/[?&]join=([A-Za-z0-9_-]{4,12})/i);
+    if (jm) return jm[1].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 8);
+    const alnum = s.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    if (!alnum) return "";
+    const rw = alnum.match(/RW[A-Z2-9]{4}/);
+    if (rw) return rw[0];
+    return alnum.slice(0, 8);
+  }
+  function getTabClientId(prefix) {
+    const p = prefix || "c";
+    try {
+      if (typeof sessionStorage !== "undefined" && sessionStorage) {
+        const key = "bloomi:arena_cid";
+        let id = sessionStorage.getItem(key);
+        if (!id || id.length < 6) {
+          id = p + "-" + Math.random().toString(36).slice(2, 10);
+          sessionStorage.setItem(key, id);
+        }
+        return id;
+      }
+    } catch (e) { }
+    return p + "-" + Math.random().toString(36).slice(2, 10);
+  }
   const subjectName = id => (QMOD.SUBJECTS.find(x => x.id === id) || { name: id || "Tổng hợp" }).name;
   const diffName = id => (QMOD.DIFFICULTIES.find(x => x.id === id) || { name: id || "Trung bình" }).name;
   const clampInt = (v, lo, hi, fb) => {
@@ -718,19 +744,23 @@ $$;
 revoke all on function public.arena_create_match(text, text, text, int, int, text) from public, anon;
 grant execute on function public.arena_create_match(text, text, text, int, int, text) to authenticated;`;
 
-  /* ================= Adapter 4: Phòng riêng PvP thời gian thực qua Supabase Realtime Broadcast ================= */
+  /* ================= Adapter 4: Phòng riêng PvP thời gian thực qua Supabase Realtime (Presence + Broadcast) ================= */
   function createRealtimeRoomAdapter(sb, questionBank) {
     const bank = Array.isArray(questionBank) && questionBank.length ? questionBank : QMOD.QUESTIONS;
     const byId = new Map(bank.map(q => [q.id, q]));
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const clientId = getTabClientId("c");
     let channel = null;
     let role = ""; // "host" | "guest"
     let match = null;
     let answers = {}; // host: { qi: row }, guest: { qi: row }
     let listener = null;
-    let guestId = "g-" + Math.random().toString(36).slice(2, 10);
-    let myClientId = "h-" + Math.random().toString(36).slice(2, 10);
+    let guestId = clientId;
+    let guestDisplayName = "Học sinh Bloomi";
+    let myClientId = clientId;
     let pendingWaiters = [];
+    let onVis = null;
+    let lastPresenceSig = "";
 
     function genRoomCode() {
       let c = "RW";
@@ -738,15 +768,20 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       return c;
     }
 
-    function snapshotFor(side) {
-      if (!match) return null;
-      const finished = match.status === "finished";
-      const questions = match.question_ids.map((qid, idx) => {
+    function buildQuestions(questionIds, finished) {
+      return (Array.isArray(questionIds) ? questionIds : []).map((qid, idx) => {
         const q = byId.get(qid);
+        if (!q) return null;
         const base = { q_index: idx, id: q.id, subject: q.subject, difficulty: q.difficulty, q_type: q.q_type, prompt: q.prompt, options: q.options.slice() };
         if (finished) { base.correct_index = q.correct_index; base.explanation = q.explanation; base.source_ref = q.source_ref; }
         return base;
-      });
+      }).filter(Boolean);
+    }
+
+    function snapshotFor(side) {
+      if (!match) return null;
+      const finished = match.status === "finished";
+      const questions = buildQuestions(match.question_ids, finished);
       const myMap = side === "host" ? (answers.host || {}) : (answers.guest || {});
       const oppMap = side === "host" ? (answers.guest || {}) : (answers.host || {});
       return {
@@ -759,6 +794,7 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
         q_duration: match.q_duration,
         status: match.status,
         my_side: side,
+        guest_client_id: match.guest_id || null,
         host_name: match.host_name,
         guest_name: match.guest_name,
         host_ready: match.host_ready,
@@ -779,25 +815,191 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       };
     }
 
-    function broadcastState() {
-      if (!channel || role !== "host" || !match) return;
+    function compactHostPresence() {
+      if (!match) return null;
+      const finished = match.status === "finished";
+      return {
+        id: match.id,
+        room_code: match.room_code,
+        mode: "pvp",
+        subject: match.subject,
+        difficulty: match.difficulty,
+        q_count: match.q_count,
+        q_duration: match.q_duration,
+        status: match.status,
+        guest_client_id: match.guest_id || null,
+        host_name: match.host_name,
+        guest_name: match.guest_name,
+        host_ready: match.host_ready,
+        guest_ready: match.guest_ready,
+        host_score: match.host_score,
+        guest_score: match.guest_score,
+        host_correct: match.host_correct,
+        guest_correct: match.guest_correct,
+        host_answered: match.host_answered,
+        guest_answered: match.guest_answered,
+        winner_side: match.winner_side,
+        end_reason: match.end_reason,
+        started_at: match.started_at,
+        finished_at: match.finished_at,
+        question_ids: match.question_ids.slice(),
+        guest_answers: Object.values(answers.guest || {}).sort((a, b) => a.q_index - b.q_index),
+        host_answers: finished ? Object.values(answers.host || {}).sort((a, b) => a.q_index - b.q_index) : []
+      };
+    }
+
+    function expandHostPresence(ps, fallbackName) {
+      const finished = ps.status === "finished";
+      return {
+        id: ps.id,
+        room_code: ps.room_code,
+        mode: "pvp",
+        subject: ps.subject,
+        difficulty: ps.difficulty,
+        q_count: ps.q_count,
+        q_duration: ps.q_duration,
+        status: ps.status,
+        my_side: "guest",
+        guest_client_id: ps.guest_client_id || null,
+        host_name: ps.host_name,
+        guest_name: ps.guest_name || fallbackName || null,
+        host_ready: !!ps.host_ready,
+        guest_ready: !!ps.guest_ready,
+        host_score: ps.host_score || 0,
+        guest_score: ps.guest_score || 0,
+        host_correct: ps.host_correct || 0,
+        guest_correct: ps.guest_correct || 0,
+        host_answered: ps.host_answered || 0,
+        guest_answered: ps.guest_answered || 0,
+        winner_side: ps.winner_side || null,
+        end_reason: ps.end_reason || null,
+        started_at: ps.started_at || null,
+        finished_at: ps.finished_at || null,
+        questions: buildQuestions(ps.question_ids, finished),
+        my_answers: Array.isArray(ps.guest_answers) ? ps.guest_answers : [],
+        opp_answers: finished && Array.isArray(ps.host_answers) ? ps.host_answers : []
+      };
+    }
+
+    function trackPresence(payload) {
+      if (!channel || typeof channel.track !== "function") return;
       try {
-        channel.send({ type: "broadcast", event: "state_sync", payload: { state: snapshotFor("guest") } });
+        const res = channel.track(payload);
+        if (res && typeof res.catch === "function") res.catch(() => { });
+      } catch (e) { }
+    }
+
+    function broadcastState(forcePresence) {
+      if (!channel || role !== "host" || !match) return;
+      const pSig = `${match.status}|${match.guest_id || ""}|${match.guest_name || ""}|${match.host_ready}|${match.guest_ready}|${match.winner_side || ""}`;
+      if (forcePresence || pSig !== lastPresenceSig) {
+        lastPresenceSig = pSig;
+        trackPresence({ role: "host", state: compactHostPresence(), ts: Date.now() });
+      }
+      try {
+        const res = channel.send({ type: "broadcast", event: "state_sync", payload: { state: snapshotFor("guest") } });
+        if (res && typeof res.catch === "function") res.catch(() => { });
       } catch (e) { }
       if (listener) listener(snapshotFor("host"));
     }
 
     function flushWaiters(st, err) {
-      const list = pendingWaiters.splice(0, pendingWaiters.length);
-      list.forEach(w => { clearTimeout(w.tm); if (err) w.reject(err); else w.resolve(st); });
+      if (err) {
+        const list = pendingWaiters.splice(0, pendingWaiters.length);
+        list.forEach(w => { clearTimeout(w.tm); w.reject(err); });
+        return;
+      }
+      const remaining = [];
+      const ready = [];
+      pendingWaiters.forEach(w => {
+        if (!w.pred || w.pred(st)) ready.push(w);
+        else remaining.push(w);
+      });
+      pendingWaiters = remaining;
+      ready.forEach(w => { clearTimeout(w.tm); w.resolve(st); });
+    }
+
+    function detachVis() {
+      if (onVis && typeof document !== "undefined" && document.removeEventListener) {
+        try { document.removeEventListener("visibilitychange", onVis); } catch (e) { }
+      }
+      onVis = null;
     }
 
     function stopWatch() {
+      detachVis();
       flushWaiters(null, new Error("CANCELLED"));
       if (channel && sb) {
         try { sb.removeChannel(channel); } catch (e) { }
       }
       channel = null; listener = null;
+    }
+
+    function sendAndWait(fn, timeoutMs) {
+      let done;
+      try { done = Promise.resolve(fn()); } catch (e) { return Promise.resolve(); }
+      return Promise.race([
+        done.catch(() => { }),
+        new Promise(r => setTimeout(r, timeoutMs || 250))
+      ]);
+    }
+
+    function syncGuestsFromPresence() {
+      if (role !== "host" || !match || !channel || typeof channel.presenceState !== "function") return;
+      let st = null;
+      try { st = channel.presenceState(); } catch (e) { return; }
+      if (!st || typeof st !== "object") return;
+      const entries = [];
+      Object.values(st).forEach(arr => {
+        if (Array.isArray(arr)) arr.forEach(x => { if (x && x.role === "guest" && x.guestId) entries.push(x); });
+      });
+      if (!entries.length) return;
+      const g = match.guest_id
+        ? entries.find(x => x.guestId === match.guest_id)
+        : (match.status === "waiting" ? entries[0] : null);
+      if (!g) return;
+      let changed = false;
+      if (match.status === "waiting" && !match.guest_id) {
+        match.guest_id = g.guestId;
+        match.guest_name = sanitizeName(g.guestName);
+        match.guest_ready = !!g.ready;
+        changed = true;
+      } else if (match.status === "waiting" && match.guest_id === g.guestId) {
+        const cleanN = sanitizeName(g.guestName);
+        if (g.guestName && match.guest_name !== cleanN) { match.guest_name = cleanN; changed = true; }
+        if (match.guest_ready !== !!g.ready) { match.guest_ready = !!g.ready; changed = true; }
+      }
+      if (match.status === "waiting" && match.host_ready && match.guest_ready && match.guest_id) {
+        match.status = "active";
+        match.started_at = new Date().toISOString();
+        changed = true;
+      }
+      if (changed) broadcastState();
+    }
+
+    function tryResolveFromPresence() {
+      if (role !== "guest" || !channel || typeof channel.presenceState !== "function") return false;
+      let st = null;
+      try { st = channel.presenceState(); } catch (e) { return false; }
+      if (!st || typeof st !== "object") return false;
+      let hostEntry = null;
+      Object.values(st).forEach(arr => {
+        if (Array.isArray(arr)) arr.forEach(x => { if (x && x.role === "host" && x.state) hostEntry = x; });
+      });
+      if (!hostEntry) return false;
+      const ps = hostEntry.state;
+      if (pendingWaiters.length && !match) {
+        if (ps.status !== "waiting" || (ps.guest_client_id && ps.guest_client_id !== guestId)) {
+          flushWaiters(null, new Error("ROOM_FULL"));
+          return true;
+        }
+      }
+      if (ps.guest_client_id && ps.guest_client_id !== guestId) return false;
+      const expanded = expandHostPresence(ps, guestDisplayName);
+      match = expanded;
+      if (pendingWaiters.length) flushWaiters(expanded);
+      else if (listener && expanded.status === "cancelled") listener(expanded);
+      return true;
     }
 
     function handleHostEvent(event, payload) {
@@ -814,7 +1016,8 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
         }
         match.guest_id = p.guestId || "guest";
         match.guest_name = sanitizeName(p.guestName);
-        match.guest_ready = false;
+        if (p.ready !== undefined) match.guest_ready = !!p.ready;
+        else if (match.status === "waiting") match.guest_ready = false;
         broadcastState();
       } else if (event === "ready_req") {
         if (match.status !== "waiting" || p.guestId !== match.guest_id) return;
@@ -855,18 +1058,47 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       }
     }
 
+    function attachVis() {
+      detachVis();
+      if (typeof document === "undefined" || !document.addEventListener) return;
+      onVis = () => {
+        if (document.hidden || !channel || !match) return;
+        if (match.status === "finished" || match.status === "cancelled") return;
+        if (role === "host") {
+          syncGuestsFromPresence();
+          broadcastState(true);
+        } else {
+          trackPresence({ role: "guest", guestId, guestName: match.guest_name || guestDisplayName, ready: !!match.guest_ready });
+          try {
+            const res = channel.send({ type: "broadcast", event: "sync_req", payload: { guestId } });
+            if (res && typeof res.catch === "function") res.catch(() => { });
+          } catch (e) { }
+        }
+      };
+      document.addEventListener("visibilitychange", onVis);
+    }
+
     function openChannel(code, onReady) {
+      detachVis();
       if (channel && sb) { try { sb.removeChannel(channel); } catch (e) { } }
-      const ch = sb.channel("bloomi-room:" + code, { config: { broadcast: { ack: false, self: false } } });
+      const pKey = (role === "host" ? "host:" : "guest:") + clientId;
+      const ch = sb.channel("bloomi-room:" + code, {
+        config: {
+          broadcast: { ack: false, self: false },
+          presence: { key: pKey }
+        }
+      });
       channel = ch;
       if (role === "host") {
         ["join_req", "ready_req", "answer_req", "leave_req", "sync_req"].forEach(ev => {
           ch.on("broadcast", { event: ev }, msg => handleHostEvent(ev, msg && msg.payload));
         });
+        ch.on("presence", { event: "sync" }, () => syncGuestsFromPresence());
       } else {
         ch.on("broadcast", { event: "state_sync" }, msg => {
           const st = msg && msg.payload && msg.payload.state;
           if (!st) return;
+          if (st.guest_client_id && st.guest_client_id !== guestId) return;
           match = st;
           flushWaiters(st);
           if (listener) listener(st);
@@ -874,19 +1106,21 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
         ch.on("broadcast", { event: "room_full" }, msg => {
           if (msg && msg.payload && msg.payload.guestId === guestId) flushWaiters(null, new Error("ROOM_FULL"));
         });
+        ch.on("presence", { event: "sync" }, () => tryResolveFromPresence());
       }
+      attachVis();
       ch.subscribe(status => {
         if (status === "SUBSCRIBED" && onReady) onReady();
       });
     }
 
-    function waitNextState(timeoutMs) {
+    function waitNextState(timeoutMs, pred) {
       return new Promise((resolve, reject) => {
         const tm = setTimeout(() => {
           pendingWaiters = pendingWaiters.filter(w => w.tm !== tm);
           reject(new Error("ROOM_TIMEOUT"));
         }, timeoutMs || 3500);
-        pendingWaiters.push({ resolve, reject, tm });
+        pendingWaiters.push({ resolve, reject, tm, pred: typeof pred === "function" ? pred : null });
       });
     }
 
@@ -918,31 +1152,45 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
         };
         await new Promise((resolve, reject) => {
           const tm = setTimeout(() => reject(new Error("Kết nối phòng trực tuyến bị quá thời gian. Kiểm tra mạng Internet rồi thử lại.")), 6000);
-          openChannel(code, () => { clearTimeout(tm); resolve(); });
+          openChannel(code, () => {
+            clearTimeout(tm);
+            trackPresence({ role: "host", state: compactHostPresence(), ts: Date.now() });
+            resolve();
+          });
         });
         return snapshotFor("host");
       },
       async joinRoom(code, displayName) {
         if (!sb || typeof sb.channel !== "function") throw new Error("Không thể kết nối máy chủ phòng trực tuyến.");
-        const clean = String(code || "").trim().toUpperCase();
+        const clean = cleanRoomCode(code);
         if (clean.length < 4) throw new Error("INVALID_CODE");
         role = "guest";
-        guestId = "g-" + Math.random().toString(36).slice(2, 10);
+        match = null;
+        guestId = clientId;
         const name = sanitizeName(displayName);
+        guestDisplayName = name;
         return await new Promise((resolve, reject) => {
           let retryT = 0;
-          const waiter = waitNextState(4500);
+          let tries = 0;
+          const waiter = waitNextState(6500);
           waiter.then(st => { clearTimeout(retryT); resolve(st); }).catch(err => {
             clearTimeout(retryT);
             stopWatch();
             reject(new Error(err && err.message === "ROOM_FULL" ? "ROOM_FULL" : "ROOM_NOT_FOUND"));
           });
           openChannel(clean, () => {
+            trackPresence({ role: "guest", guestId, guestName: name, ready: false });
+            if (tryResolveFromPresence()) return;
             const sendJoin = () => {
-              try { channel && channel.send({ type: "broadcast", event: "join_req", payload: { guestId, guestName: name } }); } catch (e) { }
+              if (!pendingWaiters.length || !channel) return;
+              tries++;
+              try {
+                const res = channel.send({ type: "broadcast", event: "join_req", payload: { guestId, guestName: name, ready: false } });
+                if (res && typeof res.catch === "function") res.catch(() => { });
+              } catch (e) { }
+              if (tries < 5 && pendingWaiters.length) retryT = setTimeout(sendJoin, 1000);
             };
             sendJoin();
-            retryT = setTimeout(sendJoin, 900);
           });
         });
       },
@@ -955,6 +1203,9 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
           broadcastState();
           return snapshotFor("host");
         }
+        const gName = (match && match.guest_name) || guestDisplayName;
+        if (match) match.guest_ready = !!ready;
+        trackPresence({ role: "guest", guestId, guestName: gName, ready: !!ready });
         const p = waitNextState(3000);
         try { channel.send({ type: "broadcast", event: "ready_req", payload: { guestId, ready: !!ready } }); } catch (e) { }
         return await p.catch(() => match);
@@ -979,9 +1230,26 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
           return { duplicate: false, is_correct: isOk, points: pts, state: snapshotFor("host") };
         }
         const prevLen = (match && match.my_answers) ? match.my_answers.length : 0;
-        const p = waitNextState(3500);
-        try { channel.send({ type: "broadcast", event: "answer_req", payload: { guestId, qIndex: qi, choiceIndex: ci, elapsedMs } }); } catch (e) { }
-        const nextSt = await p;
+        let settled = false;
+        const p = waitNextState(4500, st => st.status === "finished" || (st.my_answers || []).some(a => a.q_index === qi));
+        const sendAns = () => {
+          if (settled || !channel) return;
+          try {
+            const res = channel.send({ type: "broadcast", event: "answer_req", payload: { guestId, qIndex: qi, choiceIndex: ci, elapsedMs } });
+            if (res && typeof res.catch === "function") res.catch(() => { });
+          } catch (e) { }
+        };
+        sendAns();
+        const retry1 = setTimeout(sendAns, 900);
+        const retry2 = setTimeout(sendAns, 2100);
+        let nextSt;
+        try {
+          nextSt = await p;
+        } finally {
+          settled = true;
+          clearTimeout(retry1);
+          clearTimeout(retry2);
+        }
         const myAns = (nextSt.my_answers || []).find(a => a.q_index === qi);
         return { duplicate: (nextSt.my_answers || []).length === prevLen, is_correct: !!(myAns && myAns.is_correct), points: myAns ? myAns.points : 0, state: nextSt };
       },
@@ -992,14 +1260,22 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       },
       async leaveMatch() {
         if (role === "host") {
-          if (match.status === "waiting") { match.status = "cancelled"; match.end_reason = "host_left"; }
-          else if (match.status === "active") { match.status = "finished"; match.winner_side = "guest"; match.end_reason = "forfeit"; match.finished_at = new Date().toISOString(); }
-          broadcastState();
+          if (match) {
+            if (match.status === "waiting") { match.status = "cancelled"; match.end_reason = "host_left"; }
+            else if (match.status === "active") { match.status = "finished"; match.winner_side = "guest"; match.end_reason = "forfeit"; match.finished_at = new Date().toISOString(); }
+          }
           const st = snapshotFor("host");
+          if (channel) {
+            await sendAndWait(() => channel.send({ type: "broadcast", event: "state_sync", payload: { state: snapshotFor("guest") } }), 250);
+            if (typeof channel.untrack === "function") await sendAndWait(() => channel.untrack(), 250);
+          }
           stopWatch();
           return st;
         }
-        try { channel && channel.send({ type: "broadcast", event: "leave_req", payload: { guestId } }); } catch (e) { }
+        if (channel) {
+          await sendAndWait(() => channel.send({ type: "broadcast", event: "leave_req", payload: { guestId } }), 250);
+          if (typeof channel.untrack === "function") await sendAndWait(() => channel.untrack(), 250);
+        }
         stopWatch();
         return null;
       },
@@ -1018,6 +1294,8 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
     needsSqlSetup: false,
     needsPvpPatch: false,
     creatingRoom: false,
+    joiningRoom: false,
+    _autoJoinedCode: "",
     onlineAdapter: null,
     activeAdapter: null,
     overview: null,
@@ -1051,9 +1329,13 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
     return createLocalPracticeAdapter(QMOD.QUESTIONS);
   }
 
-  function clearTimers() {
+  function stopTimersOnly() {
     if (ui.queueTimer) { clearInterval(ui.queueTimer); ui.queueTimer = 0; }
     if (ui.matchTimer) { clearInterval(ui.matchTimer); ui.matchTimer = 0; }
+  }
+
+  function clearTimers() {
+    stopTimersOnly();
     if (ui.activeAdapter && ui.activeAdapter.stopWatch) ui.activeAdapter.stopWatch();
   }
 
@@ -1123,9 +1405,16 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       if (ui.activeAdapter && ui.activeAdapter.watchMatch) {
         ui.activeAdapter.watchMatch(st.id, next => {
           ui.match = next;
-          if (next.status === "active") { ui.view = "match"; ui.qStartAt = Date.now(); startMatchTimer(); }
-          else if (next.status === "finished") finishMatch(next);
-          else if (next.status === "cancelled") { ui.view = "home"; clearTimers(); deps.toast("Phòng đã được hủy."); }
+          if (next.status === "active") {
+            const enteringMatch = ui.view !== "match";
+            ui.view = "match";
+            if (enteringMatch) { ui.qStartAt = Date.now(); startMatchTimer(); }
+          } else if (next.status === "finished") {
+            finishMatch(next);
+            return;
+          } else if (next.status === "cancelled") {
+            ui.view = "home"; ui.match = null; clearTimers(); deps.toast("Chủ phòng đã đóng phòng chờ.");
+          }
           paint();
         });
       }
@@ -1138,7 +1427,7 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       if (st.mode !== "ai" && ui.activeAdapter && ui.activeAdapter.watchMatch) {
         ui.activeAdapter.watchMatch(st.id, next => {
           ui.match = next;
-          if (next.status === "finished") finishMatch(next);
+          if (next.status === "finished") { finishMatch(next); return; }
           paint();
         });
       }
@@ -1241,10 +1530,10 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
             <h3>Đấu với bạn (Phòng riêng)</h3>
             <p class="small mut">Tạo mã phòng 6 ký tự, mời bạn cùng lớp vào thi đấu thời gian thực với bộ câu hỏi giống hệt nhau.</p>
             <div class="arena-join-row">
-              <button class="btn arena-full-btn" type="button" data-act="arena-create-pvp"${(!pvpReady || ui.creatingRoom) ? " disabled" : ""}>${ui.creatingRoom ? "Đang tạo phòng…" : "Tạo phòng riêng"}</button>
+              <button class="btn arena-full-btn" type="button" data-act="arena-create-pvp"${(!pvpReady || ui.creatingRoom || ui.joiningRoom) ? " disabled" : ""}>${ui.creatingRoom ? "Đang tạo phòng…" : "Tạo phòng riêng"}</button>
               <div class="arena-join-pair">
-                <input id="arena-join-inp" class="arena-code-inp" maxlength="8" placeholder="Mã phòng" value="${esc(ui.joinCode)}" aria-label="Mã phòng mời"${!pvpReady ? " disabled" : ""}>
-                <button class="btn ghost" type="button" data-act="arena-join-room"${!pvpReady ? " disabled" : ""}>Vào phòng</button>
+                <input id="arena-join-inp" class="arena-code-inp" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Mã phòng" value="${esc(ui.joinCode)}" aria-label="Mã phòng mời"${!pvpReady ? " disabled" : ""}>
+                <button class="btn ghost" type="button" data-act="arena-join-room"${(!pvpReady || ui.joiningRoom || ui.creatingRoom) ? " disabled" : ""}>${ui.joiningRoom ? "Đang vào…" : "Vào phòng"}</button>
               </div>
             </div>
           </div>
@@ -1307,7 +1596,8 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
   function lobbyHTML() {
     const m = ui.match; if (!m) return homeHTML();
     const myReady = m.my_side === "host" ? m.host_ready : m.guest_ready;
-    const inviteUrl = `${location.origin}${location.pathname}?join=${encodeURIComponent(m.room_code || "")}#arena`;
+    const inviteBase = typeof location !== "undefined" ? `${location.origin}${location.pathname}` : "";
+    const inviteUrl = `${inviteBase}?join=${encodeURIComponent(m.room_code || "")}#arena`;
     return `<div class="page">
       <header class="hero">
         <h1>Phòng đấu riêng</h1>
@@ -1512,6 +1802,7 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
     }
     if (act === "arena-start-ai") {
       try {
+        clearTimers();
         const adapter = getAdapter(true);
         ui.activeAdapter = adapter;
         const st = await adapter.createMatch(Object.assign({}, ui.cfg, { mode: "ai", display_name: displayName }));
@@ -1522,9 +1813,10 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       return true;
     }
     if (act === "arena-create-pvp") {
-      if (ui.creatingRoom) return true;
+      if (ui.creatingRoom || ui.joiningRoom) return true;
       const sb = deps && deps.getSb ? deps.getSb() : null;
       if (!sb) { deps.toast("Không có kết nối Supabase để tạo phòng trực tuyến."); return true; }
+      clearTimers();
       ui.creatingRoom = true; paint();
       try {
         const cfg = Object.assign({}, ui.cfg, { mode: "pvp", display_name: displayName });
@@ -1555,18 +1847,23 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       return true;
     }
     if (act === "arena-join-room") {
+      if (ui.joiningRoom || ui.creatingRoom) return true;
       const inp = document.getElementById("arena-join-inp");
-      const code = (inp ? inp.value : ui.joinCode).trim().toUpperCase();
+      const code = cleanRoomCode(inp ? inp.value : ui.joinCode);
       ui.joinCode = code;
-      if (code.length < 4) { deps.toast("Nhập mã phòng gồm 6 ký tự."); return true; }
+      if (code.length < 4) { deps.toast("Nhập mã phòng gồm 6 ký tự (hoặc dán link mời)."); return true; }
+      if (!code.startsWith("RW") && !user) { deps.toast("Mã phòng xếp hạng này cần đăng nhập tài khoản để tham gia."); return true; }
       const sb = deps && deps.getSb ? deps.getSb() : null;
       if (!sb) { deps.toast("Không có kết nối Supabase để vào phòng."); return true; }
+      clearTimers();
+      ui.joiningRoom = true; paint();
       try {
         if (!code.startsWith("RW") && user && !ui.needsSqlSetup && !ui.needsPvpPatch) {
           if (!ui.onlineAdapter) ui.onlineAdapter = createSupabaseArenaAdapter(sb);
           try {
             const st = await ui.onlineAdapter.joinRoom(code, displayName);
             ui.activeAdapter = ui.onlineAdapter;
+            ui.joiningRoom = false;
             enterMatchState(st, ui.onlineAdapter);
             return true;
           } catch (e) {
@@ -1577,8 +1874,15 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
         const rt = createRealtimeRoomAdapter(sb, QMOD.QUESTIONS);
         ui.activeAdapter = rt;
         const st = await rt.joinRoom(code, displayName);
+        ui.joiningRoom = false;
         enterMatchState(st, rt);
-      } catch (e) { deps.toast(friendlyErr(e)); }
+      } catch (e) {
+        ui.joiningRoom = false;
+        deps.toast(friendlyErr(e));
+        paint();
+      } finally {
+        ui.joiningRoom = false;
+      }
       return true;
     }
     if (act === "arena-toggle-ready") {
@@ -1601,6 +1905,7 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
     }
     if (act === "arena-quick-start") {
       try {
+        clearTimers();
         const adapter = getAdapter(true);
         if (adapter.kind !== "supabase") throw new Error("Cần đăng nhập và kích hoạt SQL Supabase để ghép trận nhanh.");
         ui.activeAdapter = adapter;
@@ -1635,8 +1940,14 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
     if (act === "arena-leave") {
       const mid = ui.match && ui.match.id;
       const ad = ui.activeAdapter;
+      stopTimersOnly();
+      try {
+        if (mid && ad) {
+          const st = await ad.leaveMatch(mid);
+          if (st && st.status === "finished") { clearTimers(); await finishMatch(st); return true; }
+        }
+      } catch (e) { }
       clearTimers();
-      try { if (mid && ad) { const st = await ad.leaveMatch(mid); if (st && st.status === "finished") { await finishMatch(st); return true; } } } catch (e) { }
       ui.match = null; ui.view = "home";
       await loadOverview();
       return true;
@@ -1650,6 +1961,14 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
     return false;
   }
 
+  function handleInput(el) {
+    if (el && el.id === "arena-join-inp") {
+      ui.joinCode = String(el.value || "");
+      return true;
+    }
+    return false;
+  }
+
   function handleChange(el) {
     if (!el || !el.dataset) return false;
     const key = el.dataset.arenaCfg;
@@ -1658,34 +1977,54 @@ grant execute on function public.arena_create_match(text, text, text, int, int, 
       if (ui.view === "home") paint();
       return true;
     }
-    if (el.id === "arena-join-inp") { ui.joinCode = String(el.value || "").toUpperCase(); return true; }
+    if (el.id === "arena-join-inp") { ui.joinCode = String(el.value || ""); return true; }
     return false;
   }
 
   function onEnter(joinCode) {
-    if (joinCode) ui.joinCode = String(joinCode).trim().toUpperCase();
+    const clean = joinCode ? cleanRoomCode(joinCode) : "";
+    if (clean.length >= 4) ui.joinCode = clean;
     if (ui.view === "home") loadOverview();
     else if (ui.view === "match") startMatchTimer();
+    if (clean.length >= 4 && (ui.view === "home" || ui.view === "report") && !ui.joiningRoom && !ui.creatingRoom && ui._autoJoinedCode !== clean) {
+      ui._autoJoinedCode = clean;
+      try {
+        if (typeof history !== "undefined" && history.replaceState && typeof location !== "undefined") {
+          history.replaceState(null, "", location.pathname + "#arena");
+        }
+      } catch (e) { }
+      if (deps && deps.getSb && deps.getSb()) {
+        setTimeout(() => handleAction("arena-join-room"), 30);
+      }
+    }
   }
 
   function onLeave() {
-    clearTimers();
-    if (ui.view === "queue" && ui.activeAdapter && ui.activeAdapter.quickQueue) {
-      ui.activeAdapter.quickQueue("cancel", ui.cfg).catch(() => { });
+    if (ui.view === "queue") {
+      if (ui.activeAdapter && ui.activeAdapter.quickQueue) {
+        ui.activeAdapter.quickQueue("cancel", ui.cfg).catch(() => { });
+      }
+      clearTimers();
       ui.view = "home";
+      return;
     }
+    if (ui.view === "lobby" || ui.view === "match") {
+      stopTimersOnly();
+      return;
+    }
+    clearTimers();
   }
 
   function init(d) {
     deps = d;
-    if (d && d.initialJoin) ui.joinCode = String(d.initialJoin).toUpperCase();
+    if (d && d.initialJoin) ui.joinCode = cleanRoomCode(d.initialJoin);
   }
 
   const API = {
     BADGES, DECO_REWARDS, AI_ACCURACY, AI_NAMES,
-    scoreAnswer, decideWinner, computeArenaBadges, computeDecorativeRewards, matchDecorativeXP, buildPostMatchReport,
+    cleanRoomCode, scoreAnswer, decideWinner, computeArenaBadges, computeDecorativeRewards, matchDecorativeXP, buildPostMatchReport,
     createSupabaseArenaAdapter, createRealtimeRoomAdapter, createMemoryArenaServer, createLocalPracticeAdapter,
-    init, render, handleAction, handleChange, onEnter, onLeave, loadOverview
+    init, render, handleAction, handleInput, handleChange, onEnter, onLeave, loadOverview
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.BloomiArena = API;
 })(typeof window !== "undefined" ? window : this);

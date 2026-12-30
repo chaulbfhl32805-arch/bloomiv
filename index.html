@@ -2104,13 +2104,13 @@
   <div id="auth-view" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="src/streak.js"></script>
-  <script src="src/garden.js"></script>
-  <script src="src/knowledge-base.js"></script>
-  <script src="src/learning-ai.js"></script>
-  <script src="src/arena-questions.js"></script>
-  <script src="src/arena.js"></script>
-  <script src="src/voice-input.js"></script>
+  <script src="src/streak.js?v=20261230d"></script>
+  <script src="src/garden.js?v=20261230d"></script>
+  <script src="src/knowledge-base.js?v=20261230d"></script>
+  <script src="src/learning-ai.js?v=20261230d"></script>
+  <script src="src/arena-questions.js?v=20261230d"></script>
+  <script src="src/arena.js?v=20261230d"></script>
+  <script src="src/voice-input.js?v=20261230d"></script>
   <script>
     (() => {
       "use strict";
@@ -4098,6 +4098,22 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           navRoutes().map(([id, full, short, ic]) => `<a href="#${id}" data-p="${id}">${icon(ic)}<span class="full">${full}</span><span class="short">${short}</span></a>`).join("") +
           `<div class="navfoot">${user ? `<div class="acct"><b>${esc(label)}</b>${user.email && label !== user.email ? `<br>${esc(user.email)}` : ""}<br><span class="syncst">${esc(syncState)}</span></div><button class="themebtn" data-act="logout">Đăng xuất</button>` : (CLOUD ? `<div class="acct">Chế độ lưu trên máy</div><button class="themebtn" data-act="open-auth">Đăng nhập / Đăng ký</button>` : "")}<button class="themebtn" data-act="theme">Đổi sáng / tối</button></div>`;
       }
+      function paintArenaSafe() {
+        if (!BAR) return;
+        const prevInp = $("#arena-join-inp");
+        const wasFocused = !!prevInp && document.activeElement === prevInp;
+        const selStart = wasFocused ? prevInp.selectionStart : null;
+        const selEnd = wasFocused ? prevInp.selectionEnd : null;
+        if (prevInp && BAR.handleInput) BAR.handleInput(prevInp);
+        $("#main").innerHTML = BAR.render();
+        if (wasFocused) {
+          const nextInp = $("#arena-join-inp");
+          if (nextInp) {
+            nextInp.focus();
+            try { if (selStart !== null && selEnd !== null) nextInp.setSelectionRange(selStart, selEnd); } catch (e) { }
+          }
+        }
+      }
       function route() {
         const rawHash = location.hash.slice(1);
         const [hashPage, hashQs] = rawHash.split("?");
@@ -4113,7 +4129,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         } catch (e) { }
         if (p === "arena" && BAR) BAR.onEnter(joinCode);
         if (p !== "admin") { syncGarden(); autoSuggest(p); } else ensureAdminLoaded();
-        $("#main").innerHTML = PAGES[p]();
+        if (p === "arena" && BAR) paintArenaSafe(); else $("#main").innerHTML = PAGES[p]();
         if (p === "garden") G3D.mount();
         document.querySelectorAll("#nav a").forEach(a => { const on = a.dataset.p === p; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
         checkReminder();
@@ -4917,7 +4933,12 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
           await Promise.all([checkAdminStatus(), loadSharedAiConfig()]);
           if (!user || user.uid !== u.uid) return;
           closeAuth();
-          if (isAdminUser() && (!location.hash || location.hash === "#dashboard")) {
+          const hasArenaJoin = /[?&]join=[A-Za-z0-9_-]{4,}/i.test(location.search + location.hash);
+          if (hasArenaJoin) {
+            if (!/^#arena(\?|$)/.test(location.hash || "")) {
+              try { history.replaceState(null, "", location.pathname + location.search + "#arena"); } catch (e) { location.hash = "arena"; }
+            }
+          } else if (isAdminUser() && (!location.hash || location.hash === "#dashboard")) {
             try { history.replaceState(null, "", location.pathname + location.search + "#admin"); } catch (e) { location.hash = "admin"; }
           }
           renderNav(); route(); syncGarden(false);
@@ -4936,6 +4957,9 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
         KEY = "gieo:v1"; S = load(); editing = null;
         setSync(""); closeAuth();
         logVisit();
+        if (/[?&]join=[A-Za-z0-9_-]{4,}/i.test(location.search + location.hash) && !/^#arena(\?|$)/.test(location.hash || "")) {
+          try { history.replaceState(null, "", location.pathname + location.search + "#arena"); } catch (e) { location.hash = "arena"; }
+        }
         renderNav(); route(); syncGarden(false);
         toast("Đang dùng chế độ lưu trên thiết bị này");
       }
@@ -5596,6 +5620,7 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
       });
 
       document.addEventListener("input", e => {
+        if (BAR && BAR.handleInput && BAR.handleInput(e.target)) return;
         if (e.target && e.target.id === "admSearch") {
           admState.q = e.target.value;
           const box = $("#admResults"); if (box) box.innerHTML = renderAdminTables();
@@ -5830,7 +5855,7 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
           getArenaState: () => S.arena,
           isArenaRoute: () => current === "arena",
           toast: m => toast(m),
-          paint: () => { if (current === "arena") $("#main").innerHTML = BAR.render(); },
+          paint: () => { if (current === "arena") paintArenaSafe(); },
           awardRewards: r => {
             if (!r || !r.matchId) return;
             if (!S.arena || typeof S.arena !== "object") S.arena = { xp: 0, badges: {}, decos: {}, rewarded: {} };

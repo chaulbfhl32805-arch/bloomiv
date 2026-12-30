@@ -35,13 +35,13 @@ test("bảo toàn toàn bộ tuyến trang, Gemini AI và công thức chu kỳ 
   assert.match(HTML, /easy:\s*\{\s*name:\s*"Easy Start",\s*focus:\s*10,\s*brk:\s*3\s*\}/);
   assert.match(HTML, /classic:\s*\{\s*name:\s*"Classic",\s*focus:\s*25,\s*brk:\s*5\s*\}/);
   assert.match(HTML, /deep:\s*\{\s*name:\s*"Deep Focus",\s*focus:\s*40,\s*brk:\s*10\s*\}/);
-  assert.match(HTML, /<script src="src\/streak\.js"><\/script>/);
-  assert.match(HTML, /<script src="src\/garden\.js"><\/script>/);
-  assert.match(HTML, /<script src="src\/knowledge-base\.js"><\/script>/);
-  assert.match(HTML, /<script src="src\/learning-ai\.js"><\/script>/);
-  assert.match(HTML, /<script src="src\/arena-questions\.js"><\/script>/);
-  assert.match(HTML, /<script src="src\/arena\.js"><\/script>/);
-  assert.match(HTML, /<script src="src\/voice-input\.js"><\/script>/);
+  assert.match(HTML, /<script src="src\/streak\.js(?:\?v=[\w.-]+)?"><\/script>/);
+  assert.match(HTML, /<script src="src\/garden\.js(?:\?v=[\w.-]+)?"><\/script>/);
+  assert.match(HTML, /<script src="src\/knowledge-base\.js(?:\?v=[\w.-]+)?"><\/script>/);
+  assert.match(HTML, /<script src="src\/learning-ai\.js(?:\?v=[\w.-]+)?"><\/script>/);
+  assert.match(HTML, /<script src="src\/arena-questions\.js(?:\?v=[\w.-]+)?"><\/script>/);
+  assert.match(HTML, /<script src="src\/arena\.js(?:\?v=[\w.-]+)?"><\/script>/);
+  assert.match(HTML, /<script src="src\/voice-input\.js(?:\?v=[\w.-]+)?"><\/script>/);
   assert.match(HTML, /voice-quick/);
   assert.match(HTML, /window\.BloomiVoice/);
   // Kiểm tra vườn 3D dùng Three.js bản cố định 0.160.0, nạp lười, đủ 4 giống cây và dọn dẹp khi rời trang

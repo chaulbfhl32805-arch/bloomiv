@@ -281,3 +281,150 @@ test("createRealtimeRoomAdapter đồng bộ thật 2 người chơi (tạo phò
   assert.ok(guestState.questions[0].explanation.length > 0);
   host.stopWatch(); guest.stopWatch();
 });
+
+test("cleanRoomCode trích xuất đúng mã phòng từ chuỗi thường, có khoảng trắng/gạch và link mời", () => {
+  assert.equal(A.cleanRoomCode("rw9sx7"), "RW9SX7");
+  assert.equal(A.cleanRoomCode("  rw-9s x7 "), "RW9SX7");
+  assert.equal(A.cleanRoomCode("Mã phòng: RW9SX7"), "RW9SX7");
+  assert.equal(A.cleanRoomCode("https://chaulbfhl32805-arch.github.io/bloomiv/?join=RW9SX7#arena"), "RW9SX7");
+  assert.equal(A.cleanRoomCode("https://chaulbfhl32805-arch.github.io/bloomiv/#arena?join=ab12cd"), "AB12CD");
+  assert.equal(A.cleanRoomCode("  "), "");
+});
+
+test("createRealtimeRoomAdapter dùng Presence để Guest vẫn vào sảnh chờ khi tab Host bị đóng băng", async () => {
+  const topics = new Map();
+  let hostFrozen = false;
+
+  const getRoom = topic => {
+    if (!topics.has(topic)) topics.set(topic, { peers: [], presence: new Map() });
+    return topics.get(topic);
+  };
+
+  const makeSb = isHost => ({
+    channel(topic, opts) {
+      const pKey = (opts && opts.config && opts.config.presence && opts.config.presence.key) || Math.random().toString(36).slice(2);
+      const room = getRoom(topic);
+      const ch = {
+        handlers: {},
+        presenceHandlers: [],
+        on(type, filter, fn) {
+          if (type === "broadcast") ch.handlers[filter.event] = fn;
+          if (type === "presence") ch.presenceHandlers.push(fn);
+          return ch;
+        },
+        presenceState() {
+          const out = {};
+          room.presence.forEach((val, key) => { out[key] = [val]; });
+          return out;
+        },
+        async track(payload) {
+          room.presence.set(pKey, payload);
+          room.peers.forEach(peer => {
+            if (isHost && peer === ch && hostFrozen) return;
+            peer.presenceHandlers.forEach(fn => fn());
+          });
+          return "ok";
+        },
+        async untrack() {
+          room.presence.delete(pKey);
+          room.peers.forEach(peer => peer.presenceHandlers.forEach(fn => fn()));
+          return "ok";
+        },
+        subscribe(cb) {
+          room.peers.push(ch);
+          setImmediate(() => {
+            cb && cb("SUBSCRIBED");
+            ch.presenceHandlers.forEach(fn => fn());
+          });
+          return ch;
+        },
+        send(msg) {
+          room.peers.forEach(peer => {
+            if (peer === ch) return;
+            if (peer._isHost && hostFrozen) return;
+            if (peer.handlers[msg.event]) peer.handlers[msg.event]({ payload: msg.payload });
+          });
+          return Promise.resolve("ok");
+        },
+        _isHost: isHost
+      };
+      return ch;
+    },
+    removeChannel(ch) {
+      topics.forEach(room => {
+        room.peers = room.peers.filter(p => p !== ch);
+      });
+    }
+  });
+
+  const host = A.createRealtimeRoomAdapter(makeSb(true), Q.QUESTIONS);
+  const guest = A.createRealtimeRoomAdapter(makeSb(false), Q.QUESTIONS);
+
+  let hostState = await host.createMatch({ mode: "pvp", subject: "math", difficulty: "beginner", q_count: 10, q_duration: 20, display_name: "Minh" });
+  host.watchMatch(hostState.id, st => { hostState = st; });
+  await new Promise(r => setImmediate(r));
+
+  // Đóng băng tab Host (giả lập chuyển sang Zalo/Messenger trên điện thoại)
+  hostFrozen = true;
+
+  const guestState = await guest.joinRoom(hostState.room_code, "Lan");
+  assert.equal(guestState.my_side, "guest");
+  assert.equal(guestState.room_code, hostState.room_code);
+  assert.equal(guestState.host_name, "Minh");
+  assert.equal(guestState.questions.length, 10);
+  assert.equal(guestState.questions[0].correct_index, undefined, "không lộ đáp án trong Presence");
+
+  // Khi tab Host mở lại và đồng bộ Presence, Host tự nhận Guest vào phòng
+  hostFrozen = false;
+  const room = topics.get("bloomi-room:" + hostState.room_code);
+  room.peers.forEach(p => p.presenceHandlers.forEach(fn => fn()));
+  assert.equal(hostState.guest_name, "Lan");
+
+  await host.leaveMatch();
+  await guest.leaveMatch();
+});
+
+test("handleInput giữ nguyên mã phòng khi loadOverview repaint và onLeave không hủy kênh phòng khi ở lobby", async () => {
+  let removed = 0;
+  let rendered = "";
+  const sb = {
+    channel() {
+      const ch = {
+        on() { return ch; },
+        subscribe(cb) { setImmediate(() => cb && cb("SUBSCRIBED")); return ch; },
+        send() { return Promise.resolve("ok"); },
+        track() { return Promise.resolve("ok"); },
+        untrack() { return Promise.resolve("ok"); },
+        presenceState() { return {}; }
+      };
+      return ch;
+    },
+    removeChannel() { removed++; }
+  };
+
+  A.init({
+    getSb: () => sb,
+    getUser: () => null,
+    hasCloud: () => true,
+    getDisplayName: () => "TestUser",
+    getArenaState: () => ({ xp: 0 }),
+    isArenaRoute: () => true,
+    toast: () => {},
+    paint: () => { rendered = A.render(); },
+    awardRewards: () => {}
+  });
+
+  A.handleInput({ id: "arena-join-inp", value: "rw12ab" });
+  await A.loadOverview();
+  assert.match(rendered, /value="rw12ab"/i, "loadOverview không được xóa mã đang gõ");
+
+  await A.handleAction("arena-create-pvp");
+  assert.match(A.render(), /arena-code-big/);
+  const beforeLeave = removed;
+  A.onLeave();
+  assert.equal(removed, beforeLeave, "rời tab #arena tạm thời khi đang ở lobby không được hủy kênh phòng");
+
+  await A.handleAction("arena-leave");
+  assert.ok(removed > beforeLeave, "chủ động rời phòng phải dọn kênh");
+});
+
