@@ -636,11 +636,388 @@
     };
   }
 
+  const PVP_PATCH_SQL = `-- Bản vá nhanh cho Phòng riêng PvP (thay gen_random_bytes bằng gen_random_uuid)
+create or replace function public.arena_create_match(
+  p_mode text,
+  p_subject text,
+  p_difficulty text,
+  p_q_count int,
+  p_q_duration int,
+  p_display_name text default null
+)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_uid uuid := auth.uid();
+  v_name text := public._arena_clean_name(p_display_name);
+  v_mode text := case when p_mode = 'ai' then 'ai' else 'pvp' end;
+  v_subj text := coalesce(nullif(p_subject, ''), 'mixed');
+  v_diff text := case when p_difficulty in ('beginner','intermediate','advanced','expert') then p_difficulty else 'intermediate' end;
+  v_cnt int := greatest(10, least(15, coalesce(p_q_count, 10)));
+  v_dur int := greatest(10, least(60, coalesce(p_q_duration, 20)));
+  v_qids text[];
+  v_code text;
+  v_mid uuid;
+  v_ai_name text;
+  v_ai_acc numeric;
+  v_plan jsonb := '[]'::jsonb;
+  v_i int;
+  v_is_ok boolean;
+  v_ms int;
+  v_pts int;
+begin
+  if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
+  if not public._arena_rate_check(v_uid, 'create_match', 800) then
+    raise exception 'RATE_LIMITED';
+  end if;
+  if v_subj not in ('mixed','math','physics','chemistry','biology','english','literature','history','geography','informatics') then
+    v_subj := 'mixed';
+  end if;
+  v_qids := public._arena_pick_questions(v_subj, v_diff, v_cnt);
+  if v_mode = 'pvp' then
+    loop
+      v_code := upper(substr(translate(replace(gen_random_uuid()::text, '-', ''), '01', 'GH'), 1, 6));
+      exit when not exists (select 1 from public.arena_matches where room_code = v_code);
+    end loop;
+    insert into public.arena_matches (
+      room_code, mode, subject, difficulty, q_count, q_duration, status,
+      host_id, host_name, host_ready, question_ids
+    ) values (
+      v_code, 'pvp', v_subj, v_diff, array_length(v_qids, 1), v_dur, 'waiting',
+      v_uid, v_name, false, v_qids
+    ) returning id into v_mid;
+  else
+    v_ai_acc := case v_diff when 'beginner' then 0.55 when 'intermediate' then 0.72 when 'advanced' then 0.85 else 0.94 end;
+    v_ai_name := case v_diff
+      when 'beginner' then 'AI Mạ Non'
+      when 'intermediate' then 'AI Bông Xanh'
+      when 'advanced' then 'AI Hạt Vàng'
+      else 'AI Học Giả'
+    end;
+    insert into public.arena_matches (
+      mode, subject, difficulty, q_count, q_duration, status,
+      host_id, host_name, host_ready, guest_ready,
+      ai_name, ai_difficulty, question_ids, started_at
+    ) values (
+      'ai', v_subj, v_diff, array_length(v_qids, 1), v_dur, 'active',
+      v_uid, v_name, true, true,
+      v_ai_name, v_diff, v_qids, now()
+    ) returning id into v_mid;
+    for v_i in 0 .. (array_length(v_qids, 1) - 1) loop
+      v_is_ok := random() < v_ai_acc;
+      v_ms := greatest(1500, least(v_dur * 1000 - 500, round(v_dur * 1000 * (0.28 + random() * 0.45))::int));
+      v_pts := public._arena_score_answer(v_is_ok, v_ms, v_dur, 0);
+      v_plan := v_plan || jsonb_build_array(jsonb_build_object(
+        'q_index', v_i, 'is_correct', v_is_ok, 'elapsed_ms', v_ms, 'points', v_pts
+      ));
+    end loop;
+    insert into public.arena_match_secrets (match_id, ai_plan) values (v_mid, v_plan);
+  end if;
+  return public._arena_build_state(v_mid, v_uid);
+end;
+$$;
+revoke all on function public.arena_create_match(text, text, text, int, int, text) from public, anon;
+grant execute on function public.arena_create_match(text, text, text, int, int, text) to authenticated;`;
+
+  /* ================= Adapter 4: Phòng riêng PvP thời gian thực qua Supabase Realtime Broadcast ================= */
+  function createRealtimeRoomAdapter(sb, questionBank) {
+    const bank = Array.isArray(questionBank) && questionBank.length ? questionBank : QMOD.QUESTIONS;
+    const byId = new Map(bank.map(q => [q.id, q]));
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let channel = null;
+    let role = ""; // "host" | "guest"
+    let match = null;
+    let answers = {}; // host: { qi: row }, guest: { qi: row }
+    let listener = null;
+    let guestId = "g-" + Math.random().toString(36).slice(2, 10);
+    let myClientId = "h-" + Math.random().toString(36).slice(2, 10);
+    let pendingWaiters = [];
+
+    function genRoomCode() {
+      let c = "RW";
+      for (let i = 0; i < 4; i++) c += alphabet[Math.floor(Math.random() * alphabet.length)];
+      return c;
+    }
+
+    function snapshotFor(side) {
+      if (!match) return null;
+      const finished = match.status === "finished";
+      const questions = match.question_ids.map((qid, idx) => {
+        const q = byId.get(qid);
+        const base = { q_index: idx, id: q.id, subject: q.subject, difficulty: q.difficulty, q_type: q.q_type, prompt: q.prompt, options: q.options.slice() };
+        if (finished) { base.correct_index = q.correct_index; base.explanation = q.explanation; base.source_ref = q.source_ref; }
+        return base;
+      });
+      const myMap = side === "host" ? (answers.host || {}) : (answers.guest || {});
+      const oppMap = side === "host" ? (answers.guest || {}) : (answers.host || {});
+      return {
+        id: match.id,
+        room_code: match.room_code,
+        mode: "pvp",
+        subject: match.subject,
+        difficulty: match.difficulty,
+        q_count: match.q_count,
+        q_duration: match.q_duration,
+        status: match.status,
+        my_side: side,
+        host_name: match.host_name,
+        guest_name: match.guest_name,
+        host_ready: match.host_ready,
+        guest_ready: match.guest_ready,
+        host_score: match.host_score,
+        guest_score: match.guest_score,
+        host_correct: match.host_correct,
+        guest_correct: match.guest_correct,
+        host_answered: match.host_answered,
+        guest_answered: match.guest_answered,
+        winner_side: match.winner_side,
+        end_reason: match.end_reason,
+        started_at: match.started_at,
+        finished_at: match.finished_at,
+        questions,
+        my_answers: Object.values(myMap).sort((a, b) => a.q_index - b.q_index),
+        opp_answers: finished ? Object.values(oppMap).sort((a, b) => a.q_index - b.q_index) : []
+      };
+    }
+
+    function broadcastState() {
+      if (!channel || role !== "host" || !match) return;
+      try {
+        channel.send({ type: "broadcast", event: "state_sync", payload: { state: snapshotFor("guest") } });
+      } catch (e) { }
+      if (listener) listener(snapshotFor("host"));
+    }
+
+    function flushWaiters(st, err) {
+      const list = pendingWaiters.splice(0, pendingWaiters.length);
+      list.forEach(w => { clearTimeout(w.tm); if (err) w.reject(err); else w.resolve(st); });
+    }
+
+    function stopWatch() {
+      flushWaiters(null, new Error("CANCELLED"));
+      if (channel && sb) {
+        try { sb.removeChannel(channel); } catch (e) { }
+      }
+      channel = null; listener = null;
+    }
+
+    function handleHostEvent(event, payload) {
+      if (role !== "host" || !match) return;
+      const p = payload || {};
+      if (event === "join_req") {
+        if (match.guest_id && match.guest_id !== p.guestId) {
+          try { channel.send({ type: "broadcast", event: "room_full", payload: { guestId: p.guestId } }); } catch (e) { }
+          return;
+        }
+        if (match.status !== "waiting" && match.guest_id !== p.guestId) {
+          try { channel.send({ type: "broadcast", event: "room_full", payload: { guestId: p.guestId } }); } catch (e) { }
+          return;
+        }
+        match.guest_id = p.guestId || "guest";
+        match.guest_name = sanitizeName(p.guestName);
+        match.guest_ready = false;
+        broadcastState();
+      } else if (event === "ready_req") {
+        if (match.status !== "waiting" || p.guestId !== match.guest_id) return;
+        match.guest_ready = !!p.ready;
+        if (match.host_ready && match.guest_ready && match.guest_id) {
+          match.status = "active";
+          match.started_at = new Date().toISOString();
+        }
+        broadcastState();
+      } else if (event === "answer_req") {
+        if (match.status !== "active" || p.guestId !== match.guest_id) return;
+        const qi = clampInt(p.qIndex, 0, match.q_count - 1, -1);
+        if (qi < 0 || (answers.guest && answers.guest[qi])) { broadcastState(); return; }
+        const q = byId.get(match.question_ids[qi]);
+        const ci = clampInt(p.choiceIndex, 0, q.options.length - 1, 0);
+        const elapsed = Math.max(300, Math.min(match.q_duration * 1000, Math.round(Number(p.elapsedMs) || match.q_duration * 1000)));
+        const isOk = ci === q.correct_index;
+        const pts = scoreAnswer(isOk, elapsed, match.q_duration, match.guest_wrong_streak);
+        answers.guest = answers.guest || {};
+        answers.guest[qi] = { q_index: qi, choice_index: ci, is_correct: isOk, elapsed_ms: elapsed, points: pts };
+        match.guest_score += pts; match.guest_answered++;
+        if (isOk) { match.guest_correct++; match.guest_wrong_streak = 0; } else match.guest_wrong_streak++;
+        if (match.host_answered >= match.q_count && match.guest_answered >= match.q_count) {
+          match.status = "finished"; match.end_reason = "completed"; match.finished_at = new Date().toISOString();
+          match.winner_side = decideWinner("pvp", match.host_correct, match.guest_correct, match.host_score, match.guest_score);
+        }
+        broadcastState();
+      } else if (event === "leave_req") {
+        if (p.guestId !== match.guest_id) return;
+        if (match.status === "waiting") {
+          match.guest_id = null; match.guest_name = null; match.guest_ready = false;
+        } else if (match.status === "active") {
+          match.status = "finished"; match.winner_side = "host"; match.end_reason = "forfeit"; match.finished_at = new Date().toISOString();
+        }
+        broadcastState();
+      } else if (event === "sync_req") {
+        broadcastState();
+      }
+    }
+
+    function openChannel(code, onReady) {
+      if (channel && sb) { try { sb.removeChannel(channel); } catch (e) { } }
+      const ch = sb.channel("bloomi-room:" + code, { config: { broadcast: { ack: false, self: false } } });
+      channel = ch;
+      if (role === "host") {
+        ["join_req", "ready_req", "answer_req", "leave_req", "sync_req"].forEach(ev => {
+          ch.on("broadcast", { event: ev }, msg => handleHostEvent(ev, msg && msg.payload));
+        });
+      } else {
+        ch.on("broadcast", { event: "state_sync" }, msg => {
+          const st = msg && msg.payload && msg.payload.state;
+          if (!st) return;
+          match = st;
+          flushWaiters(st);
+          if (listener) listener(st);
+        });
+        ch.on("broadcast", { event: "room_full" }, msg => {
+          if (msg && msg.payload && msg.payload.guestId === guestId) flushWaiters(null, new Error("ROOM_FULL"));
+        });
+      }
+      ch.subscribe(status => {
+        if (status === "SUBSCRIBED" && onReady) onReady();
+      });
+    }
+
+    function waitNextState(timeoutMs) {
+      return new Promise((resolve, reject) => {
+        const tm = setTimeout(() => {
+          pendingWaiters = pendingWaiters.filter(w => w.tm !== tm);
+          reject(new Error("ROOM_TIMEOUT"));
+        }, timeoutMs || 3500);
+        pendingWaiters.push({ resolve, reject, tm });
+      });
+    }
+
+    return {
+      kind: "realtime",
+      isRanked: false,
+      async getOverview() { return { ok: true, needsSqlSetup: false, data: { stats: { total: 0, wins: 0, losses: 0, draws: 0, win_rate: 0, accuracy: 0, best_10q_accuracy: 0, win_streak: 0, best_win_streak: 0 }, recent: [], leaderboard: [] } }; },
+      async createMatch(cfg) {
+        if (!sb || typeof sb.channel !== "function") throw new Error("Không thể kết nối máy chủ phòng trực tuyến.");
+        role = "host";
+        const code = genRoomCode();
+        const subj = cfg.subject || "mixed";
+        const diff = AI_ACCURACY[cfg.difficulty] ? cfg.difficulty : "intermediate";
+        const cnt = clampInt(cfg.q_count, 10, 15, 10);
+        const dur = clampInt(cfg.q_duration, 10, 60, 20);
+        const id = "rt-" + code + "-" + Date.now().toString(36);
+        const picked = QMOD.selectMatchQuestions(bank, subj, diff, cnt, id);
+        answers = { host: {}, guest: {} };
+        match = {
+          id, room_code: code, mode: "pvp", subject: subj, difficulty: diff,
+          q_count: picked.length, q_duration: dur, status: "waiting",
+          host_id: myClientId, guest_id: null,
+          host_name: sanitizeName(cfg.display_name), guest_name: null,
+          host_ready: false, guest_ready: false,
+          host_score: 0, guest_score: 0, host_correct: 0, guest_correct: 0,
+          host_answered: 0, guest_answered: 0, host_wrong_streak: 0, guest_wrong_streak: 0,
+          question_ids: picked.map(q => q.id),
+          winner_side: null, end_reason: null, started_at: null, finished_at: null
+        };
+        await new Promise((resolve, reject) => {
+          const tm = setTimeout(() => reject(new Error("Kết nối phòng trực tuyến bị quá thời gian. Kiểm tra mạng Internet rồi thử lại.")), 6000);
+          openChannel(code, () => { clearTimeout(tm); resolve(); });
+        });
+        return snapshotFor("host");
+      },
+      async joinRoom(code, displayName) {
+        if (!sb || typeof sb.channel !== "function") throw new Error("Không thể kết nối máy chủ phòng trực tuyến.");
+        const clean = String(code || "").trim().toUpperCase();
+        if (clean.length < 4) throw new Error("INVALID_CODE");
+        role = "guest";
+        guestId = "g-" + Math.random().toString(36).slice(2, 10);
+        const name = sanitizeName(displayName);
+        return await new Promise((resolve, reject) => {
+          let retryT = 0;
+          const waiter = waitNextState(4500);
+          waiter.then(st => { clearTimeout(retryT); resolve(st); }).catch(err => {
+            clearTimeout(retryT);
+            stopWatch();
+            reject(new Error(err && err.message === "ROOM_FULL" ? "ROOM_FULL" : "ROOM_NOT_FOUND"));
+          });
+          openChannel(clean, () => {
+            const sendJoin = () => {
+              try { channel && channel.send({ type: "broadcast", event: "join_req", payload: { guestId, guestName: name } }); } catch (e) { }
+            };
+            sendJoin();
+            retryT = setTimeout(sendJoin, 900);
+          });
+        });
+      },
+      async setReady(_matchId, ready) {
+        if (role === "host") {
+          match.host_ready = !!ready;
+          if (match.host_ready && match.guest_ready && match.guest_id) {
+            match.status = "active"; match.started_at = new Date().toISOString();
+          }
+          broadcastState();
+          return snapshotFor("host");
+        }
+        const p = waitNextState(3000);
+        try { channel.send({ type: "broadcast", event: "ready_req", payload: { guestId, ready: !!ready } }); } catch (e) { }
+        return await p.catch(() => match);
+      },
+      async quickQueue() { throw new Error("Chế độ ghép trận nhanh cần kết nối Supabase đã đăng nhập."); },
+      async submitAnswer(_matchId, qi, ci, elapsedMs) {
+        if (role === "host") {
+          if (match.status !== "active") return { duplicate: false, closed: true, state: snapshotFor("host") };
+          if (answers.host[qi]) return { duplicate: true, state: snapshotFor("host") };
+          const q = byId.get(match.question_ids[qi]);
+          const elapsed = Math.max(300, Math.min(match.q_duration * 1000, Math.round(Number(elapsedMs) || match.q_duration * 1000)));
+          const isOk = ci === q.correct_index;
+          const pts = scoreAnswer(isOk, elapsed, match.q_duration, match.host_wrong_streak);
+          answers.host[qi] = { q_index: qi, choice_index: ci, is_correct: isOk, elapsed_ms: elapsed, points: pts };
+          match.host_score += pts; match.host_answered++;
+          if (isOk) { match.host_correct++; match.host_wrong_streak = 0; } else match.host_wrong_streak++;
+          if (match.host_answered >= match.q_count && match.guest_answered >= match.q_count) {
+            match.status = "finished"; match.end_reason = "completed"; match.finished_at = new Date().toISOString();
+            match.winner_side = decideWinner("pvp", match.host_correct, match.guest_correct, match.host_score, match.guest_score);
+          }
+          broadcastState();
+          return { duplicate: false, is_correct: isOk, points: pts, state: snapshotFor("host") };
+        }
+        const prevLen = (match && match.my_answers) ? match.my_answers.length : 0;
+        const p = waitNextState(3500);
+        try { channel.send({ type: "broadcast", event: "answer_req", payload: { guestId, qIndex: qi, choiceIndex: ci, elapsedMs } }); } catch (e) { }
+        const nextSt = await p;
+        const myAns = (nextSt.my_answers || []).find(a => a.q_index === qi);
+        return { duplicate: (nextSt.my_answers || []).length === prevLen, is_correct: !!(myAns && myAns.is_correct), points: myAns ? myAns.points : 0, state: nextSt };
+      },
+      async getMatch() {
+        if (role === "host") return snapshotFor("host");
+        try { channel && channel.send({ type: "broadcast", event: "sync_req", payload: { guestId } }); } catch (e) { }
+        return match;
+      },
+      async leaveMatch() {
+        if (role === "host") {
+          if (match.status === "waiting") { match.status = "cancelled"; match.end_reason = "host_left"; }
+          else if (match.status === "active") { match.status = "finished"; match.winner_side = "guest"; match.end_reason = "forfeit"; match.finished_at = new Date().toISOString(); }
+          broadcastState();
+          const st = snapshotFor("host");
+          stopWatch();
+          return st;
+        }
+        try { channel && channel.send({ type: "broadcast", event: "leave_req", payload: { guestId } }); } catch (e) { }
+        stopWatch();
+        return null;
+      },
+      watchMatch(_matchId, onUpdate) {
+        listener = onUpdate;
+        return () => { listener = null; };
+      },
+      stopWatch
+    };
+  }
+
   /* ================= Giao diện (Controller) ================= */
   let deps = null;
   let ui = {
     view: "home",          // home | lobby | queue | match | report
     needsSqlSetup: false,
+    needsPvpPatch: false,
+    creatingRoom: false,
     onlineAdapter: null,
     activeAdapter: null,
     overview: null,
@@ -824,6 +1201,7 @@
     const sb = deps && deps.getSb ? deps.getSb() : null;
     const user = deps && deps.getUser ? deps.getUser() : null;
     const onlineReady = !!(sb && user && !ui.needsSqlSetup);
+    const pvpReady = !!sb;
     const ov = ui.overview || { stats: {}, recent: [], leaderboard: [] };
     const st = ov.stats || {};
     const badges = computeArenaBadges(st);
@@ -834,9 +1212,12 @@
     const diffOpts = QMOD.DIFFICULTIES.map(d => `<option value="${d.id}"${ui.cfg.difficulty === d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("");
 
     const sqlBanner = ui.needsSqlSetup ? `<div class="note arena-sql-note">
-      <div><b>Chưa kích hoạt máy chủ Đấu trường trên Supabase.</b> Chế độ <b>Đấu với AI (luyện tập trên máy)</b> đã dùng được ngay. Để mở PvP phòng riêng, Ghép trận nhanh & Bảng xếp hạng tuần, hãy chạy file <code>sql/arena_setup.sql</code> một lần trong Supabase Dashboard → SQL Editor.</div>
+      <div><b>Chưa kích hoạt máy chủ Đấu trường trên Supabase.</b> Chế độ <b>Phòng riêng trực tuyến</b> và <b>Đấu với AI</b> đã dùng được ngay. Để mở Ghép trận nhanh & Bảng xếp hạng tuần, hãy chạy file <code>sql/arena_setup.sql</code> một lần trong Supabase Dashboard → SQL Editor.</div>
       <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="arena-copy-sql">Sao chép SQL kích hoạt Đấu trường trực tuyến</button><button class="btn ghost" type="button" data-act="arena-recheck">Kiểm tra lại kết nối</button></div>
-    </div>` : (!user ? `<div class="note"><p><b>Đang ở chế độ luyện tập trên máy.</b> Đăng nhập tài khoản để tạo phòng PvP 1v1, ghép trận nhanh và lưu bảng xếp hạng tuần.</p>${deps && deps.hasCloud && deps.hasCloud() ? `<button class="btn ghost" type="button" data-act="open-auth">Đăng nhập / Đăng ký</button>` : ""}</div>` : "");
+    </div>` : ui.needsPvpPatch ? `<div class="note arena-sql-note">
+      <div><b>Phòng riêng đang chạy trực tiếp qua kênh Realtime.</b> Để lưu kết quả phòng riêng lên Bảng xếp hạng tuần trên Supabase, hãy dán bản vá SQL nhỏ (thay <code>gen_random_bytes</code> bằng <code>gen_random_uuid</code>) vào SQL Editor.</div>
+      <div class="btns" style="margin-top:8px"><button class="btn ghost" type="button" data-act="arena-copy-pvp-patch">Sao chép bản vá SQL Phòng riêng</button><button class="btn ghost" type="button" data-act="arena-recheck">Kiểm tra lại</button></div>
+    </div>` : (!user ? `<div class="note"><p><b>Đang ở chế độ khách.</b> Bạn vẫn tạo được <b>Phòng riêng 1v1</b> và <b>Đấu với AI</b> ngay! Đăng nhập tài khoản để mở Ghép trận nhanh và lưu bảng xếp hạng tuần.</p>${deps && deps.hasCloud && deps.hasCloud() ? `<button class="btn ghost" type="button" data-act="open-auth">Đăng nhập / Đăng ký</button>` : ""}</div>` : "");
 
     return `<div class="page">
       <header class="hero">
@@ -856,14 +1237,14 @@
         </div>
         <div class="arena-modes">
           <div class="arena-mode">
-            <span class="tag">${onlineReady ? "Trực tuyến 1v1" : "Cần kích hoạt SQL"}</span>
+            <span class="tag">${pvpReady ? "Trực tuyến 1v1" : "Cần kết nối mạng"}</span>
             <h3>Đấu với bạn (Phòng riêng)</h3>
             <p class="small mut">Tạo mã phòng 6 ký tự, mời bạn cùng lớp vào thi đấu thời gian thực với bộ câu hỏi giống hệt nhau.</p>
             <div class="arena-join-row">
-              <button class="btn arena-full-btn" type="button" data-act="arena-create-pvp"${!onlineReady ? " disabled" : ""}>Tạo phòng riêng</button>
+              <button class="btn arena-full-btn" type="button" data-act="arena-create-pvp"${(!pvpReady || ui.creatingRoom) ? " disabled" : ""}>${ui.creatingRoom ? "Đang tạo phòng…" : "Tạo phòng riêng"}</button>
               <div class="arena-join-pair">
-                <input id="arena-join-inp" class="arena-code-inp" maxlength="8" placeholder="Mã phòng" value="${esc(ui.joinCode)}" aria-label="Mã phòng mời"${!onlineReady ? " disabled" : ""}>
-                <button class="btn ghost" type="button" data-act="arena-join-room"${!onlineReady ? " disabled" : ""}>Vào phòng</button>
+                <input id="arena-join-inp" class="arena-code-inp" maxlength="8" placeholder="Mã phòng" value="${esc(ui.joinCode)}" aria-label="Mã phòng mời"${!pvpReady ? " disabled" : ""}>
+                <button class="btn ghost" type="button" data-act="arena-join-room"${!pvpReady ? " disabled" : ""}>Vào phòng</button>
               </div>
             </div>
           </div>
@@ -1103,9 +1484,18 @@
       return true;
     }
     if (act === "arena-recheck") {
-      ui.needsSqlSetup = false; ui.onlineAdapter = null;
+      ui.needsSqlSetup = false; ui.needsPvpPatch = false; ui.onlineAdapter = null;
       await loadOverview();
       deps.toast(ui.needsSqlSetup ? "Chưa tìm thấy hàm RPC Arena trên Supabase." : "Đã kết nối Đấu trường trực tuyến!");
+      return true;
+    }
+    if (act === "arena-copy-pvp-patch") {
+      try {
+        await navigator.clipboard.writeText(PVP_PATCH_SQL);
+        deps.toast("Đã sao chép bản vá SQL! Dán vào Supabase → SQL Editor rồi bấm Run.");
+      } catch (e) {
+        deps.toast("Hãy mở file sql/arena_setup.sql (hàm arena_create_match) để cập nhật.");
+      }
       return true;
     }
     if (act === "arena-copy-sql") {
@@ -1132,13 +1522,36 @@
       return true;
     }
     if (act === "arena-create-pvp") {
+      if (ui.creatingRoom) return true;
+      const sb = deps && deps.getSb ? deps.getSb() : null;
+      if (!sb) { deps.toast("Không có kết nối Supabase để tạo phòng trực tuyến."); return true; }
+      ui.creatingRoom = true; paint();
       try {
-        const adapter = getAdapter(true);
-        if (adapter.kind !== "supabase") throw new Error("Cần đăng nhập và kích hoạt SQL Supabase để tạo phòng PvP.");
-        ui.activeAdapter = adapter;
-        const st = await adapter.createMatch(Object.assign({}, ui.cfg, { mode: "pvp", display_name: displayName }));
-        enterMatchState(st, adapter);
-      } catch (e) { deps.toast(friendlyErr(e)); }
+        const cfg = Object.assign({}, ui.cfg, { mode: "pvp", display_name: displayName });
+        if (user && !ui.needsSqlSetup && !ui.needsPvpPatch) {
+          if (!ui.onlineAdapter) ui.onlineAdapter = createSupabaseArenaAdapter(sb);
+          try {
+            const st = await ui.onlineAdapter.createMatch(cfg);
+            ui.activeAdapter = ui.onlineAdapter;
+            ui.creatingRoom = false;
+            enterMatchState(st, ui.onlineAdapter);
+            return true;
+          } catch (e) {
+            const msg = String((e && e.message) || e || "");
+            if (/gen_random_bytes/i.test(msg)) ui.needsPvpPatch = true;
+            else if (!isMissingRpcError(e)) throw e;
+          }
+        }
+        const rt = createRealtimeRoomAdapter(sb, QMOD.QUESTIONS);
+        ui.activeAdapter = rt;
+        const st = await rt.createMatch(cfg);
+        ui.creatingRoom = false;
+        enterMatchState(st, rt);
+      } catch (e) {
+        ui.creatingRoom = false;
+        deps.toast(friendlyErr(e));
+        paint();
+      }
       return true;
     }
     if (act === "arena-join-room") {
@@ -1146,11 +1559,25 @@
       const code = (inp ? inp.value : ui.joinCode).trim().toUpperCase();
       ui.joinCode = code;
       if (code.length < 4) { deps.toast("Nhập mã phòng gồm 6 ký tự."); return true; }
+      const sb = deps && deps.getSb ? deps.getSb() : null;
+      if (!sb) { deps.toast("Không có kết nối Supabase để vào phòng."); return true; }
       try {
-        const adapter = getAdapter(true);
-        ui.activeAdapter = adapter;
-        const st = await adapter.joinRoom(code, displayName);
-        enterMatchState(st, adapter);
+        if (!code.startsWith("RW") && user && !ui.needsSqlSetup && !ui.needsPvpPatch) {
+          if (!ui.onlineAdapter) ui.onlineAdapter = createSupabaseArenaAdapter(sb);
+          try {
+            const st = await ui.onlineAdapter.joinRoom(code, displayName);
+            ui.activeAdapter = ui.onlineAdapter;
+            enterMatchState(st, ui.onlineAdapter);
+            return true;
+          } catch (e) {
+            const msg = String((e && e.message) || e || "");
+            if (!/ROOM_NOT_FOUND|gen_random_bytes/i.test(msg) && !isMissingRpcError(e)) throw e;
+          }
+        }
+        const rt = createRealtimeRoomAdapter(sb, QMOD.QUESTIONS);
+        ui.activeAdapter = rt;
+        const st = await rt.joinRoom(code, displayName);
+        enterMatchState(st, rt);
       } catch (e) { deps.toast(friendlyErr(e)); }
       return true;
     }
@@ -1257,7 +1684,7 @@
   const API = {
     BADGES, DECO_REWARDS, AI_ACCURACY, AI_NAMES,
     scoreAnswer, decideWinner, computeArenaBadges, computeDecorativeRewards, matchDecorativeXP, buildPostMatchReport,
-    createSupabaseArenaAdapter, createMemoryArenaServer, createLocalPracticeAdapter,
+    createSupabaseArenaAdapter, createRealtimeRoomAdapter, createMemoryArenaServer, createLocalPracticeAdapter,
     init, render, handleAction, handleChange, onEnter, onLeave, loadOverview
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.BloomiArena = API;

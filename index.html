@@ -1852,11 +1852,20 @@
     }
     .arena-mode.featured { border-color: var(--leaf, #3f8f45); box-shadow: 0 4px 14px rgba(63, 143, 69, .12) }
     .arena-mode h3 { margin: 0; font-size: 1.05rem }
-    .arena-mode .btn { margin-top: auto; min-height: 44px }
-    .arena-join-row { display: flex; flex-direction: column; gap: 8px; margin-top: auto }
-    .arena-full-btn { width: 100%; justify-content: center }
-    .arena-join-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px }
-    .arena-join-pair .arena-code-inp { width: 100%; min-width: 0; padding: 8px 10px; font-size: .86rem; text-transform: uppercase; letter-spacing: .02em; font-weight: 700 }
+    .arena-mode > .btn { margin-top: auto; min-height: 44px }
+    .arena-join-row { display: flex; flex-direction: column; gap: 10px; margin-top: auto }
+    .arena-full-btn { margin: 0; width: 100%; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px }
+    .arena-join-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center }
+    .arena-join-pair .arena-code-inp {
+      margin: 0; width: 100%; min-width: 0; height: 44px; min-height: 44px; padding: 0 12px;
+      border-radius: 10px; border: 2px solid var(--line); background: var(--paper);
+      font-size: .88rem; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: .06em
+    }
+    .arena-join-pair .arena-code-inp:focus { border-color: var(--blue) }
+    .arena-join-pair .btn {
+      margin: 0; height: 44px; min-height: 44px; padding: 0 16px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap
+    }
     h2 .tag { white-space: nowrap; vertical-align: middle }
     .arena-stats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) }
     .arena-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px }
@@ -2041,7 +2050,7 @@
     /* ================= Nhập giọng nói (Micro) ================= */
     .btn .ic { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
     .inp-mic { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: center; width: 100% }
-    .inp-mic input { width: 100%; min-width: 0 }
+    .inp-mic input { width: 100%; min-width: 0; margin-top: 0 }
     .mic-btn {
       width: 44px; height: 44px; padding: 0; border-radius: 10px;
       border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
@@ -4377,6 +4386,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       });
       document.addEventListener("keydown", e => {
         if (e.key === "Escape" && $("#modal").innerHTML) { closeM(); pendFn = null; }
+        if (e.key === "Enter" && e.target && e.target.id === "arena-join-inp" && BAR) { e.preventDefault(); BAR.handleAction("arena-join-room", e.target); }
       });
 
       const BASE_TITLE = document.title;

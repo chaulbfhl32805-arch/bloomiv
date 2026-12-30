@@ -55,9 +55,11 @@ test("kiểm toán bảo mật sql/arena_setup.sql: RLS, ẩn đáp án, SECURIT
   Q.QUESTIONS.forEach(q => {
     assert.ok(sql.includes(`'${q.id}'`), `SQL thiếu câu hỏi ${q.id}`);
   });
-  // Đảm bảo mã SQL không truy vấn/lộ cột email
+  // Đảm bảo mã SQL không truy vấn/lộ cột email và không dùng gen_random_bytes (thiếu trên search_path = public của Supabase)
   const sqlNoComments = sql.replace(/--[^\n]*/g, "");
   assert.doesNotMatch(sqlNoComments, /\bemail\b/i);
+  assert.doesNotMatch(sqlNoComments, /\bgen_random_bytes\b/i);
+  assert.match(sqlNoComments, /\bgen_random_uuid\b/i);
 });
 
 test("kịch bản 1–4: tạo/vào phòng riêng, cùng bộ câu hỏi, ẩn đáp án trước khi xong và đồng bộ điểm ưu tiên chính xác", () => {
@@ -222,4 +224,60 @@ test("kịch bản 10: Quick Match ghép tương thích, hủy hàng chờ, tổ
   assert.equal(G.COLLECTION.length, 6, "giữ nguyên 6 giống lúa trong bộ sưu tập vườn");
   assert.ok(G.decoSVG("lantern").includes("<svg"));
   assert.ok(G.decoSVG("scholar_flag").includes("<svg"));
+});
+
+test("createRealtimeRoomAdapter đồng bộ thật 2 người chơi (tạo phòng RW, vào phòng, sẵn sàng, trả lời & mở giải thích)", async () => {
+  const rooms = new Map();
+  const makeSb = () => ({
+    channel(topic) {
+      const ch = {
+        handlers: {},
+        on(_type, filter, fn) { ch.handlers[filter.event] = fn; return ch; },
+        subscribe(cb) {
+          if (!rooms.has(topic)) rooms.set(topic, []);
+          rooms.get(topic).push(ch);
+          setImmediate(() => cb && cb("SUBSCRIBED"));
+          return ch;
+        },
+        send(msg) {
+          const peers = (rooms.get(topic) || []).filter(p => p !== ch);
+          peers.forEach(p => { if (p.handlers[msg.event]) p.handlers[msg.event]({ payload: msg.payload }); });
+        }
+      };
+      return ch;
+    },
+    removeChannel(ch) {
+      rooms.forEach((arr, k) => rooms.set(k, arr.filter(x => x !== ch)));
+    }
+  });
+
+  const host = A.createRealtimeRoomAdapter(makeSb(), Q.QUESTIONS);
+  const guest = A.createRealtimeRoomAdapter(makeSb(), Q.QUESTIONS);
+
+  let hostState = await host.createMatch({ mode: "pvp", subject: "math", difficulty: "beginner", q_count: 10, q_duration: 20, display_name: "Minh" });
+  assert.match(hostState.room_code, /^RW[A-Z2-9]{4}$/);
+  assert.equal(hostState.status, "waiting");
+
+  host.watchMatch(hostState.id, st => { hostState = st; });
+  let guestState = await guest.joinRoom(hostState.room_code, "Lan");
+  guest.watchMatch(guestState.id, st => { guestState = st; });
+  assert.equal(guestState.my_side, "guest");
+  assert.equal(hostState.guest_name, "Lan");
+
+  await host.setReady(hostState.id, true);
+  guestState = await guest.setReady(guestState.id, true);
+  assert.equal(hostState.status, "active");
+  assert.equal(guestState.status, "active");
+  assert.deepEqual(hostState.questions.map(q => q.id), guestState.questions.map(q => q.id));
+  assert.equal(hostState.questions[0].correct_index, undefined, "không lộ đáp án trước khi xong");
+
+  for (let i = 0; i < 10; i++) {
+    await host.submitAnswer(hostState.id, i, 0, 2000);
+    guestState = (await guest.submitAnswer(guestState.id, i, 0, 3000)).state;
+  }
+  assert.equal(hostState.status, "finished");
+  assert.equal(guestState.status, "finished");
+  assert.equal(typeof guestState.questions[0].correct_index, "number");
+  assert.ok(guestState.questions[0].explanation.length > 0);
+  host.stopWatch(); guest.stopWatch();
 });

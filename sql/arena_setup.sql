@@ -362,8 +362,8 @@ begin
 
   if v_mode = 'pvp' then
     loop
-      v_code := upper(substr(replace(replace(encode(gen_random_bytes(6), 'base64'), '+', 'A'), '/', 'B'), 1, 6));
-      exit when not exists (select 1 from public.arena_matches where room_code = v_code and status in ('waiting','active'));
+      v_code := upper(substr(translate(replace(gen_random_uuid()::text, '-', ''), '01', 'GH'), 1, 6));
+      exit when not exists (select 1 from public.arena_matches where room_code = v_code);
     end loop;
 
     insert into public.arena_matches (
