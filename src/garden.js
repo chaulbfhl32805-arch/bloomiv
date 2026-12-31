@@ -117,6 +117,11 @@
     o += `<path d="M0 140 Q70 100 140 128 T280 118 T400 126 V220 H0Z" fill="var(--gs-hill)"/>`;
     o += `<rect x="0" y="150" width="400" height="70" fill="var(--gs-field)"/>`;
     for (let i = 0; i < 5; i++) o += `<path d="M0 ${160 + i * 12} Q200 ${154 + i * 12} 400 ${160 + i * 12}" stroke="var(--gs-row)" stroke-width="2" fill="none" opacity=".55"/>`;
+    // Dòng suối xanh và 2 chú cá nhỏ (bản dự phòng 2D)
+    o += `<path d="M0 184 Q110 172 200 186 T400 180 V200 Q300 208 200 198 T0 198 Z" fill="#46a9d6" opacity=".78"/>`;
+    o += `<path d="M35 190 Q60 186 85 191 M260 188 Q290 184 320 190" stroke="#dff6ff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".65"/>`;
+    o += `<g transform="translate(108 190)"><ellipse rx="6" ry="3" fill="#ff7a2f"/><path d="M-5 0l-4-3v6z" fill="#ffb347"/></g>`;
+    o += `<g transform="translate(292 192) scale(-1 1)"><ellipse rx="5.5" ry="2.6" fill="#ffc93c"/><path d="M-5 0l-4-2.6v5.2z" fill="#ffe680"/></g>`;
     if (season === "spring") o += `<path d="M0 22 Q40 30 70 18 M30 25 q8 10 22 12" stroke="#7a4e2d" stroke-width="3" fill="none" stroke-linecap="round"/>` + [[22, 18], [44, 30], [58, 14], [70, 24], [36, 10], [52, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#f4a6b8"/><circle cx="${x}" cy="${y}" r="1.4" fill="#c8507a"/>`).join("");
     if (season === "summer") o += `<g fill="#f6a5c0" opacity=".9"><ellipse cx="360" cy="176" rx="6" ry="3"/><path d="M356 176 q4-10 8 0z"/></g>`;
     if (season === "autumn") o += [[60, 60], [190, 30], [300, 90], [240, 20]].map(([x, y], i) => `<path class="gs-leaf" style="animation-delay:${i * 1.7}s" d="M${x} ${y} q5-6 10 0 q-5 6-10 0z" fill="${i % 2 ? "#e07a2e" : "#d9a441"}"/>`).join("");

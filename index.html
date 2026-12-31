@@ -6,8 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bloomi</title>
   <meta name="theme-color" content="#f5efe3">
-  <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a6650'/%3E%3Cpath d='M32 52V30M32 36C32 26 26 20 18 20c0 9 5 16 14 16zM32 40c0-9 6-15 15-15 0 9-6 15-15 15z' fill='none' stroke='%23fffdfa' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/avatar.png?v=20261231b">
   <meta name="description"
     content="Bloomi giúp học sinh chọn việc ưu tiên mỗi ngày, học theo Pomodoro và theo dõi tiến độ.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1591,7 +1590,7 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: var(--hl);
+      background: #fff;
       color: var(--on-hl);
       border: 2px solid var(--blue);
       display: flex;
@@ -1602,6 +1601,63 @@
       font-size: 1.25rem;
       flex-shrink: 0;
       overflow: hidden
+    }
+
+    .brand-av {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      object-fit: cover;
+      flex-shrink: 0
+    }
+
+    .auth-logo {
+      overflow: hidden;
+      background: #fff;
+      border: 2px solid var(--ink)
+    }
+
+    .auth-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block
+    }
+
+    .acct-row {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .nav-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      object-fit: cover;
+      flex-shrink: 0
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap
+    }
+
+    .hero-av {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #fff;
+      object-fit: cover;
+      box-shadow: 3px 3px 0 var(--blue);
+      flex-shrink: 0
     }
 
     .av img {
@@ -2134,13 +2190,13 @@
   <div id="auth-view" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="src/streak.js?v=20261231a"></script>
-  <script src="src/garden.js?v=20261231a"></script>
-  <script src="src/knowledge-base.js?v=20261231a"></script>
-  <script src="src/learning-ai.js?v=20261231a"></script>
-  <script src="src/arena-questions.js?v=20261231a"></script>
-  <script src="src/arena.js?v=20261231a"></script>
-  <script src="src/voice-input.js?v=20261231a"></script>
+  <script src="src/streak.js?v=20261231b"></script>
+  <script src="src/garden.js?v=20261231b"></script>
+  <script src="src/knowledge-base.js?v=20261231b"></script>
+  <script src="src/learning-ai.js?v=20261231b"></script>
+  <script src="src/arena-questions.js?v=20261231b"></script>
+  <script src="src/arena.js?v=20261231b"></script>
+  <script src="src/voice-input.js?v=20261231b"></script>
   <script>
     (() => {
       "use strict";
@@ -2149,6 +2205,7 @@
       const BAI = window.BloomiAI;
       const BAR = window.BloomiArena;
       const BVC = window.BloomiVoice;
+      const DEFAULT_AVATAR = "assets/avatar.png?v=20261231b";
 
       /* ===== Cấu hình Supabase (Authentication + PostgreSQL Realtime) ===== */
       const SUPABASE_CONFIG = {
@@ -3309,8 +3366,47 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"
       ];
       const G3D_SLOTS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
-      const G3D_DEFAULT = { theta: 0.68, phi: 0.92, radius: 6.3 };
-      const G3D_SPACING = 1.08;
+      const G3D_DEFAULT = { theta: 0.62, phi: 0.88, radius: 7.1 };
+      const G3D_RIVER_Z = -0.32;
+      function plotWorldPos(idx) {
+        const [gx, gz] = PLOT_COORDS[idx >= 0 && idx <= 8 ? idx : 4];
+        return [gx * 1.12, gz < 0 ? -1.60 : (gz === 0 ? 0.76 : 1.78)];
+      }
+      function buildFishMesh(THREE, bodyHex, finHex, scale) {
+        const group = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.35, metalness: 0.08 });
+        const finMat = new THREE.MeshStandardMaterial({ color: finHex, roughness: 0.45, side: THREE.DoubleSide });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1512 });
+
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 8), bodyMat);
+        body.scale.set(1.75, 0.72, 0.52);
+        group.add(body);
+
+        const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.05, 4), finMat);
+        dorsal.position.set(-0.01, 0.042, 0);
+        dorsal.rotation.z = 0.5;
+        dorsal.scale.set(1.2, 1, 0.3);
+        group.add(dorsal);
+
+        [-1, 1].forEach(side => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), eyeMat);
+          eye.position.set(0.072, 0.012, side * 0.021);
+          group.add(eye);
+        });
+
+        const tail = new THREE.Group();
+        tail.position.set(-0.095, 0, 0);
+        const tailFin = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.082, 3), finMat);
+        tailFin.rotation.z = -Math.PI / 2;
+        tailFin.position.x = -0.036;
+        tailFin.scale.set(1.15, 1, 0.28);
+        tail.add(tailFin);
+        group.add(tail);
+
+        group.scale.setScalar(scale || 1);
+        group.traverse(o => { if (o.isMesh) o.renderOrder = 1; });
+        return { group, tail };
+      }
       let threeTask = null;
 
       function loadThree() {
@@ -3546,7 +3642,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         let active = false, reduced = false, disposed = false;
         let cam = { theta: G3D_DEFAULT.theta, phi: G3D_DEFAULT.phi, radius: G3D_DEFAULT.radius };
         let camGoal = null;
-        let plotMeshes = {}, tileHits = [], activeRimMesh = null, plantGroup = null, particleGroup = null;
+        let plotMeshes = {}, tileHits = [], riverHits = [], activeRimMesh = null, plantGroup = null, particleGroup = null;
+        let fishList = [], waterRipples = [];
         let particles = [];
         let growAnim = null;
         let breezeUntil = 0, lastFrame = 0;
@@ -3640,15 +3737,40 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             });
           }
 
+          if (fishList.length) {
+            updateRiverLife(now);
+            if (!reduced) busy = true;
+          }
+
           renderOnce();
           if (busy) rafId = requestAnimationFrame(tick);
+        }
+
+        function updateRiverLife(now) {
+          const tNow = now || 0;
+          fishList.forEach(f => {
+            const u = f.dir * (tNow * 0.00052 * f.spd) + f.phase;
+            const x = f.cx + f.rx * Math.cos(u);
+            const z = G3D_RIVER_Z + f.rz * Math.sin(u) + 0.03 * Math.sin(u * 2);
+            const u2 = u + f.dir * 0.04;
+            const x2 = f.cx + f.rx * Math.cos(u2);
+            const z2 = G3D_RIVER_Z + f.rz * Math.sin(u2) + 0.03 * Math.sin(u2 * 2);
+            f.group.position.set(x, -0.032 + (reduced ? 0 : Math.sin(tNow * 0.002 + f.phase) * 0.006), z);
+            f.group.rotation.y = Math.atan2(-(z2 - z), x2 - x);
+            f.tail.rotation.y = reduced ? 0 : Math.sin(tNow * 0.015 * f.tailSpd + f.phase) * 0.42;
+          });
+          waterRipples.forEach((rp, idx) => {
+            if (reduced) return;
+            const shift = ((tNow * 0.00018 + idx * 0.33) % 1) * 3.1 - 1.55;
+            rp.position.x = shift;
+            rp.material.opacity = 0.16 + 0.18 * Math.sin(tNow * 0.003 + idx * 2.1);
+          });
         }
 
         function spawnBurst(colorHex, plotIdx) {
           if (reduced || !THREE || !particleGroup) return;
           const idx = plotIdx >= 0 && plotIdx <= 8 ? plotIdx : (S.garden.activePlot || 4);
-          const [gx, gz] = PLOT_COORDS[idx];
-          const cx = gx * G3D_SPACING, cz = gz * G3D_SPACING;
+          const [cx, cz] = plotWorldPos(idx);
           for (let i = 0; i < 18; i++) {
             const ang = (i / 18) * Math.PI * 2 + Math.random() * 0.2;
             const spd = 0.45 + Math.random() * 0.55;
@@ -3687,8 +3809,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         }
         function moveActiveRim(idx) {
           if (!activeRimMesh) return;
-          const [gx, gz] = PLOT_COORDS[idx >= 0 && idx <= 8 ? idx : 4];
-          activeRimMesh.position.set(gx * G3D_SPACING, 0.008, gz * G3D_SPACING);
+          const [wx, wz] = plotWorldPos(idx);
+          activeRimMesh.position.set(wx, 0.008, wz);
         }
         function rebuildPlants() {
           if (!THREE || !plantGroup) return;
@@ -3702,7 +3824,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           for (let i = 0; i < 9; i++) {
             const p = g.plots[i];
             if (!p) { parts.push("-"); continue; }
-            const [gx, gz] = PLOT_COORDS[i];
+            const [wx, wz] = plotWorldPos(i);
             const sk = SEEDS[p.seed] ? p.seed : "rice";
             const st = stageOf(p.gp);
             const mesh = buildPlantMesh(THREE, sk, st, {
@@ -3710,7 +3832,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
               title: `Ô ${i + 1} · ${seedInfo(sk).name}`,
               detail: `Giai đoạn ${st}/${STAGES.length}: ${stageLabel(st, sk)} (${p.gp} GP)`
             });
-            mesh.position.set(gx * G3D_SPACING, 0.08, gz * G3D_SPACING);
+            mesh.position.set(wx, 0.08, wz);
             plantGroup.add(mesh);
             plotMeshes[i] = mesh;
             parts.push(`${sk}:${st}:${p.gp}`);
@@ -3723,7 +3845,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             const desc = curP
               ? `Ô ${ap + 1} đang chọn là ${seedInfo(curP.seed).name}, giai đoạn ${stageOf(curP.gp)}/${STAGES.length}: ${stageLabel(stageOf(curP.gp), curP.seed)}`
               : `Ô ${ap + 1} đang chọn là đất trống, có thể gieo hạt giống mới`;
-            canvas.setAttribute("aria-label", `Khu vườn 3D có 9 ô đất, đang trồng ${count} cây. ${desc}. Kéo để xoay, bấm vào ô để chọn hoặc gieo hạt.`);
+            canvas.setAttribute("aria-label", `Khu vườn 3D có 9 ô đất hai bên dòng sông nhỏ với 5 chú cá đang bơi, hiện đang trồng ${count} cây. ${desc}. Kéo để xoay, bấm vào ô để chọn hoặc gieo hạt.`);
           }
           renderOnce();
         }
@@ -3750,7 +3872,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
           const rc = new THREE.Raycaster();
           rc.setFromCamera(ndc, camera);
-          const targets = [...(plantGroup ? plantGroup.children : []), ...tileHits];
+          const targets = [...(plantGroup ? plantGroup.children : []), ...tileHits, ...riverHits];
           const hits = rc.intersectObjects(targets, true);
           const found = hits.find(h => h.object && h.object.userData && (h.object.userData.hitInfo || Number.isInteger(h.object.userData.plotIndex)));
           if (!found) { showTip(null); return; }
@@ -3833,26 +3955,147 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             sun.position.set(4.5, 7.2, 4.2);
             sun.castShadow = true;
             sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
-            sun.shadow.camera.left = -2.8; sun.shadow.camera.right = 2.8;
-            sun.shadow.camera.top = 2.8; sun.shadow.camera.bottom = -2.8;
+            sun.shadow.camera.left = -3.4; sun.shadow.camera.right = 3.4;
+            sun.shadow.camera.top = 3.4; sun.shadow.camera.bottom = -3.4;
             sun.shadow.bias = -0.0005;
             scene.add(sun);
             rim = new THREE.DirectionalLight(0xcde6ff, 0.35);
             rim.position.set(-4, 3, -3.5);
             scene.add(rim);
 
-            // Đảo đất vuông bo góc 3x3
-            const baseGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.7, 3.7, 0.36), { depth: 0.28, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3 });
+            // Đảo đất nền chia hai bờ cỏ xanh, giữa là dòng sông nhỏ có cá bơi
+            const baseGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.92, 4.88, 0.36), { depth: 0.30, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3 });
             baseGeo.rotateX(-Math.PI / 2);
             const baseMesh = new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: 0x7b5b3c, roughness: 0.92 }));
-            baseMesh.position.y = -0.35; baseMesh.receiveShadow = true; baseMesh.castShadow = true;
+            baseMesh.position.y = -0.43; baseMesh.receiveShadow = true; baseMesh.castShadow = true;
             scene.add(baseMesh);
 
-            const grassGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.58, 3.58, 0.32), { depth: 0.05, bevelEnabled: false });
-            grassGeo.rotateX(-Math.PI / 2);
-            const grassMesh = new THREE.Mesh(grassGeo, new THREE.MeshStandardMaterial({ color: 0x78ad5c, roughness: 0.88 }));
-            grassMesh.position.y = -0.04; grassMesh.receiveShadow = true;
-            scene.add(grassMesh);
+            const grassMat = new THREE.MeshStandardMaterial({ color: 0x78ad5c, roughness: 0.88 });
+            const northGrassGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.76, 1.48, 0.24), { depth: 0.10, bevelEnabled: false });
+            northGrassGeo.rotateX(-Math.PI / 2);
+            const northGrass = new THREE.Mesh(northGrassGeo, grassMat);
+            northGrass.position.set(0, -0.09, -1.60); northGrass.receiveShadow = true;
+            scene.add(northGrass);
+
+            const southGrassGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 3.76, 2.12, 0.24), { depth: 0.10, bevelEnabled: false });
+            southGrassGeo.rotateX(-Math.PI / 2);
+            const southGrass = new THREE.Mesh(southGrassGeo, grassMat);
+            southGrass.position.set(0, -0.09, 1.28); southGrass.receiveShadow = true;
+            scene.add(southGrass);
+
+            // Lòng sông cát ấm, đá cuội hai bờ, đàn cá nhỏ bơi lội và cầu gỗ uốn cong
+            const riverBed = new THREE.Mesh(new THREE.BoxGeometry(3.80, 0.018, 1.08), new THREE.MeshStandardMaterial({ color: 0xc4a97d, roughness: 0.96 }));
+            riverBed.position.set(0, -0.076, G3D_RIVER_Z);
+            riverBed.receiveShadow = true;
+            scene.add(riverBed);
+
+            const pebbleMatA = new THREE.MeshStandardMaterial({ color: 0x9b9487, roughness: 0.85 });
+            const pebbleMatB = new THREE.MeshStandardMaterial({ color: 0xb7aea0, roughness: 0.82 });
+            [[-1.65, -0.84, 0.11], [-0.92, -0.83, 0.08], [-0.25, -0.85, 0.10], [0.55, -0.82, 0.09], [1.45, -0.84, 0.12],
+             [-1.58, 0.20, 0.09], [-0.70, 0.21, 0.11], [0.12, 0.20, 0.08], [0.88, 0.21, 0.10], [1.62, 0.19, 0.09]].forEach(([px, pz, pr], i) => {
+              const stone = new THREE.Mesh(new THREE.SphereGeometry(pr, 8, 6), i % 2 ? pebbleMatA : pebbleMatB);
+              stone.scale.set(1.25, 0.55, 0.9);
+              stone.position.set(px, -0.01, pz);
+              stone.receiveShadow = true; stone.castShadow = true;
+              scene.add(stone);
+            });
+
+            // 5 chú cá nhỏ nhiều màu bơi mượt dưới mặt nước
+            const riverTip = { title: "Dòng sông nhỏ giữa vườn", detail: "5 chú cá nhỏ đang bơi lội tung tăng giữa hai bờ ruộng cây." };
+            fishList = [];
+            [
+              { body: 0xff7020, fin: 0xffb347, scale: 1.55, cx: 0.0, rx: 1.48, rz: 0.24, spd: 1.0, dir: 1, phase: 0.2, tailSpd: 1.1 },
+              { body: 0xe63b32, fin: 0xff9a8b, scale: 1.38, cx: 0.1, rx: 1.32, rz: 0.18, spd: 1.25, dir: -1, phase: 1.7, tailSpd: 1.3 },
+              { body: 0xffc428, fin: 0xffe875, scale: 1.32, cx: -0.05, rx: 1.18, rz: 0.27, spd: 0.9, dir: 1, phase: 3.1, tailSpd: 1.0 },
+              { body: 0xffffff, fin: 0xff5a36, scale: 1.45, cx: 0.05, rx: 1.54, rz: 0.21, spd: 0.78, dir: -1, phase: 4.5, tailSpd: 0.95 },
+              { body: 0x3ec0f0, fin: 0xd9f4ff, scale: 1.25, cx: 0.0, rx: 1.26, rz: 0.16, spd: 1.38, dir: 1, phase: 5.4, tailSpd: 1.4 }
+            ].forEach(cfg => {
+              const fm = buildFishMesh(THREE, cfg.body, cfg.fin, cfg.scale);
+              fm.group.traverse(o => { if (o.isMesh) o.userData.hitInfo = riverTip; });
+              scene.add(fm.group);
+              fishList.push(Object.assign(cfg, fm));
+            });
+
+            // Mặt nước xanh ngọc bán trong suốt (renderOrder 2, depthWrite false để luôn nhìn rõ đàn cá)
+            riverHits = [];
+            const waterMesh = new THREE.Mesh(
+              new THREE.BoxGeometry(3.80, 0.016, 1.06),
+              new THREE.MeshStandardMaterial({ color: 0x3ba6d8, roughness: 0.16, metalness: 0.06, transparent: true, opacity: 0.46, depthWrite: false })
+            );
+            waterMesh.position.set(0, -0.006, G3D_RIVER_Z);
+            waterMesh.receiveShadow = true;
+            waterMesh.renderOrder = 2;
+            waterMesh.userData.hitInfo = riverTip;
+            scene.add(waterMesh);
+            riverHits.push(waterMesh);
+
+            waterRipples = [];
+            [-0.52, -0.32, -0.14].forEach((rz, i) => {
+              const rp = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.46, 0.032),
+                new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.30, depthWrite: false })
+              );
+              rp.rotation.x = -Math.PI / 2;
+              rp.position.set(-1.1 + i * 1.1, 0.004, rz);
+              rp.renderOrder = 3;
+              scene.add(rp);
+              waterRipples.push(rp);
+            });
+
+            // Lá súng và hoa sen hồng nhỏ trên mặt sông
+            const padMat = new THREE.MeshStandardMaterial({ color: 0x3d994e, roughness: 0.65 });
+            [[1.22, -0.58, 0.115], [-0.56, -0.04, 0.095]].forEach(([lx, lz, lr]) => {
+              const pad = new THREE.Mesh(new THREE.CylinderGeometry(lr, lr, 0.01, 14), padMat);
+              pad.position.set(lx, 0.006, lz);
+              pad.renderOrder = 4;
+              scene.add(pad);
+            });
+            const lotusGroup = new THREE.Group();
+            lotusGroup.position.set(1.22, 0.02, -0.58);
+            const lotusMat = new THREE.MeshStandardMaterial({ color: 0xf48fb1, roughness: 0.45 });
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              const pet = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.065, 4), lotusMat);
+              pet.position.set(Math.cos(a) * 0.035, 0.018, Math.sin(a) * 0.035);
+              pet.rotation.z = -Math.cos(a) * 0.55;
+              pet.rotation.x = Math.sin(a) * 0.55;
+              pet.renderOrder = 4;
+              lotusGroup.add(pet);
+            }
+            const lotusCenter = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.5 }));
+            lotusCenter.position.y = 0.015; lotusCenter.renderOrder = 4; lotusGroup.add(lotusCenter);
+            scene.add(lotusGroup);
+
+            // Cây cầu gỗ nhỏ bắc qua dòng sông (x = -1.34)
+            const bridge = new THREE.Group();
+            bridge.position.set(-1.34, 0, G3D_RIVER_Z);
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x8d5b32, roughness: 0.85 });
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.85 });
+            for (let i = 0; i < 7; i++) {
+              const t = (i / 6) - 0.5; // -0.5..0.5
+              const plank = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.14), woodMat);
+              plank.position.set(0, 0.02 + 0.14 * Math.cos(t * Math.PI), t * 1.12);
+              plank.rotation.x = Math.sin(t * Math.PI) * 0.34;
+              plank.castShadow = true; plank.receiveShadow = true;
+              bridge.add(plank);
+            }
+            [-0.25, 0.25].forEach(rx => {
+              [-0.48, 0, 0.48].forEach((rz, j) => {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.025, 0.22, 6), railMat);
+                const py = 0.02 + (j === 1 ? 0.14 : 0.035);
+                post.position.set(rx, py + 0.10, rz);
+                post.castShadow = true;
+                bridge.add(post);
+              });
+              [-0.24, 0.24].forEach((rz, j) => {
+                const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.52), railMat);
+                bar.position.set(rx, 0.20, rz);
+                bar.rotation.x = j === 0 ? -0.22 : 0.22;
+                bar.castShadow = true;
+                bridge.add(bar);
+              });
+            });
+            scene.add(bridge);
 
             const soilGeo = new THREE.ExtrudeGeometry(roundedShape(THREE, 0.92, 0.92, 0.14), { depth: 0.08, bevelEnabled: false });
             soilGeo.rotateX(-Math.PI / 2);
@@ -3864,9 +4107,10 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             activeRimMesh.receiveShadow = true;
             scene.add(activeRimMesh);
             tileHits = [];
-            PLOT_COORDS.forEach(([gx, gz], idx) => {
+            PLOT_COORDS.forEach((_coord, idx) => {
+              const [wx, wz] = plotWorldPos(idx);
               const tile = new THREE.Mesh(soilGeo, soilMat);
-              tile.position.set(gx * G3D_SPACING, 0.0, gz * G3D_SPACING);
+              tile.position.set(wx, 0.0, wz);
               tile.receiveShadow = true; tile.castShadow = true;
               tile.userData = { plotIndex: idx };
               scene.add(tile);
@@ -3878,6 +4122,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             particleGroup = new THREE.Group(); scene.add(particleGroup);
 
             active = true;
+            updateRiverLife(performance.now());
             rebuildPlants();
             syncTheme();
             resize();
@@ -3964,7 +4209,8 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
             renderer = null;
           }
           canvas = null; camera = null; sun = null; hemi = null; rim = null;
-          plantGroup = null; particleGroup = null; plotMeshes = {}; tileHits = []; activeRimMesh = null;
+          plantGroup = null; particleGroup = null; plotMeshes = {}; tileHits = []; riverHits = []; activeRimMesh = null;
+          fishList = []; waterRipples = [];
           particles = []; growAnim = null; camGoal = null; drag = null;
           host = null; lastBuildKey = "";
         }
@@ -4004,7 +4250,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         }
         return {
           mount, unmount, isActive: () => active, refresh, rotateBy, resetView, onStageChange, playHarvest, moveActiveRim,
-          getDebugInfo: () => ({ active, reduced, theta: cam.theta, phi: cam.phi, radius: cam.radius, activePlot: S.garden.activePlot, slots: Object.keys(plotMeshes).length, buildKey: lastBuildKey })
+          getDebugInfo: () => ({
+            active, reduced, theta: cam.theta, phi: cam.phi, radius: cam.radius,
+            activePlot: S.garden.activePlot, slots: Object.keys(plotMeshes).length,
+            fishCount: fishList.length, hasRiver: riverHits.length > 0,
+            fishPos: fishList.map(f => [+f.group.position.x.toFixed(3), +f.group.position.z.toFixed(3)]),
+            buildKey: lastBuildKey
+          })
         };
       })();
       window.BloomiGarden3D = G3D;
@@ -4079,7 +4331,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         lastGardenStage = st || 1;
         const sTag = GD && GD.SEASONS[season] ? GD.SEASONS[season].name : "";
         const wTag = GD && GD.WEATHER[weather] ? GD.WEATHER[weather] : "";
-        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Mỗi ô đất trong lưới 3×3 đều có thể gieo hạt giống riêng. Bấm vào từng ô để chọn, gieo hạt hoặc thu hoạch khi cây trưởng thành.</p></header>
+        return `<div class="page"><header class="hero"><h1>Vườn của tôi</h1><p class="lead mut">Hai bờ đất màu mỡ ngăn cách bởi dòng sông nhỏ có cá bơi ở giữa. Bấm vào từng ô để chọn, gieo hạt giống riêng hoặc thu hoạch khi cây trưởng thành.</p></header>
     <section class="sec gardenhero"><div>
       <div class="g3d-wrap s-${season}${st === STAGES.length ? " ready" : ""}" id="g3d-wrap">
         <div class="g3d-loading">Đang mở mảnh vườn 3D…</div>
@@ -4111,7 +4363,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const ups = [...S.assignments.filter(a => !a.done && a.deadline).map(a => ({ d: a.deadline, s: `Bài tập: ${a.title} (${sname(a.subjectId)})` })),
           ...S.tests.filter(x => daysTo(x.date) >= 0).map(x => ({ d: x.date, s: `Kiểm tra ${sname(x.subjectId)}${x.topic ? ": " + x.topic : ""}` }))].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
           const now = new Date(), has = S.subjects.length || S.assignments.length || S.tests.length || S.tasks.length;
-          return `<div class="page"><header class="hero"><p class="date">${DOW[now.getDay()]}, ${fmtDate(today())}</p><h1>Chào ${esc(S.profile.nick || "bạn")}${S.demo ? `<span class="stamp">Dữ liệu mẫu</span>` : ""}</h1>
+          return `<div class="page"><header class="hero"><p class="date">${DOW[now.getDay()]}, ${fmtDate(today())}</p><div class="hero-title-row"><img class="hero-av" src="${esc((user && user.photoURL) || DEFAULT_AVATAR)}" alt="Avatar" referrerpolicy="no-referrer"><h1>Chào ${esc(S.profile.nick || "bạn")}${S.demo ? `<span class="stamp">Dữ liệu mẫu</span>` : ""}</h1></div>
       <p class="lead">Mỗi ngày một vài việc nhỏ là đủ.</p>
       <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn voice-cta" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
       <div class="cols"><div>
@@ -4148,9 +4400,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       }
       function renderNav() {
         const label = user ? (S.profile.nick || user.displayName || user.email || "Tài khoản") : "";
-        $("#nav").innerHTML = `<div class="brand">${plantSVG(3, "Bloomi").replace('class="plant"', 'class="ic" style="width:34px;height:40px"')}<div><b>Bloomi</b><small>Học theo nhịp của bạn</small></div></div>` +
+        $("#nav").innerHTML = `<div class="brand"><img class="brand-av" src="${DEFAULT_AVATAR}" alt="Bloomi"><div><b>Bloomi</b><small>Học theo nhịp của bạn</small></div></div>` +
           navRoutes().map(([id, full, short, ic]) => `<a href="#${id}" data-p="${id}">${icon(ic)}<span class="full">${full}</span><span class="short">${short}</span></a>`).join("") +
-          `<div class="navfoot">${user ? `<div class="acct"><b>${esc(label)}</b>${user.email && label !== user.email ? `<br>${esc(user.email)}` : ""}<br><span class="syncst">${esc(syncState)}</span></div><button class="themebtn" data-act="logout">Đăng xuất</button>` : (CLOUD ? `<div class="acct">Chế độ lưu trên máy</div><button class="themebtn" data-act="open-auth">Đăng nhập / Đăng ký</button>` : "")}<button class="themebtn" data-act="theme">Đổi sáng / tối</button></div>`;
+          `<div class="navfoot">${user ? `<div class="acct acct-row"><img class="nav-av" src="${esc(user.photoURL || DEFAULT_AVATAR)}" alt="" referrerpolicy="no-referrer"><div><b>${esc(label)}</b>${user.email && label !== user.email ? `<br>${esc(user.email)}` : ""}<br><span class="syncst">${esc(syncState)}</span></div></div><button class="themebtn" data-act="logout">Đăng xuất</button>` : (CLOUD ? `<div class="acct acct-row"><img class="nav-av" src="${DEFAULT_AVATAR}" alt=""><div>Chế độ lưu trên máy</div></div><button class="themebtn" data-act="open-auth">Đăng nhập / Đăng ký</button>` : "")}<button class="themebtn" data-act="theme">Đổi sáng / tối</button></div>`;
       }
       function paintArenaSafe() {
         if (!BAR) return;
@@ -5070,14 +5322,19 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
       function accountHTML() {
         if (!user) {
           return `<section class="sec"><h2>Tài khoản & Đồng bộ</h2>
-      <p>Bạn đang dùng <b>chế độ lưu trên thiết bị này</b>. Đăng nhập hoặc tạo tài khoản Supabase để sao lưu đám mây và học tiếp trên điện thoại, máy tính khác.</p>
+      <div class="accard">
+        <div class="av"><img src="${DEFAULT_AVATAR}" alt="Avatar học sinh"></div>
+        <div class="grow">
+          <div class="t">${esc(S.profile.nick || "Học sinh Bloomi")}</div>
+          <div class="small mut">Đang dùng chế độ lưu trên thiết bị này. Đăng nhập Supabase để sao lưu đám mây và học tiếp trên nhiều thiết bị.</div>
+        </div>
+      </div>
       <div class="btns">
         ${CLOUD ? `<button class="btn" type="button" data-act="open-auth">Đăng nhập / Tạo tài khoản</button>` : ""}
         <button class="btn ghost" type="button" data-act="theme">Đổi giao diện sáng / tối</button>
       </div></section>`;
         }
         const name = S.profile.nick || user.displayName || (user.email ? user.email.split("@")[0] : "Học sinh");
-        const init = (name.trim()[0] || "B").toUpperCase();
         const provs = providerLabel(user);
         const rulesHelp = dbPermErr ? `<div class="note" style="border-left:4px solid var(--red)">
     <p><b>Cần cấu hình bảng / RLS trên Supabase SQL Editor:</b></p>
@@ -5090,7 +5347,7 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
           : "";
         return `<section class="sec"><h2>Tài khoản Supabase${isAdminUser() ? ` <span class="tag mid" style="vertical-align:middle">Quản trị viên</span>` : ""}</h2>
     <div class="accard">
-      <div class="av">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(init)}</div>
+      <div class="av"><img src="${esc(user.photoURL || DEFAULT_AVATAR)}" alt="Avatar học sinh" referrerpolicy="no-referrer"></div>
       <div class="grow">
         <div class="t">${esc(name)}</div>
         <div class="meta"><span>${esc(user.email || "Tài khoản Supabase")}</span><span>Đăng nhập qua: ${esc(provs)}</span></div>
@@ -5228,7 +5485,7 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
           const pc = u.stats.procScore >= 55 ? "hi" : u.stats.procScore >= 25 ? "mid" : "lo";
           const isAdmRow = ADMIN_EMAILS.some(x => x.toLowerCase() === (u.email || "").toLowerCase());
           return `<tr>
-        <td><b>${esc(u.nick)}</b>${isAdmRow ? ` <span class="tag mid">Admin</span>` : ""}<div class="small mut">${esc(u.email || u.uid.slice(0, 8))}</div><span class="tag">${esc(u.provider)}</span></td>
+        <td><img class="nav-av" src="${esc(u.photoURL || DEFAULT_AVATAR)}" alt="" referrerpolicy="no-referrer" style="vertical-align:middle;margin-right:6px"><b>${esc(u.nick)}</b>${isAdmRow ? ` <span class="tag mid">Admin</span>` : ""}<div class="small mut">${esc(u.email || u.uid.slice(0, 8))}</div><span class="tag">${esc(u.provider)}</span></td>
         <td><div><span class="dot${on ? " on" : ""}"></span><b>${on ? "Đang online" : esc(fmtFullTime(u.updatedAt || u.lastLoginAt))}</b></div>
           <div class="small mut">Đăng nhập: <b>${u.loginCount}</b> lần · ${esc(u.lastDevice)}</div></td>
         <td><div>Hôm nay: <b>${u.stats.todayDone}/${u.stats.todayTotal}</b> việc</div>
@@ -5564,7 +5821,7 @@ create policy "bloomi_visits_admin_read" on public.bloomi_visits
         return `<div class="auth-card" role="dialog" aria-modal="true" aria-label="${esc(heading)}">
           <aside class="auth-aside">
             <div class="auth-brand">
-              <div class="auth-logo">${aic("sprout")}</div>
+              <div class="auth-logo"><img src="${DEFAULT_AVATAR}" alt="Bloomi"></div>
               <div><b>Bloomi</b><small>Học theo nhịp của bạn</small></div>
             </div>
             <p class="auth-tagline">Không gian tự học gọn gàng cho học sinh Việt Nam: chọn việc ưu tiên, tập trung từng đợt ngắn và nuôi lớn vườn lúa của riêng mình.</p>
