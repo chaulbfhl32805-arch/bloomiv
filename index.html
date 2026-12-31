@@ -2078,12 +2078,38 @@
     .voice-head h2 { margin: 0 }
     .voice-status { margin: 6px 0 0; font-size: .84rem; color: var(--muted); min-height: 1.1em }
     .voice-status.on { color: var(--red); font-weight: 600 }
-    #voice-quick-form { display: grid; grid-template-columns: 1fr 120px; gap: 10px }
-    #voice-quick-form label:first-of-type, #voice-quick-form .frm-act { grid-column: 1 / -1 }
+    .btn.voice-cta {
+      background: var(--hl); color: var(--on-hl); border-color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink)
+    }
+    .btn.voice-cta:hover { filter: brightness(1.03); background: var(--hl) }
+    .voice-fab {
+      position: fixed; right: 24px; bottom: 24px; z-index: 35;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; padding: 0 18px 0 14px; border-radius: 999px;
+      border: 2px solid var(--ink); background: var(--hl); color: var(--on-hl);
+      font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink), 0 8px 20px rgba(42, 32, 22, .18);
+      transition: transform .15s, box-shadow .15s
+    }
+    .voice-fab:hover { transform: translateY(-2px) }
+    .voice-fab:active { transform: translateY(0) }
+    .voice-fab[hidden] { display: none !important }
+    .voice-fab .ic { width: 21px; height: 21px; stroke-width: 2.1; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round }
+    #voice-quick-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+    #voice-quick-form label.full, #voice-quick-form .frm-act { grid-column: 1 / -1 }
     #voice-quick-form .frm-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 4px }
+    @media (max-width:760px) {
+      .voice-fab {
+        right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        width: 52px; height: 52px; min-height: 52px; padding: 0; border-radius: 50%
+      }
+      .voice-fab .fab-txt { display: none }
+    }
     @media (max-width:520px) { #voice-quick-form { grid-template-columns: 1fr } }
     @media (prefers-reduced-motion: reduce) {
-      .arena-radar, .arena-timer i, .mic-btn.on { animation: none; transition: none }
+      .arena-radar, .arena-timer i, .mic-btn.on, .voice-fab { animation: none; transition: none }
+      .voice-fab:hover { transform: none }
     }
   </style>
 </head>
@@ -2096,6 +2122,10 @@
   <div class="app">
     <nav id="nav" aria-label="Điều hướng chính"></nav>
     <main id="main" tabindex="-1"></main>
+    <button id="voice-fab" class="voice-fab" type="button" data-act="voice-quick" aria-label="Nhập nhiệm vụ nhanh bằng giọng nói" title="Nhập nhiệm vụ nhanh bằng giọng nói (Alt+M)">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8"/></svg>
+      <span class="fab-txt">Nói nhiệm vụ</span>
+    </button>
   </div>
   <div id="rem" aria-live="polite"></div>
   <div id="cel" role="status"></div>
@@ -2104,13 +2134,13 @@
   <div id="auth-view" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="src/streak.js?v=20261230d"></script>
-  <script src="src/garden.js?v=20261230d"></script>
-  <script src="src/knowledge-base.js?v=20261230d"></script>
-  <script src="src/learning-ai.js?v=20261230d"></script>
-  <script src="src/arena-questions.js?v=20261230d"></script>
-  <script src="src/arena.js?v=20261230d"></script>
-  <script src="src/voice-input.js?v=20261230d"></script>
+  <script src="src/streak.js?v=20261231a"></script>
+  <script src="src/garden.js?v=20261231a"></script>
+  <script src="src/knowledge-base.js?v=20261231a"></script>
+  <script src="src/learning-ai.js?v=20261231a"></script>
+  <script src="src/arena-questions.js?v=20261231a"></script>
+  <script src="src/arena.js?v=20261231a"></script>
+  <script src="src/voice-input.js?v=20261231a"></script>
   <script>
     (() => {
       "use strict";
@@ -2736,12 +2766,13 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           } else if (type === "number") {
             const r = RANGE[name] || [0, 999];
             inp = `<input name="${name}" type="number" min="${r[0]}" max="${r[1]}" step="any" inputmode="decimal" value="${esc(v)}">`;
-          } else if ((k === "assignments" && name === "title") || (k === "tests" && name === "topic")) {
-            inp = `<div class="inp-mic"><input name="${name}" type="${type}" maxlength="80" value="${esc(v)}"><button class="mic-btn" type="button" data-act="voice-form" data-form="${k}" aria-label="Nhập ${k === "assignments" ? "bài tập" : "lịch kiểm tra"} bằng giọng nói" title="Nói để tự điền">${icon("mic")}</button></div>`;
+          } else if ((k === "assignments" && name === "title") || (k === "tests" && name === "topic") || (k === "subjects" && name === "weak")) {
+            const lbl = k === "assignments" ? "bài tập" : k === "tests" ? "lịch kiểm tra" : "nội dung cần cải thiện";
+            inp = `<div class="inp-mic"><input name="${name}" type="${type}" maxlength="80" value="${esc(v)}"><button class="mic-btn" type="button" data-act="voice-form" data-form="${k}" aria-label="Nhập ${lbl} bằng giọng nói" title="Nói để tự điền">${icon("mic")}</button></div>`;
           } else inp = `<input name="${name}" type="${type}" maxlength="80" value="${esc(v)}">`;
           return `<label>${label}${req}${inp}</label>`;
         }).join("");
-        const vNote = (k === "assignments" || k === "tests") ? `<div class="voice-status" id="voice-st-${k}" aria-live="polite"></div>` : "";
+        const vNote = (k === "assignments" || k === "tests" || k === "subjects") ? `<div class="voice-status" id="voice-st-${k}" aria-live="polite"></div>` : "";
         return `<form class="frm" data-kind="${k}" novalidate>${fields}<div class="frm-act"><button class="btn" type="submit">${e ? "Lưu thay đổi" : "Thêm"}</button>${e ? `<button class="btn ghost" type="button" data-act="canceledit">Hủy</button>` : ""}</div>${vNote}</form>`;
       }
       function itemLine(k, x) {
@@ -2873,7 +2904,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           body = `<section class="sec"><h2>Chọn chế độ</h2><div class="modes">${Object.keys(MODES).map(k => `<button class="mode${S.mode === k ? " sel" : ""}" data-act="mode" data-m="${k}" aria-pressed="${S.mode === k}"><b>${MODES[k].name}</b><span>${MODES[k].focus} phút học, ${MODES[k].brk} phút nghỉ</span></button>`).join("")}</div>
       <p class="small mut">${sug === "easy" ? "Gợi ý Easy Start vì tuần này bạn đã dời vài việc. Bắt đầu nhẹ thôi." : "Classic hợp với hầu hết buổi học."}</p>
       <label style="max-width:420px">Việc cần làm<select id="ptask"><option value="">Phiên học tự do</option>${pend.map(x => `<option value="${x.id}"${S.ptask === x.id ? " selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
-      <div class="btns"><button class="btn" data-act="pstart">Bắt đầu phiên học</button></div></section>`;
+      <div class="btns"><button class="btn" data-act="pstart">Bắt đầu phiên học</button><button class="btn ghost" type="button" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button></div></section>`;
         }
         const ses = S.sessions.filter(x => x.date === today());
         return `<div class="page"><header class="hero"><h1>Smart Pomodoro</h1><p class="lead mut">Học từng đợt ngắn, nghỉ đúng lúc. Chưa xong cũng không sao, bạn chỉ cần bắt đầu.</p></header>${body}
@@ -2904,10 +2935,26 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           today: vnToday()
         });
         const setVal = (name, val) => { const el = formEl.querySelector(`[name="${name}"]`); if (el && val !== "" && val != null) el.value = String(val); };
-        if (formKind === "mine" || formKind === "voice-quick") {
+        if (formKind === "mine") {
           setVal("title", parsed.title);
           if (parsed.subject) setVal("subject", parsed.subject);
           if (parsed.hasDuration) setVal("min", parsed.min);
+        } else if (formKind === "voice-quick") {
+          setVal("title", parsed.title);
+          if (parsed.subject) setVal("subject", parsed.subject);
+          if (parsed.hasDuration) setVal("min", parsed.min);
+          if (parsed.date) setVal("deadline", parsed.date);
+          const isTest = /(?:^|\s)(?:lịch\s+)?(?:kiểm\s+tra|thi\s+thử|thi\s+học\s+k[ỳì]|bài\s+kiểm\s+tra)\b/i.test(text);
+          const isAssign = !isTest && parsed.date && /(?:hạn(?:\s+nộp)?|deadline|nộp\s+vào|nộp\s+ngày)\b/i.test(text);
+          const sel = formEl.querySelector('[name="vtarget"]');
+          if (sel) {
+            if (isTest) { sel.value = "tests"; if (!parsed.date) setVal("deadline", addDays(1)); }
+            else if (isAssign) { sel.value = "assignments"; }
+          }
+        } else if (formKind === "subjects") {
+          setVal("weak", parsed.title);
+          const nEl = formEl.querySelector('[name="name"]');
+          if (nEl && !nEl.value.trim() && parsed.subject) nEl.value = parsed.subject;
         } else if (formKind === "assignments") {
           setVal("title", parsed.title);
           if (parsed.subject) setVal("subject", parsed.subject);
@@ -2968,14 +3015,20 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       function openVoiceTaskModal() {
         const hasMic = BVC && BVC.isSupported();
         dlg(`<div class="voice-head"><h2>Nhập việc bằng giọng nói</h2><button class="mic-btn" type="button" id="voice-modal-mic" data-act="voice-retry" aria-label="Bắt đầu hoặc dừng micro">${icon("mic")}</button></div>
-          <p class="small mut">Nói tự nhiên như: <b>“Làm đề cương Toán 30 phút”</b> hoặc <b>“Ôn từ vựng Tiếng Anh nửa tiếng”</b>. Bloomi tự tách tên việc, môn và số phút.</p>
+          <p class="small mut">Nói tự nhiên như: <b>“Làm đề cương Toán 30 phút”</b>, <b>“Nộp bài tập Hóa 45 phút hạn ngày mai”</b> hoặc <b>“Kiểm tra Tiếng Anh thứ sáu”</b>. Bloomi tự tách tên việc, môn, số phút và ngày.</p>
           <div class="voice-live" id="voice-live" aria-live="polite">${hasMic ? "Đang bật micro…" : esc(BVC ? BVC.errorMessage("unsupported") : "Trình duyệt chưa hỗ trợ micro.")}</div>
-          <form class="frm" id="voice-quick-form" data-kind="mine" novalidate>
-            <label>Tên việc *<input name="title" maxlength="80" placeholder="Ví dụ: Làm đề cương Toán"></label>
+          <form class="frm" id="voice-quick-form" data-kind="voice-quick" novalidate>
+            <label class="full">Tên việc / Nội dung *<input name="title" maxlength="80" placeholder="Ví dụ: Làm đề cương Toán"></label>
+            <label>Lưu vào<select name="vtarget">
+              <option value="mine">Việc ưu tiên hôm nay</option>
+              <option value="assignments">Bài tập &amp; deadline</option>
+              <option value="tests">Lịch kiểm tra</option>
+            </select></label>
             <label>Môn<input name="subject" list="subjlist" maxlength="30" placeholder="Ví dụ: Toán"></label>
             <label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label>
+            <label>Hạn / Ngày<input name="deadline" type="date" value=""></label>
             <div class="frm-act">
-              <button class="btn" type="submit">Thêm vào việc hôm nay</button>
+              <button class="btn" type="submit">Thêm ngay</button>
               <button class="btn ghost" type="button" data-act="voice-retry">Nói lại</button>
               <button class="btn ghost" type="button" data-act="mlater">Hủy</button>
             </div>
@@ -4060,7 +4113,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const now = new Date(), has = S.subjects.length || S.assignments.length || S.tests.length || S.tasks.length;
           return `<div class="page"><header class="hero"><p class="date">${DOW[now.getDay()]}, ${fmtDate(today())}</p><h1>Chào ${esc(S.profile.nick || "bạn")}${S.demo ? `<span class="stamp">Dữ liệu mẫu</span>` : ""}</h1>
       <p class="lead">Mỗi ngày một vài việc nhỏ là đủ.</p>
-      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn voice-cta" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button>${has ? `<button class="btn ghost" data-act="reset">Xóa toàn bộ dữ liệu</button>` : ""}</div></header>
       <div class="cols"><div>
         <section class="sec"><dl class="facts"><div><dt>Thời gian tự học hôm nay</dt><dd>${S.profile.minutes || 0} phút</dd></div><div><dt>Đã lên kế hoạch</dt><dd>${plan} phút</dd></div><div><dt>Việc đã xong</dt><dd>${done}/${T.length}</dd></div></dl>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Tiến độ trong ngày"><i style="width:${pct}%"></i></div></section>
@@ -4072,6 +4125,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           const sub = user ? "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu đang được lưu và đồng bộ qua tài khoản Supabase của bạn."
             : "Nhập môn học, bài tập, deadline và lịch kiểm tra. Dữ liệu hiện lưu trên thiết bị này — đăng nhập để đồng bộ nhiều thiết bị.";
           return `<div class="page">${head("Hồ sơ học tập", sub)}
+      <div class="btns" style="margin:-12px 0 16px"><button class="btn voice-cta" type="button" data-act="voice-quick">${icon("mic")}Nhập nhiệm vụ / bài tập bằng giọng nói</button></div>
       ${accountHTML()}<section class="sec"><h2>Thông tin chung</h2><form class="frm" data-kind="me" novalidate><label>Biệt danh<input name="nick" maxlength="30" value="${esc(S.profile.nick)}"></label><label>Thời gian tự học mỗi ngày (phút)<input name="minutes" type="number" min="10" max="600" inputmode="numeric" value="${esc(S.profile.minutes)}"></label><div class="frm-act"><button class="btn" type="submit">Lưu</button></div></form></section>
       <datalist id="subjlist">${S.subjects.map(x => `<option value="${esc(x.name)}"></option>`).join("")}</datalist>
       ${["subjects", "tests", "assignments"].map(k => `<section class="sec"><h2>${FORMS[k].title}</h2>${k === "subjects" ? `<p class="small mut">Thêm bao nhiêu môn tùy ý, môn nào cũng được. Môn bạn gõ ở phần bài tập hoặc lịch kiểm tra cũng tự được thêm vào đây.</p>` : ""}${formHTML(k)}<div style="margin-top:12px">${listHTML(k)}</div></section>`).join("")}</div>`;
@@ -4079,7 +4133,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         tasks() {
           const T = todays();
           return `<div class="page">${head("Việc ưu tiên hôm nay", "Bloomi chọn danh sách này từ bài tập và lịch kiểm tra bạn đã nhập. Bạn có thể đổi thứ tự, dời hoặc xóa.")}
-      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn ghost" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
+      <div class="btns"><button class="btn" data-act="gen">Chọn việc cho hôm nay</button><button class="btn voice-cta" data-act="voice-quick">${icon("mic")}Nhập việc bằng giọng nói</button><button class="btn ghost" data-act="ai-tutor">Hỏi Trợ lý AI</button>${T.length ? `<button class="btn ghost" data-act="clrdone">Xóa việc đã xong</button><button class="btn ghost" data-act="clrall">Xóa tất cả việc hôm nay</button>` : ""}</div>
       <section class="sec">${T.length ? T.map(t => taskRow(t, true)).join("") : `<div class="empty">${plantSVG(1, "Chưa có việc")}<p>Chưa có việc nào cho hôm nay. Nhập bài tập ở Hồ sơ học tập hoặc bấm “Chọn việc cho hôm nay”.</p></div>`}</section>
       <section class="sec"><h2>Thêm việc riêng</h2><form class="frm" data-kind="mine" novalidate><label>Tên việc *<div class="inp-mic"><input name="title" maxlength="80"><button class="mic-btn" type="button" data-act="voice-form" data-form="mine" aria-label="Nhập tên việc bằng giọng nói" title="Nói để tự điền">${icon("mic")}</button></div></label><label>Môn<input name="subject" list="subjlist" maxlength="30"></label><label>Số phút *<input name="min" type="number" min="5" max="240" inputmode="numeric" value="25"></label><div class="frm-act"><button class="btn" type="submit">Thêm việc</button></div><div class="voice-status" id="voice-st-mine" aria-live="polite"></div></form></section></div>`;
         },
@@ -4130,6 +4184,7 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
         if (p === "arena" && BAR) BAR.onEnter(joinCode);
         if (p !== "admin") { syncGarden(); autoSuggest(p); } else ensureAdminLoaded();
         if (p === "arena" && BAR) paintArenaSafe(); else $("#main").innerHTML = PAGES[p]();
+        const vf = $("#voice-fab"); if (vf) vf.hidden = (p === "arena");
         if (p === "garden") G3D.mount();
         document.querySelectorAll("#nav a").forEach(a => { const on = a.dataset.p === p; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
         checkReminder();
@@ -4358,6 +4413,29 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
           if (user && v.nick && sb && user.displayName !== v.nick) { try { sb.auth.updateUser({ data: { nick: v.nick, full_name: v.nick } }); } catch (x) { } }
           renderNav(); toast("Đã lưu"); route(); return;
         }
+        if (k === "voice-quick") {
+          const tgt = v.vtarget || "mine";
+          if (tgt === "tests") {
+            if (!v.title && !v.subject) { toast("Cần có tên bài kiểm tra hoặc môn học"); return; }
+            const dt = v.deadline || addDays(1);
+            const sid = ensureSubject(cleanName(v.subject || "Chung"));
+            S.tests.push({ id: uid(), subjectId: sid, date: dt, topic: v.title });
+            save(); closeM(); toast("Đã thêm vào Lịch kiểm tra"); route(); return;
+          }
+          if (tgt === "assignments") {
+            if (!v.title) { toast("Cần có tên bài tập"); return; }
+            const mn = numField(v, "min"); if (mn === false) return;
+            const sid = ensureSubject(cleanName(v.subject || "Chung"));
+            S.assignments.push({ id: uid(), subjectId: sid, title: v.title, deadline: v.deadline || "", est: mn || 25, done: false });
+            save(); closeM(); toast("Đã thêm vào Bài tập & deadline"); route(); return;
+          }
+          const mn = numField(v, "min");
+          if (!v.title || mn === false || mn === null) { if (mn !== false) toast("Cần có tên việc và số phút từ 5 đến 240"); return; }
+          const newId = uid();
+          S.tasks.push({ id: newId, date: today(), title: v.title, subjectId: "", subjectLabel: v.subject, min: mn, deadline: v.deadline || "", key: "", done: false, manual: true, priority: "Trung bình", reason: "Việc do bạn tự thêm" });
+          if (current === "pomodoro") S.ptask = newId;
+          save(); closeM(); toast("Đã thêm việc"); route(); return;
+        }
         if (k === "mine") {
           const mn = numField(v, "min");
           if (!v.title || mn === false || mn === null) { if (mn !== false) toast("Cần có tên việc và số phút từ 5 đến 240"); return; }
@@ -4402,6 +4480,9 @@ Chỗ đang vướng (học sinh tự ghi): ${aiClip(p.note, 160) || "(để tr�
       });
       document.addEventListener("keydown", e => {
         if (e.key === "Escape" && $("#modal").innerHTML) { closeM(); pendFn = null; }
+        if (e.altKey && (e.key === "m" || e.key === "M") && $("#auth-view") && $("#auth-view").hidden) {
+          e.preventDefault(); openVoiceTaskModal(); return;
+        }
         if (e.key === "Enter" && e.target && e.target.id === "arena-join-inp" && BAR) { e.preventDefault(); BAR.handleAction("arena-join-room", e.target); }
       });
 
